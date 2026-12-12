@@ -6,6 +6,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { R } from './random.js';
 import { BOX } from './flow.js';
 import { geoRadius } from './cull.js';
+import { ribbonGeometry } from './ribbons.js';
 
 // Cząsteczki zbudowane z kulek (jak modele atomowe): każda kulka ma własny odcień (kolory wierzchołków).
 // q = { d: szczegółowość kulki, k: mnożnik liczby kulek } – tło: mniej i prostsze kulki, modele w osoczu: więcej i gładsze.
@@ -206,6 +207,15 @@ export function createPlasmaModels(scene, kinds) {
     const zm = k.mat.clone(); zm.color.set(0xa4a4a4); zm.sheen = 0; zm.clearcoat = .25;
     const m = new THREE.Mesh(k.make(HI), zm); m.visible = false; scene.add(m); return { m, ...spots[i], ax: new THREE.Vector3(...spots[i].ax).normalize(), ph: i * 2.1 }; });
   const items = ms.map((o, i) => ({ id: ['c5', 'c6', 'c7'][i], pos: o.m.position, mesh: o.m }));
+  // Styl modeli: 'kulki' (poglądowy) albo 'wstazki' (z eksperymentalnej struktury PDB, liczony przy pierwszym wyborze)
+  const KEYS = ['albumin', 'igg', 'fib'];
+  ms.forEach((o) => { o.balls = o.m.geometry; });
+  function setStyle(style) {
+    ms.forEach((o, i) => {
+      if (style === 'wstazki' && !o.ribbon) o.ribbon = ribbonGeometry(KEYS[i], (o.balls.computeBoundingSphere(), o.balls.boundingSphere.radius), mergeGeometries);
+      o.m.geometry = style === 'wstazki' ? o.ribbon : o.balls;
+    });
+  }
   function update(T, center, f) {
     for (const o of ms) {
       o.m.visible = f > .01;
@@ -215,5 +225,5 @@ export function createPlasmaModels(scene, kinds) {
       o.m.scale.setScalar(o.s * f);
     }
   }
-  return { update, items };
+  return { update, items, setStyle };
 }

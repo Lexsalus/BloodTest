@@ -150,13 +150,18 @@ const zoom = createZoom({ canvas: renderer.domElement, camera, featured, extra: 
 // Przełącznik wyglądu przybliżonej komórki (erytrocyt ↔ retikulocyt; leukocyt ogólny ↔ limfocyt ↔ monocyt).
 // Wybrany wygląd zostaje także po powrocie do widoku ogólnego.
 const chosen = { c1: 0, c2: 0 };
+// Osocze i białka: styl trzech modeli – kulki (poglądowy) albo wstążki z eksperymentalnych struktur (RCSB PDB)
+const PLASMA = ['c4', 'c5', 'c6', 'c7'];
+const STYLES = [{ k: 'kulki', name: 'Kulki', tip: 'Model poglądowy z kulek' },
+  { k: 'wstazki', name: 'Wstążki (PDB)', tip: 'Model wstążkowy z eksperymentalnych struktur RCSB PDB (albumina 1AO6, IgG1 1HZH, fibrynogen 3GHG): helisy jako spirale, kartki β jako strzałki' }];
+let style = 0;
 // Leukocyt: bez przycisku „ogólny” – ponowne kliknięcie wybranego wariantu wraca do modelu ogólnego.
 function showVariants(z) {
-  const list = z && variants[z.id];
+  const plasma = z && PLASMA.includes(z.id), list = plasma ? STYLES : z && variants[z.id], cur = plasma ? style : z && chosen[z.id];
   vsw.hidden = !list;
   if (!list) return;
-  vsw.innerHTML = list.map((v, i) => v.hidden ? '' : `<button type="button" data-i="${i}" aria-pressed="${i === chosen[z.id]}" data-tip="${v.tip}">${v.name}</button>`).join('');
-  vsw.dataset.id = z.id;
+  vsw.innerHTML = list.map((v, i) => v.hidden ? '' : `<button type="button" data-i="${i}" aria-pressed="${i === cur}" data-tip="${v.tip}">${v.name}</button>`).join('');
+  vsw.dataset.id = plasma ? 'c4' : z.id; // przy osoczu i białkach – pod ramką osocza
   placeVariants();
 }
 // Pod ramką opisu przybliżonej komórki, wyśrodkowany (w granicach widoku)
@@ -164,11 +169,18 @@ function placeVariants() {
   if (vsw.hidden) return;
   const vr = view.getBoundingClientRect(), b = document.getElementById(vsw.dataset.id).getBoundingClientRect(), w = vsw.offsetWidth;
   const x = Math.max(8, Math.min(b.left - vr.left + b.width / 2 - w / 2, vr.width - w - 8));
-  vsw.style.left = x + 'px'; vsw.style.top = (b.bottom - vr.top + 8) + 'px';
+  let y = b.bottom - vr.top + 8;
+  if (y + vsw.offsetHeight > vr.height - 8) y = b.top - vr.top - vsw.offsetHeight - 8; // brak miejsca pod ramką – nad nią
+  vsw.style.left = x + 'px'; vsw.style.top = y + 'px';
 }
 new ResizeObserver(placeVariants).observe(view);
 vsw.addEventListener('click', (e) => {
   const b = e.target.closest('button[data-i]'); if (!b) return;
+  if (vsw.dataset.id === 'c4') { // styl modeli białek
+    style = +b.dataset.i; plasmaModels.setStyle(STYLES[style].k); dirty = true;
+    vsw.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b));
+    return;
+  }
   const id = vsw.dataset.id, list = variants[id], def = list.findIndex((v) => v.hidden);
   let i = +b.dataset.i;
   if (i === chosen[id] && def >= 0) i = def; // odznaczenie – powrót do modelu ogólnego

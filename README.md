@@ -12,7 +12,7 @@ Animowany panel analizy krwi w stylu futurystycznego HUD. Działa w przeglądarc
 - **Odnośniki.** Ramki opisów są połączone liniami z poruszającymi się komórkami.
 - **Przybliżanie.** Kliknięcie (lub dotknięcie) opisanego elementu – erytrocytu, leukocytu, trombocytu albo osocza – lub jego ramki (także klawiaturą) płynnie podsuwa do niego kamerę. W trakcie przybliżenia kliknięcie innego elementu lub jego ramki przenosi kamerę na niego. Powrót: kliknięcie obok, przycisk „Wróć” albo `Esc`. Komórki tła nie reagują.
 - **Wygląd przybliżonej komórki.** Pod ramką przybliżonego erytrocytu: Dojrzały / Retikulocyt; leukocytu: Limfocyt / Monocyt (ponowne kliknięcie – model ogólny). Kamera dopasowuje odległość do wielkości wariantu.
-- **Przybliżone osocze.** Obraz „rybie oko” (środek powiększony), w osoczu unoszą się trzy duże modele białek, a ramki krwinek zastępują ramki albuminy, globulin i fibrynogenu. Kliknięcie białka lub jego ramki przybliża tę cząsteczkę; „Wróć”, `Esc` albo kliknięcie obok wracają do osocza.
+- **Przybliżone osocze.** Obraz „rybie oko” (środek powiększony), w osoczu unoszą się trzy duże modele białek, a ramki krwinek zastępują ramki albuminy, globulin i fibrynogenu. Kliknięcie białka lub jego ramki przybliża tę cząsteczkę; „Wróć”, `Esc` albo kliknięcie obok wracają do osocza. Przełącznik pod ramką osocza: **Kulki** (model poglądowy) albo **Wstążki (PDB)** – model wstążkowy z eksperymentalnych struktur: helisy jako spirale, kartki β jako strzałki.
 - **Słowniczek.** Okno z obracającymi się modelami erytrocytu, retikulocytu, leukocytu, limfocytu, monocytu, trombocytu, próbką osocza oraz albuminy, globulin i fibrynogenu, z opisami. Układ zależy od orientacji ekranu (poziomo – przewijanie w bok, pionowo – w dół). Modele to wizualizacja poglądowa, nie zdjęcia mikroskopowe.
 - **Wprowadź wyniki badań.** Przycisk w lewym menu (pod „Widok mikroskopowy”) otwiera formularz: wpisane wartości morfologii są porównywane z typowymi zakresami dla dorosłych (zależnie od płci) albo z zakresami z wydruku laboratorium – ✓, żółty lub czerwony wykrzyknik z opisem możliwych przyczyn i zaleceniem konsultacji z lekarzem. Stałe progi alarmowe działają zawsze. Dane nie opuszczają przeglądarki. Narzędzie poglądowe, nie diagnoza.
 - **Grupa krwi.** Strzałki ‹ › na nazwie przełączają 8 grup (AB0 × RhD); kliknięcie grupy w wierszach zgodności też przełącza kartę. Antygeny, przeciwciała (z anty-D) i zgodność krwinek – od kogo przyjąć, komu oddać – wyliczają się z reguł (uproszczenie AB0/RhD).
@@ -24,6 +24,8 @@ Animowany panel analizy krwi w stylu futurystycznego HUD. Działa w przeglądarc
 - **Ekran startowy.** Pełnoekranowy, z paskiem postępu pokazującym kolejne etapy ładowania i wskazówką, jak przybliżać komórki. Znika po pierwszej klatce animacji (najwcześniej ok. 2,5 s od wejścia). Jeśli scena 3D się nie uruchomi, w widoku pojawia się komunikat, a reszta strony działa.
 - **Wersja na telefony.** Menu jest rzędem ikon u dołu widoku (od 320 px szerokości), scena ma mniej komórek i niższą rozdzielczość renderu.
 - **Dostępność.** Okna jako natywne `<dialog>` (fokus w oknie), obsługa klawiaturą, podpowiedzi przy fokusie, respektowanie „ogranicz ruch”.
+
+> Modele wstążkowe białek powstały z eksperymentalnych struktur RCSB PDB (dane CC0): albumina – 1AO6 (Sugio i in., Protein Eng 1999, doi:10.1093/protein/12.6.439), IgG1 – 1HZH (Saphire i in., Science 2001, doi:10.1126/science.1061692), fibrynogen – 3GHG (Kollman i in., Biochemistry 2009, doi:10.1021/bi802205g). W `js/data/struktury.js` zapisane są tylko położenia atomów Cα i struktura drugorzędowa.
 
 > Zakresy w panelach i formularzu to typowe zakresy referencyjne dla dorosłych do celów poglądowych (źródła w `js/data/normy.js`); laboratoria podają własne zakresy. Strona nie jest narzędziem diagnostycznym.
 
@@ -58,6 +60,7 @@ js/
   data/wyniki.js        dane paneli (skład krwi, parametry)
   data/grupy.js         grupy krwi: antygeny, przeciwciała, zgodność krwinek (reguły)
   data/normy.js         zakresy referencyjne, progi i opisy do oceny wyników (ze źródłami)
+  data/struktury.js     szkielety białek (Cα, helisy, kartki β) z RCSB PDB 1AO6, 1HZH, 3GHG
   ui/panels.js          panele, grupa krwi, menu, słowniczek, pełny ekran
   ui/tooltips.js        podpowiedzi (atrybut data-tip)
   ui/results.js         okno „Wprowadź wyniki badań” i ocena wartości
@@ -70,6 +73,7 @@ js/
     proteins.js         białka osocza z kulek (tło i trzy modele w przybliżonym osoczu)
     fisheye.js          efekt „rybie oko” przy przybliżonym osoczu
     cull.js             pomijanie komórek i białek tła poza kadrem
+    ribbons.js          modele wstążkowe białek z danych PDB
     callouts.js         linie odnośników
     zoom.js             przybliżanie kamery po kliknięciu
     glossary-thumbs.js  miniatury 3D w słowniczku

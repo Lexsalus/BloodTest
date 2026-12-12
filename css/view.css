@@ -50,9 +50,9 @@
 .vsw{position:absolute;left:0;top:0;z-index:4;display:flex;gap:6px;animation:bkin .3s ease}
 .vsw[hidden]{display:none}
 .vsw button{all:unset;box-sizing:border-box;cursor:pointer;height:36px;padding:0 12px;display:flex;align-items:center;background:var(--pan);border:1px solid rgba(var(--seuaskbx),.45);font:600 15px Rajdhani,sans-serif;letter-spacing:.03em;color:var(--ink);text-transform:uppercase}
-.vsw button:hover{background:rgba(54,220,234,.18)}
+.vsw button:hover{background:linear-gradient(rgba(54,220,234,.18),rgba(54,220,234,.18)),var(--pan)}
 .vsw button:focus-visible{outline:2px solid var(--cy)}
-.vsw button[aria-pressed=true]{border-color:var(--cy);box-shadow:0 0 12px rgba(54,220,234,.35);color:#fff;background:rgba(54,220,234,.14)}
+.vsw button[aria-pressed=true]{border-color:var(--cy);box-shadow:0 0 12px rgba(54,220,234,.35);color:#fff;background:linear-gradient(rgba(54,220,234,.2),rgba(54,220,234,.2)),var(--pan)}
 @keyframes bkin{from{opacity:0;transform:translateY(-6px)}}
 
 /* Średnie ekrany: wyniki pod widokiem */

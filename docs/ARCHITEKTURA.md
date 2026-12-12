@@ -40,6 +40,12 @@
 - Tło: `InstancedMesh` z prostszymi kulkami (`BG`); modele w osoczu: gęstsze i gładsze (`HI`), ciemniejszy materiał (złote światło osocza rozjaśniało kolory).
 - `createPlasmaModels` zwraca `update(T, środek, f)` i `items` (c5–c7) – cele przybliżania (z `parent` = osocze) i odnośników.
 
+## Modele wstążkowe (`ribbons.js`, `js/data/struktury.js`)
+
+- `struktury.js` – z plików mmCIF RCSB PDB: położenia Cα (liczby całkowite w 0,1 Å) i struktura drugorzędowa z `_struct_conf` (helisy) i `_struct_sheet_range` (kartki β), łańcuch po łańcuchu; przerwy (Cα dalej niż 4,3 Å) dzielą łańcuch na odcinki. Albumina: łańcuch A 1AO6; IgG1: H, K, L, M 1HZH; fibrynogen: A–F (jedna cząsteczka) 3GHG.
+- `ribbonGeometry(klucz, promień, merge)` – krzywa Catmull-Rom przez Cα (6 próbek na resztę), przekrój eliptyczny: helisa szeroka i płaska, kartka β płaska z grotem w ostatniej reszcie (zygzak Cα wygładzony), reszta – rurka. Orientacja wstęgi z dwusiecznej sąsiednich Cα. Wynik wyśrodkowany i przeskalowany do promienia modelu z kulek.
+- Liczone dopiero przy pierwszym wyborze „Wstążki (PDB)” (`createPlasmaModels().setStyle`). Przełącznik: `STYLES` w `main.js`.
+
 ## Wydajność
 
 - `cull.js`: po ustawieniu kamery (`culler.update()`) `flow.js` i `proteins.js` zapisują do `InstancedMesh` tylko sztuki, których kula otaczająca jest w kadrze (zbite na początek bufora, `count` = liczba widocznych; ruch liczony dla wszystkich). `frustumCulled = false` – odrzucanie robione ręcznie. Erytrocyty mają kolor w stanie (`s.col`), kopiowany razem z macierzą.

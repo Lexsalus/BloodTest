@@ -1,5 +1,9 @@
 # Historia zmian
 
+## 2026-12-12 (29)
+- Przybliżone osocze i białka: przełącznik „Kulki / Wstążki (PDB)” pod ramką osocza. Wstążki to modele z eksperymentalnych struktur RCSB PDB – albumina 1AO6, IgG1 1HZH, fibrynogen 3GHG (helisy jako spirale, kartki β jako strzałki; kolory wg domen albuminy i łańcuchów).
+- Przełącznik wyglądu: przy braku miejsca pod ramką pojawia się nad nią; wybrany przycisk nieprzezroczysty.
+
 ## 2026-12-12 (28) – wydajność (wygląd i działanie bez zmian)
 - Białka: przy scalaniu kulek usuwane są trójkąty schowane w całości w sąsiedniej kulce lub trzonie – w tle ok. 25% mniej trójkątów (2,2 → 1,66 mln), modele w osoczu 30–40% mniej.
 - Komórki i białka tła poza kadrem nie są wysyłane do karty graficznej (zwykle rysowane ok. 40% sztuk).
