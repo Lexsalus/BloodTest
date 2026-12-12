@@ -10,7 +10,7 @@ import { createCells, createVariants, createGranulocytes } from './scene/cells.j
 import { createFlow } from './scene/flow.js';
 import { createPlasma } from './scene/plasma.js';
 import { createProteins, createPlasmaModels } from './scene/proteins.js';
-import { createFisheyePass } from './scene/fisheye.js';
+import { createFisheyePass, fisheyeSourceNdc } from './scene/fisheye.js';
 import { createCuller } from './scene/cull.js';
 import { createCallouts } from './scene/callouts.js';
 import { createZoom, DEFAULT_FOCUS } from './scene/zoom.js';
@@ -146,7 +146,8 @@ const drawCallouts = createCallouts(view, linesEl, featured);
 const drawProteinCallouts = createCallouts(view, linesEl, plasmaModels.items);
 const backBtn = document.getElementById('back');
 const vsw = document.getElementById('vsw');
-const zoom = createZoom({ canvas: renderer.domElement, camera, featured, extra: plasmaModels.items, onChange: (z) => { backBtn.hidden = !z; view.classList.toggle('zoomed', !!z); showVariants(z); } });
+const zoom = createZoom({ canvas: renderer.domElement, camera, featured, extra: plasmaModels.items,
+  warp: (x, y) => fisheyeSourceNdc(x, y, fisheye.enabled ? fisheye.uniforms.s.value : 0, camera.aspect), onChange: (z) => { backBtn.hidden = !z; view.classList.toggle('zoomed', !!z); showVariants(z); } });
 
 // Przełącznik wyglądu przybliżonej komórki (erytrocyt ↔ retikulocyt; leukocyt ogólny ↔ limfocyt ↔ monocyt).
 // Wybrany wygląd zostaje także po powrocie do widoku ogólnego.
@@ -231,6 +232,7 @@ pauseBtn.addEventListener('click', () => setPaused(!paused));
 reduceMotion.addEventListener('change', () => { setPaused(reduceMotion.matches); if (reduceMotion.matches) mouseTarget.set(0, 0); });
 setPaused(paused);
 pauseBtn.hidden = false; // przycisk pokazywany dopiero, gdy scena działa
+document.documentElement.dataset.scene = 'ok'; // dla interfejsu: scena 3D działa (komunikat w wynikach, przełączniki słowniczka)
 
 // Pętla
 const clock = new THREE.Clock(), camPos = new THREE.Vector3(), look = new THREE.Vector3();

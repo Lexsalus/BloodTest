@@ -68,27 +68,35 @@ function rangeFor(p) {
 
 // Najpierw stałe progi znacznego odchylenia (niezależne od zakresu, także z wydruku), potem zakres referencyjny
 function severe(p, v) {
-  if (!p.severe || (v >= p.severe[0] && v <= p.severe[1])) return null;
-  const low = v < p.severe[0];
+  if (!p.severe || (r2(p, v) >= r2(p, p.severe[0]) && r2(p, v) <= r2(p, p.severe[1]))) return null;
+  const low = r2(p, v) < r2(p, p.severe[0]);
   return { side: low ? 'low' : 'high', lvl: 'bad', dir: low ? 'Znacznie obniżone' : 'Znacznie podwyższone', txt: `${low ? p.severeLow : p.severeHigh} ${low ? p.low : p.high}` };
 }
+// Porównanie w jednostce i z dokładnością (0,01), z jaką wynik i granice są wyświetlane – wpisanie granicy
+// pokazanej w podpowiedzi (np. HGB 8,69 mmol/l) nie daje odchylenia przez zaokrąglenie przeliczenia
+const r2 = (p, x) => Math.round(shown(p, x) * 100);
 function assess(p, v, [a, b]) {
   const sev = severe(p, v);
   if (sev) return sev;
-  if (v >= a && v <= b) return { side: 'ok', lvl: 'ok', txt: 'W zakresie referencyjnym.' };
-  const low = v < a;
+  if (r2(p, v) >= r2(p, a) && r2(p, v) <= r2(p, b)) return { side: 'ok', lvl: 'ok', txt: 'W zakresie referencyjnym.' };
+  const low = r2(p, v) < r2(p, a);
   return { side: low ? 'low' : 'high', lvl: 'warn', dir: low ? 'Poniżej normy' : 'Powyżej normy', txt: low ? p.low : p.high };
 }
 
 // Wzorce z połączeń parametrów (normy.js – PATTERNS); z każdej grupy pierwszy pasujący, pancytopenia wyklucza
 // osobne opisy leukocytów i płytek
+const URGENT_NEXT = 'Ten wynik jest w zakresie alarmowym – najpierw jak najszybszy kontakt z lekarzem, który zdecyduje o dalszych badaniach.';
 function patterns(rows) {
-  const st = {}; for (const r of rows) if (r.side) st[r.p.id] = r.side;
+  const st = {}, sev = new Set();
+  for (const r of rows) { if (r.side) st[r.p.id] = r.side; if (r.lvl === 'bad') sev.add(r.p.id); }
   const used = new Set(), out = [];
+  const val = (x) => (typeof x === 'function' ? x(st) : x);
   for (const P of PATTERNS) {
     if (used.has(P.group) || !P.when(st)) continue;
     used.add(P.group); if (P.group === 'pan') used.add('wbc').add('plt');
-    out.push({ ...P, causes: typeof P.causes === 'function' ? P.causes(st) : P.causes });
+    const alarm = P.params.some((id) => sev.has(id)); // np. WBC 1 tys./µl – nie „powtórzyć za kilka tygodni”
+    out.push({ ...P, text: val(P.text), causes: val(P.causes), urgent: P.urgent || alarm,
+      next: alarm && !P.urgent ? `${URGENT_NEXT} ${P.nextUrgent ?? val(P.next)}` : val(P.next) });
   }
   return out;
 }
@@ -120,7 +128,11 @@ function evaluate(scroll = true) {
   }
   const errs = (bad.length ? `<p class="rerr">Nie rozpoznano wartości: ${bad.map((p) => esc(p.name) + (p.max ? ` (dopuszczalnie do ${p.max} ${p.unit})` : '')).join(', ')}. Wpisz dodatnią liczbę (np. 13,8).</p>` : '')
     + (badRange.length ? `<p class="rerr">Niepełny lub błędny zakres z wydruku: ${badRange.map((p) => esc(p.name)).join(', ')}. Wpisz obie granice (dolna mniejsza od górnej) albo zostaw oba pola puste.</p>` : '');
-  if (!rows.length) { out.innerHTML = errs || '<p class="rerr">Wpisz co najmniej jedną wartość.</p>'; return; }
+  if (!rows.length) {
+    out.innerHTML = errs || '<p class="rerr">Wpisz co najmniej jedną wartość.</p>';
+    document.dispatchEvent(new CustomEvent('wyniki', { detail: null })); // nic nie oceniono – scena wraca do normy
+    return;
+  }
 
   const worst = rows.some((r) => r.lvl === 'bad') ? 'bad' : rows.some((r) => r.lvl === 'warn') ? 'warn' : 'ok';
   const labAll = rows.every((r) => r.rg.lab), labAny = rows.some((r) => r.rg.lab);
@@ -146,7 +158,7 @@ function evaluate(scroll = true) {
         </div>
       </li>`).join('')}</ul>
     ${patternHtml(patterns(rows))}
-    ${['rbc', 'wbc', 'plt'].some((id) => rows.some((r) => r.p.id === id)) ? '<p class="rscene">Scena w tle pokazuje teraz liczbę krwinek z Twoich wyników (erytrocyty, leukocyty i płytki – proporcjonalnie do normy). Przycisk ze strzałką w prawym górnym rogu sceny przywraca normę.</p>' : ''}
+    ${document.documentElement.dataset.scene === 'ok' && ['rbc', 'wbc', 'plt'].some((id) => rows.some((r) => r.p.id === id)) ? '<p class="rscene">Scena w tle pokazuje teraz liczbę krwinek z Twoich wyników (erytrocyty, leukocyty i płytki – proporcjonalnie do normy). Przycisk ze strzałką w prawym górnym rogu sceny przywraca normę.</p>' : ''}
     <div class="rbtn rprt"><button type="button" class="act ghost" id="resPrint">Drukuj / zapisz jako PDF</button></div>
     <p class="rdis">To narzędzie poglądowe, a nie diagnoza. ${rows.some((r) => r.rg.lab) ? 'Tam, gdzie wpisano zakres z wydruku, ocena opiera się na nim; progi znacznego odchylenia są stałe i obowiązują także wtedy.' : 'Zakresy referencyjne różnią się między laboratoriami – możesz wpisać zakresy ze swojego wydruku.'} Ocena dotyczy dorosłych; u dzieci i w ciąży obowiązują inne normy.</p>`;
   // Scena w tle pokazuje liczebność krwinek z wyników (main.js – zdarzenie „wyniki”)
@@ -161,6 +173,8 @@ out.addEventListener('click', (e) => { if (e.target.id === 'resPrint') window.pr
 const printArea = document.createElement('div'); printArea.id = 'printArea'; document.body.append(printArea);
 addEventListener('beforeprint', () => {
   if (!dlg.open || !out.innerHTML) return;
+  clearTimeout(liveTimer); evaluate(false); // ocena z bieżących pól (bez czekania na opóźnione przeliczenie)
+  if (!out.querySelector('.rlist')) return;
   const when = new Date().toLocaleString('pl-PL', { dateStyle: 'long', timeStyle: 'short' });
   printArea.innerHTML = `<h1>Analiza krwi – ocena wyników morfologii</h1><p class="rph">${esc(when)} · płeć: ${sex() === 'k' ? 'kobieta' : 'mężczyzna'}</p>${out.innerHTML}<h3>Źródła zakresów i opisów</h3><ul>${$('resSrc').innerHTML}</ul>`;
   document.documentElement.classList.add('print-res');

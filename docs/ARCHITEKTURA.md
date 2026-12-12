@@ -49,13 +49,14 @@
 ## Scena według wyników, tryb offline
 
 - Scena wg wyników: `results.js` po ocenie wysyła zdarzenie `wyniki` (`{rbc, wbc, plt, sex}` w jednostkach oceny, `null` po wyczyszczeniu). `main.js` liczy krotność względem środka normy (`MID`, ograniczone do 0,15–3) i woła `flow.setDensity`. `flow.js` ma pojemność `CAP` = 3× (InstancedMesh), a dodatkowe stany komórek tworzy dopiero przy potrzebie – układ sceny w normie bez zmian. Przycisk `#resScene` przywraca normę.
+- „Rybie oko” a kliknięcia: `createZoom({ warp })` – `fisheyeSourceNdc` przelicza punkt ekranu na punkt obrazu sceny (to samo co shader), linie odnośników – `fisheyeNdc` (odwrotnie).
 - Korytarz kamery: przy przybliżeniu `flow` i `proteins` omijają też kulę na środku odcinka kamera → cel (`corridor` w `main.js`).
-- Offline (`sw.js`): przy instalacji zapisuje pliki z `FILES`; zapytania z tej samej domeny – najpierw sieć (i odświeżenie kopii), przy braku sieci kopia. Nowy plik strony trzeba dopisać do `FILES`. Rejestracja na końcu `index.html` (tylko http/https).
-- Interpretacja wyników: `PATTERNS` w `normy.js` (`when(stan)`, `group` – z grupy tylko pierwszy pasujący; pancytopenia wyklucza osobne opisy leukocytów i płytek). Wydruk: przed drukiem treść oceny kopiowana do `#printArea` (okno modalne nie dzieli się na strony), styl `@media print` w `results.css`.
+- Offline (`sw.js`): przy instalacji zapisuje pliki z `FILES`; zapytania z tej samej domeny – najpierw sieć (i odświeżenie kopii), przy braku sieci kopia; strona startowa jako zastępstwo tylko dla nawigacji. Przy aktywacji usuwa wyłącznie stare kopie `analiza-krwi-*`. Nowy plik strony trzeba dopisać do `FILES`. Rejestracja na końcu `index.html` (tylko http/https).
+- Interpretacja wyników: `PATTERNS` w `normy.js` (`when(stan)`, `group` – z grupy tylko pierwszy pasujący; pancytopenia wyklucza osobne opisy leukocytów i płytek; `params` – gdy któryś jest w zakresie alarmowym, wzorzec dostaje pilny komunikat i `nextUrgent` zamiast `next`; `text`/`causes` mogą być funkcjami stanu). Ocena porównuje wartości i granice w jednostce wyświetlania z dokładnością 0,01 (`r2` w `results.js`). Przed drukiem ocena jest przeliczana synchronicznie. Wydruk: przed drukiem treść oceny kopiowana do `#printArea` (okno modalne nie dzieli się na strony), styl `@media print` w `results.css`.
 
 ## Słowniczek: widok SEM
 
-- Karty komórek mają przełącznik `.gsem` („Model 3D / SEM”). Bez zdjęcia miniatura renderuje się materiałem `semMaterial()` z `glossary-thumbs.js` (`scene.overrideMaterial`): szarości, jaśniejsze krawędzie zależne od kąta patrzenia, światło od strony detektora, ziarno.
+- Karty komórek mają przełącznik `.gsem` („Model 3D / SEM”), obsługiwany w `panels.js` (działa bez WebGL); render w stylu SEM przełącza zdarzenie `gl-sem` w `glossary-thumbs.js`. `main.js` po starcie sceny ustawia `<html data-scene="ok">` – bez tego przełączniki wymagające 3D są ukryte. Bez zdjęcia miniatura renderuje się materiałem `semMaterial()` z `glossary-thumbs.js` (`scene.overrideMaterial`): szarości, jaśniejsze krawędzie zależne od kąta patrzenia, światło od strony detektora, ziarno.
 - Z atrybutem `data-photo="assets/sem/…jpg"` (i `data-alt`, opcjonalnie `data-note` – własny dopisek) na `.gsem` karta pokazuje w widoku SEM zdjęcie zamiast modelu. Zdjęcia w `assets/sem/` (erytrocyt, leukocyt, limfocyt, trombocyt) to wycinki zdjęć SEM w domenie publicznej, 400×400 px.
 
 ## Wydajność

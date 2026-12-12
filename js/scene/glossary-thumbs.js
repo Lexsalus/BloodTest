@@ -70,22 +70,11 @@ export function createGlossaryThumbs(modal, cells, variants, proteins) {
     note.textContent = rib ? `Model wstążkowy z eksperymentalnej struktury RCSB PDB ${b.parentNode.dataset.pdb} (szkielet łańcuchów: helisy jako spirale, kartki β jako strzałki).` : note.dataset.balls;
   });
 
-  // Komórki: przełącznik „Model 3D / SEM” – zdjęcie SEM, gdy karta ma je przypisane (data-photo), inaczej model w stylu SEM
-  modal.addEventListener('click', (e) => {
-    const b = e.target.closest('.gsem button'); if (!b) return;
-    const card = b.closest('.gc'), cv = card.querySelector('canvas'), i = +cv.id.slice(2), sem = b.dataset.v === 'sem';
+  // Komórki: widok SEM bez zdjęcia – miniatura renderowana w stylu SEM (przełącznik i zdjęcia obsługuje panels.js,
+  // także bez WebGL; tu tylko tryb renderu)
+  modal.addEventListener('gl-sem', (e) => {
     if (!st) init();
-    const photo = b.parentNode.dataset.photo;
-    let img = card.querySelector('img.semph');
-    if (photo && !img) { img = document.createElement('img'); img.className = 'semph'; img.alt = b.parentNode.dataset.alt || ''; img.src = photo; img.hidden = true; cv.after(img); }
-    if (img) { img.hidden = !sem; cv.hidden = sem; }
-    st.items[i].sem = sem && !photo;
-    card.classList.toggle('sem', sem);
-    b.parentNode.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b));
-    const note = card.querySelector('.note');
-    note.dataset.model ??= note.textContent;
-    note.textContent = !sem ? note.dataset.model : photo ? (b.parentNode.dataset.note || 'Zdjęcie ze skaningowego mikroskopu elektronowego (SEM), wycinek.')
-      : 'Obraz w stylu skaningowego mikroskopu elektronowego (SEM), wygenerowany z modelu 3D – nie zdjęcie.';
+    st.items[e.detail.i].sem = e.detail.sem && !e.detail.photo;
   });
 
   return function render(T) {

@@ -34,3 +34,12 @@ export function fisheyeNdc(x, y, s, aspect) {
   const k = r / P;
   return [x * k, y * k];
 }
+
+// Odwrotnie: punkt ekranu (NDC) → miejsce w obrazie sceny, które jest tam pokazane (to samo przeliczenie co shader) –
+// do wybierania obiektów kliknięciem przy włączonym „rybim oku”
+export function fisheyeSourceNdc(x, y, s, aspect) {
+  if (s <= 0) return [x, y];
+  const D = Math.hypot(aspect, 1) * .5;
+  const qx = x * .5 * aspect / D, qy = y * .5 / D, k = 1 - s + s * (qx * qx + qy * qy);
+  return [x * k, y * k];
+}

@@ -79,7 +79,8 @@ self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  // Usuwa tylko poprzednie wersje własnej kopii – inne aplikacje pod tą samą domeną (np. *.github.io) zostają nietknięte
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('analiza-krwi-') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 // Najpierw sieć, kopia tylko przy braku połączenia
 self.addEventListener('fetch', (e) => {
@@ -88,5 +89,9 @@ self.addEventListener('fetch', (e) => {
   e.respondWith(fetch(req).then((res) => {
     if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
     return res;
-  }).catch(() => caches.match(req, { ignoreSearch: true }).then((r) => r || caches.match('./'))));
+  }).catch(() => caches.open(CACHE).then((c) => c.match(req, { ignoreSearch: true }).then((r) => {
+    if (r) return r;
+    // Strona startowa tylko dla otwierania strony; brakujący plik (obraz, skrypt, styl) – zwykły błąd sieci, bez podmiany na HTML
+    return req.mode === 'navigate' ? c.match('./') : Response.error();
+  }))));
 });

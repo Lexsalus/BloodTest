@@ -133,3 +133,20 @@ document.addEventListener('fullscreenchange', () => {
   fsScene.dataset.tip = cur === view ? 'Wyjdź z pełnego ekranu' : FS_TIPS.scene;
   fsPage.setAttribute('aria-label', fsPage.dataset.tip); fsScene.setAttribute('aria-label', fsScene.dataset.tip);
 });
+
+// Słowniczek – przełącznik „Model 3D / SEM” w kartach komórek. Zdjęcie SEM (data-photo) działa także bez WebGL;
+// gdy zdjęcia brak, scena 3D (glossary-thumbs.js, zdarzenie gl-sem) renderuje miniaturę w stylu SEM.
+document.getElementById('gl').addEventListener('click', (e) => {
+  const b = e.target.closest('.gsem button'); if (!b) return;
+  const card = b.closest('.gc'), cv = card.querySelector('canvas'), sem = b.dataset.v === 'sem', photo = b.parentNode.dataset.photo;
+  let img = card.querySelector('img.semph');
+  if (photo && !img) { img = document.createElement('img'); img.className = 'semph'; img.alt = b.parentNode.dataset.alt || ''; img.src = photo; img.hidden = true; cv.after(img); }
+  if (img) { img.hidden = !sem; cv.hidden = sem; }
+  card.classList.toggle('sem', sem);
+  b.parentNode.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b));
+  const note = card.querySelector('.note');
+  note.dataset.model ??= note.textContent;
+  note.textContent = !sem ? note.dataset.model : photo ? (b.parentNode.dataset.note || 'Zdjęcie ze skaningowego mikroskopu elektronowego (SEM), wycinek.')
+    : 'Obraz w stylu skaningowego mikroskopu elektronowego (SEM), wygenerowany z modelu 3D – nie zdjęcie.';
+  e.currentTarget.dispatchEvent(new CustomEvent('gl-sem', { detail: { i: +cv.id.slice(2), sem, photo: !!photo } }));
+});

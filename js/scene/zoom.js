@@ -9,7 +9,7 @@ import * as THREE from 'three';
 export const DEFAULT_FOCUS = 31; // ostrość (odległość) bez przybliżenia
 const RADIUS = { c1: 4.2, c2: 5.6, c3: 2.6, c4: 3, c5: .62, c6: .62, c7: .8 }; // c5–c7: białka w przybliżonym osoczu // rozmiar celu – kamera staje w odległości 3,2 × promień
 
-export function createZoom({ canvas, camera, featured, extra = [], onChange = () => {} }) {
+export function createZoom({ canvas, camera, featured, extra = [], warp = (x, y) => [x, y], onChange = () => {} }) {
   let zoom = null, last = null, t = 0;
   const ray = new THREE.Raycaster(), pn = new THREE.Vector2();
   ray.params.Points.threshold = 1.2; // skupisko osocza to chmura punktów
@@ -25,7 +25,8 @@ export function createZoom({ canvas, camera, featured, extra = [], onChange = ()
   }
   function pickAt(e) {
     const r = canvas.getBoundingClientRect();
-    pn.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+    // warp: punkt ekranu → punkt obrazu sceny (przy „rybim oku” obraz jest przesunięty względem ekranu)
+    pn.set(...warp((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1));
     ray.setFromCamera(pn, camera);
     const live = targets.filter((o) => !o.hide && o.mesh.visible);
     const hits = ray.intersectObjects(live.map((o) => o.mesh), false).map((h) => live.find((o) => o.mesh === h.object));

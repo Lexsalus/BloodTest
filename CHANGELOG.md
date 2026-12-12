@@ -1,5 +1,16 @@
 # Historia zmian
 
+## 2026-12-12 (35) – poprawki po przeglądzie
+- Wydruk zawsze z bieżącej oceny (przeliczenie tuż przed drukiem, bez czekania na opóźnione przeliczenie).
+- Interpretacja: gdy parametr wzorca jest w zakresie alarmowym, zamiast zwykłych dalszych kroków (np. powtórzenia za kilka tygodni) – pilny kontakt z lekarzem (`params`, `nextUrgent` w `PATTERNS`).
+- Interpretacja niedokrwistości bez HGB: tekst mówi, który parametr ją wskazał (HCT lub RBC), z zastrzeżeniem mniejszej pewności.
+- Gdy żadne pole nie zostało ocenione (np. same błędne wartości), scena wraca do normy.
+- Service worker: usuwa tylko poprzednie wersje własnej kopii (inne aplikacje pod tą samą domeną zostają); bez sieci stronę startową podaje tylko przy otwieraniu strony, brakujący plik daje zwykły błąd.
+- Przybliżone osocze: kliknięcie białka uwzględnia przesunięcie obrazu przez „rybie oko”.
+- Bez WebGL: zdjęcia SEM w słowniczku działają (obsługa przeniesiona do `panels.js`), przełączniki wymagające sceny 3D są ukryte, a wyniki nie wspominają o scenie.
+- Granice zakresów porównywane w jednostce i z dokładnością, z jaką są wyświetlane (np. HGB 8,69 mmol/l przy pokazanej granicy 8,69 – w normie).
+- Grupa krwi Rh+: opis anty-D zaznacza, że dotyczy typowego antygenu D (wyjątek – rzadkie warianty, np. częściowe D).
+
 ## 2026-12-12 (34)
 - Usunięta animacja krzepnięcia przy trombocycie.
 
