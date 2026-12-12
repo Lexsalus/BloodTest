@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://lexsalus.github.io/BloodTest/sitemap.xml

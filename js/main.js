@@ -1,0 +1,133 @@
+// Punkt wejścia sceny 3D: renderer, światła, opisane komórki, post-processing, pętla.
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { createCells } from './scene/cells.js';
+import { createFlow } from './scene/flow.js';
+import { createPlasma } from './scene/plasma.js';
+import { createCallouts } from './scene/callouts.js';
+import { createZoom } from './scene/zoom.js';
+import { createGlossaryThumbs } from './scene/glossary-thumbs.js';
+
+const view = document.getElementById('view');
+
+// Telefony i tablety: mniej komórek i drobinek, niższa rozdzielczość renderu
+const LOW = matchMedia('(max-width:700px), (pointer:coarse)').matches;
+
+// Renderer
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); }
+catch (e) { document.getElementById('load').textContent = 'Brak obsługi WebGL w tej przeglądarce.'; throw e; }
+renderer.setPixelRatio(Math.min(devicePixelRatio, LOW ? 1.25 : 1.5));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+view.prepend(renderer.domElement);
+
+// Scena, mgła, oświetlenie środowiskowe
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x2a0407);
+scene.fog = new THREE.FogExp2(0x3a0609, 0.0105);
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.3;
+const camera = new THREE.PerspectiveCamera(40, 1, 0.5, 400);
+
+// Światła
+scene.add(new THREE.HemisphereLight(0xff6a5a, 0x200003, 0.45));
+const key = new THREE.DirectionalLight(0xfff1e6, 2.6); key.position.set(-30, 40, 30); scene.add(key);
+const rim = new THREE.DirectionalLight(0xff5a3a, 1.6); rim.position.set(40, -10, -40); scene.add(rim);
+const gold = new THREE.PointLight(0xffb030, 900, 90, 1.6); gold.position.set(-6, -14, -30); scene.add(gold);
+const cool = new THREE.PointLight(0xb7a0ff, 90, 60, 1.8); cool.position.set(35, 25, -20); scene.add(cool);
+
+// Komórki (kolejność tworzenia ma znaczenie – ustala sekwencję liczb losowych)
+const cells = createCells();
+
+// Opisane komórki. ndc = docelowe miejsce na ekranie (-1..1), dist = odległość od kamery.
+const featured = [
+  { id: 'c1', mesh: new THREE.Mesh(cells.rbcGeo, cells.rbcMat), ndc: [-.12, .44], dist: 28, rad: 5, rot: [1.05, .3, -.55], spin: .12 },
+  { id: 'c2', mesh: new THREE.Mesh(cells.wbcG[0], cells.wbcMat), ndc: [.33, .32], dist: 46, rad: 8, rot: [0, 0, 0], spin: .08 },
+  { id: 'c3', mesh: new THREE.Mesh(cells.pltG, cells.pltMat), ndc: [.34, -.3], dist: 30, rad: 3.5, rot: [.4, .2, 0], spin: .25, s: 1.15, ndcSmall: [.3, -.4] },
+  { id: 'c4', mesh: null, ndc: [-.16, -.74], ndcSmall: [-.05, -.5], dist: 30, rad: 2, rot: [0, 0, 0], spin: 0 },
+];
+featured.forEach((o, i) => {
+  o.home = new THREE.Vector3(); o.pos = new THREE.Vector3(); o.ph = i * 1.7;
+  if (o.mesh) { if (o.s) o.mesh.scale.setScalar(o.s); scene.add(o.mesh); }
+});
+
+const flow = createFlow(scene, cells, LOW ? { rbc: 170, plt: 70, wbc: 4 } : undefined);
+const plasma = createPlasma(scene, LOW ? 1300 : 2200);
+featured[3].mesh = plasma.glow;
+
+// Post-processing: głębia ostrości + bloom
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bokeh = new BokehPass(scene, camera, { focus: 31, aperture: .00011, maxblur: .009 });
+composer.addPass(bokeh);
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), .5, .6, .86));
+composer.addPass(new OutputPass());
+
+// Rozmiar widoku, pozycje opisanych komórek, podziałka µm
+const camBase = new THREE.Vector3(0, 0, 0);
+const SMALL = matchMedia('(max-width:700px)'); // na wąskim ekranie część celów odnośników leży gdzie indziej
+const linesEl = document.getElementById('lines');
+function layout() {
+  const w = view.clientWidth, h = view.clientHeight;
+  renderer.setSize(w, h, false); composer.setSize(w, h);
+  camera.aspect = w / h;
+  camera.position.copy(camBase); camera.lookAt(0, 0, -1);
+  camera.updateMatrixWorld(); camera.updateProjectionMatrix();
+  for (const o of featured) {
+    const n = SMALL.matches && o.ndcSmall ? o.ndcSmall : o.ndc;
+    const v = new THREE.Vector3(n[0], n[1], .5).unproject(camera).sub(camera.position).normalize();
+    o.home.copy(camera.position).addScaledVector(v, o.dist);
+  }
+  plasma.resize(renderer.getPixelRatio(), h);
+  // 1 jednostka sceny = 1 µm; podziałka liczona dla odległości opisanego erytrocytu
+  const pxPerUm = h / (2 * 28 * Math.tan(THREE.MathUtils.degToRad(20)));
+  const L = Math.min(10 * pxPerUm, w * .35), k = L / 10, bar = document.getElementById('bar');
+  bar.style.width = L + 'px';
+  bar.innerHTML = `<s></s>${[0, 5, 10].map((u) => `<i style="left:${u * k - 1}px"></i><em style="left:${u * k}px">${u === 0 ? '0' : u + ' µm'}</em>`).join('')}`;
+  linesEl.setAttribute('viewBox', `0 0 ${w} ${h}`);
+}
+new ResizeObserver(layout).observe(view);
+layout();
+
+// Paralaksa myszy
+const mouse = new THREE.Vector2();
+view.addEventListener('pointermove', (e) => { const r = view.getBoundingClientRect(); mouse.set((e.clientX - r.left) / r.width * 2 - 1, (e.clientY - r.top) / r.height * 2 - 1); });
+view.addEventListener('pointerleave', () => mouse.set(0, 0));
+
+const drawCallouts = createCallouts(view, linesEl);
+const applyZoom = createZoom({ canvas: renderer.domElement, camera, featured, flow });
+const renderThumbs = createGlossaryThumbs(document.getElementById('gl'), cells);
+
+// Pętla
+const clock = new THREE.Clock(), camPos = new THREE.Vector3(), look = new THREE.Vector3();
+let T = 0;
+function frame() {
+  const dt = Math.min(clock.getDelta(), .05); T += dt;
+
+  camPos.set(camBase.x + Math.sin(T * .13) * .8 + mouse.x * 1.2, camBase.y + Math.sin(T * .17) * .5 - mouse.y * .8, camBase.z);
+  look.set(mouse.x * 1.5, -mouse.y, -40);
+  bokeh.uniforms.focus.value = applyZoom(dt, camPos, look);
+  camera.position.copy(camPos); camera.lookAt(look);
+
+  for (const o of featured) {
+    o.pos.copy(o.home);
+    o.pos.x += Math.sin(T * .5 + o.ph) * .45; o.pos.y += Math.sin(T * .37 + o.ph * 2) * .35; o.pos.z += Math.cos(T * .3 + o.ph) * .4;
+    if (o.mesh) { o.mesh.position.copy(o.pos); o.mesh.rotation.set(o.rot[0] + Math.sin(T * .3 + o.ph) * .12, o.rot[1] + T * o.spin, o.rot[2] + Math.cos(T * .25) * .08); }
+  }
+  flow.update(dt, T, featured);
+  plasma.update(T);
+  gold.intensity = 900 + Math.sin(T * 1.3) * 120;
+
+  composer.render();
+  drawCallouts(camera, featured);
+  renderThumbs(T);
+  requestAnimationFrame(frame);
+}
+document.getElementById('load').remove();
+requestAnimationFrame(frame);

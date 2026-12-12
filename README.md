@@ -1,0 +1,73 @@
+# Analiza krwi 3D
+
+Animowany panel analizy krwi w stylu futurystycznego HUD. Działa w przeglądarce, w czasie rzeczywistym (Three.js, WebGL).
+
+**Strona:** https://lexsalus.github.io/BloodTest/
+
+![Analiza krwi 3D](assets/og-image.jpg)
+
+## Co jest na stronie
+
+- **Widok mikroskopowy 3D.** Płyną w nim erytrocyty (dwuwklęsłe krążki), leukocyty z wypustkami, kolczaste trombocyty i złote osocze. Materiały są PBR, do tego bloom, głębia ostrości i mgła.
+- **Odnośniki.** Ramki opisów są połączone liniami z poruszającymi się komórkami.
+- **Przybliżanie.** Kliknięcie (lub dotknięcie) komórki płynnie podsuwa do niej kamerę. Powrót: `Esc` albo kliknięcie w puste miejsce.
+- **Słowniczek.** Okno z obracającymi się modelami trzech rodzajów komórek i ich opisami. Modele to wizualizacja poglądowa, nie zdjęcia mikroskopowe.
+- **Panele wyników.** Grupa krwi (A Rh+), skład krwi (objętościowo), liczebność krwinek i parametry kluczowe (HGB, HCT, MCV, MCH, MCHC).
+- **Podziałka µm.** Jest liczona z kamery: 1 jednostka sceny = 1 µm.
+- **Wersja na telefony.** Menu jest u dołu widoku, scena ma mniej komórek i niższą rozdzielczość renderu.
+
+> Wartości w panelach to przykładowy wynik / typowe zakresy referencyjne do celów poglądowych. Strona nie jest narzędziem diagnostycznym.
+
+## Uruchomienie lokalne
+
+Strona używa modułów ES, więc nie działa po otwarciu pliku z dysku (`file://`). Uruchom dowolny serwer statyczny w katalogu repozytorium:
+
+```bash
+python -m http.server 8000
+# albo
+npx serve .
+```
+
+Potem otwórz http://localhost:8000.
+
+Three.js (0.170.0) ładuje się z CDN jsDelivr przez `importmap` w `index.html`. Nie trzeba niczego instalować ani budować.
+
+## Struktura
+
+```
+index.html              strona główna (HTML, meta SEO, importmap)
+index2.html             alternatywny widok (pozostawiony bez zmian)
+css/
+  base.css              zmienne, typografia, ramki HUD
+  view.css              widok mikroskopowy, menu, odnośniki, wersja na telefon
+  panels.css            prawa kolumna z wynikami
+  glossary.css          okno słowniczka
+js/
+  main.js               punkt wejścia sceny 3D i pętla animacji
+  data/wyniki.js        dane paneli (skład krwi, parametry)
+  ui/panels.js          panele, menu, słowniczek, pełny ekran
+  scene/
+    random.js           generator liczb losowych z ziarnem
+    textures.js         proceduralna tekstura reliefu
+    cells.js            geometrie i materiały komórek
+    flow.js             płynące komórki tła (InstancedMesh)
+    plasma.js           osocze: wstęgi i drobinki (shadery)
+    callouts.js         linie odnośników
+    zoom.js             przybliżanie kamery po kliknięciu
+    glossary-thumbs.js  miniatury 3D w słowniczku
+assets/
+  og-image.jpg          miniatura do udostępniania (1200×630)
+  icons/                favicon i ikony aplikacji
+docs/ARCHITEKTURA.md    opis działania i miejsca do strojenia
+manifest.webmanifest, robots.txt, sitemap.xml
+```
+
+Szczegóły techniczne: [docs/ARCHITEKTURA.md](docs/ARCHITEKTURA.md). Historia zmian: [CHANGELOG.md](CHANGELOG.md).
+
+## Publikacja
+
+Każdy push na `main` publikuje repozytorium na GitHub Pages (workflow `.github/workflows/static.yml`).
+
+## Licencja
+
+© 2026 Lexsalus. Wszelkie prawa zastrzeżone. Zobacz [LICENSE](LICENSE).

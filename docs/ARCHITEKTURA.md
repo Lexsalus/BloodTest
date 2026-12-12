@@ -1,0 +1,52 @@
+# Architektura
+
+## Przepływ
+
+1. `index.html` wczytuje style, `importmap` z Three.js i dwa moduły:
+   - `js/ui/panels.js` – część bez WebGL (panele, menu, słowniczek, pełny ekran); rysuje się od razu,
+   - `js/main.js` – scena 3D.
+2. `main.js` tworzy renderer, scenę, światła, komórki, osocze i post-processing, a potem uruchamia pętlę `frame()`.
+3. W każdej klatce:
+   - liczona jest pozycja kamery (lekkie kołysanie + paralaksa myszy) i ewentualne przybliżenie (`zoom.js`),
+   - poruszają się opisane komórki i komórki tła (`flow.js`),
+   - aktualizują się shadery osocza (`plasma.js`),
+   - renderuje się `EffectComposer` (RenderPass → BokehPass → UnrealBloomPass → OutputPass),
+   - rysują się linie odnośników (`callouts.js`) i – przy otwartym słowniczku – miniatury (`glossary-thumbs.js`).
+
+## Jednostki i układ
+
+- 1 jednostka sceny ≈ 1 µm. Kamera stoi w (0,0,0) i patrzy w −Z.
+- Komórki tła żyją w pudle `BOX` (`flow.js`): x ±95, y ±48, z od −18 do −170. Płyną w +X i zawijają się na krawędzi.
+- Opisane komórki (`featured` w `main.js`) mają docelowe miejsce na ekranie `ndc` (−1…1) i odległość `dist`; ich pozycje w świecie są przeliczane przy każdej zmianie rozmiaru. Na wąskich ekranach używane jest `ndcSmall`.
+- Komórki tła są odpychane od opisanych komórek, żeby ich nie zasłaniały.
+
+## Losowość
+
+`random.js` to generator z ziarnem (seed 7). Kolejność tworzenia obiektów w `main.js` ustala sekwencję liczb, więc scena wygląda tak samo przy każdym uruchomieniu. Zmiana kolejności lub liczby obiektów zmienia układ sceny.
+
+## Komórki (`cells.js`)
+
+- **Erytrocyt** – `LatheGeometry` z profilu Evansa–Funga; materiał `MeshPhysicalMaterial` z sheen, clearcoat i proceduralnym bump mapem.
+- **Leukocyt** – ikosfera (szczegółowość 48) z kilkuset gaussowskimi wypustkami; kolor wierzchołków przyciemnia zagłębienia.
+- **Trombocyt** – spłaszczona ikosfera z kilkunastoma długimi wypustkami.
+
+## Telefony
+
+`main.js` wykrywa `(max-width:700px), (pointer:coarse)` i wtedy zmniejsza: pixel ratio (1.25), liczbę komórek (170/70/4 zamiast 300/110/6) i drobinek osocza (1300 zamiast 2200). Układ na telefon jest w `css/view.css` (sekcja „Telefon”).
+
+## Miejsca do strojenia
+
+| Co | Gdzie |
+|---|---|
+| Kolory tła i mgły, ekspozycja | `main.js` – początek |
+| Światła | `main.js` – sekcja „Światła” |
+| Głębia ostrości (focus, aperture, maxblur) | `main.js` – `BokehPass`; ostrość przy przybliżeniu – `zoom.js` |
+| Bloom (siła, promień, próg) | `main.js` – `UnrealBloomPass` |
+| Liczba komórek tła | `flow.js` – `counts`, `main.js` – wariant dla telefonów |
+| Wstęgi osocza | `plasma.js` – `RIBBONS` |
+| Dane w panelach | `js/data/wyniki.js` |
+| Treść słowniczka i opisów | `index.html` |
+
+## SEO i udostępnianie
+
+`index.html` zawiera opis, słowa kluczowe, `canonical`, Open Graph, Twitter Card i dane strukturalne JSON-LD (`WebApplication`). Miniatura: `assets/og-image.jpg` (1200×630). Do tego `robots.txt`, `sitemap.xml` i `manifest.webmanifest`. Adres strony jest wpisany na stałe (`https://lexsalus.github.io/BloodTest/`). Po zmianie domeny trzeba go podmienić w tych plikach.

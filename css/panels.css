@@ -1,0 +1,23 @@
+/* Prawa kolumna: grupa krwi, skład, liczebność, parametry */
+.side{display:flex;flex-direction:column;gap:12px;overflow:auto}
+.card{padding:12px 16px 14px;transition:box-shadow .3s}
+.card.pulse{box-shadow:0 0 0 2px var(--cy),0 0 26px rgba(54,220,234,.55)}
+.card h2{margin:0 0 10px;font:700 22px/1 Rajdhani,sans-serif;letter-spacing:.03em}
+.card h2 small{font:500 16px "Exo 2";color:var(--ink);letter-spacing:0;margin-left:6px}
+.bg{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.bg .ic{width:70px;height:62px;display:grid;place-items:center;border:1px solid var(--cy2)}
+.bg .val{flex:1;height:62px;display:flex;align-items:center;padding-left:26px;font:700 40px Rajdhani;border:2px solid var(--red);background:linear-gradient(90deg,rgba(255,43,59,.28),rgba(255,43,59,.06));box-shadow:0 0 18px rgba(255,43,59,.45),inset 0 0 18px rgba(255,43,59,.25);clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+.ab{display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:14px}
+.ab ul{list-style:none;margin:6px 0 0;padding:0}
+.ab li{display:flex;justify-content:space-between;align-items:center;padding:3px 8px 3px 4px;background:linear-gradient(90deg,rgba(54,220,234,.1),transparent);margin-bottom:3px}
+.ok{color:var(--cy);font-weight:700}.no{color:var(--cy);opacity:.75}
+.sk{display:grid;grid-template-columns:130px minmax(0,1fr);gap:14px;align-items:center}
+.lg div{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:15px}
+.lg i{width:13px;height:13px;flex:none}
+.lg span{margin-left:auto;white-space:nowrap}
+.rows div{display:flex;align-items:center;gap:12px;padding:5px 0;font-size:15px;border-top:1px solid rgba(54,220,234,.12)}
+.rows div:first-child{border-top:0}
+.rows svg{flex:none}
+.rows span{margin-left:auto;white-space:nowrap;text-align:right}
+.rows em{font-style:normal;font-weight:600;min-width:44px}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr);height:auto}.view{height:72vh;min-height:480px}.side{overflow:visible}}
