@@ -1,0 +1,9 @@
+{
+  "name": "analiza-krwi",
+  "private": true,
+  "type": "module",
+  "description": "Testy logiki strony (strona sama nie wymaga instalacji ani budowania)",
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  }
+}

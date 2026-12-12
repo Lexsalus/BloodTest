@@ -1,5 +1,11 @@
 # Historia zmian
 
+## 2026-12-13 (37) – testy automatyczne
+- Logika oceny wydzielona do `js/ui/ocena.js` (bez zmian w działaniu); `results.js` obsługuje formularz i wyświetlanie.
+- Testy `npm test` (`node:test`, bez pakietów): wczytywanie wartości, progi alarmowe (pod/na/nad progiem), granice zakresów, wzorce i podsumowanie, grupy krwi, lista plików offline.
+- GitHub Actions: zadanie testów przed publikacją; publikacja tylko po zaliczonych testach. Testy także dla propozycji zmian (bez publikacji).
+- Lista offline uzupełniona o `js/ui/ocena.js` i `LICENSE` (wykryte przez nowe testy).
+
 ## 2026-12-13 (36) – poprawki po ponownym przeglądzie
 - Progi alarmowe porównywane dokładnie (HGB 7,999 g/dl i WBC 30,001 tys./µl – alarm); zakres referencyjny: wpisana wartość względem granic w postaci wyświetlanej (8,69 mmol/l przy granicy 8,69 – w normie, 13,99 g/dl przy granicy 14 – poniżej). Wynik pokazywany z dokładnością do 0,001.
 - Pilny wzorzec (np. obniżenie trzech linii krwinek poniżej progów alarmowych) podnosi podsumowanie do „Układ wyników wymaga pilnej konsultacji lekarskiej” – także na wydruku.

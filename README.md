@@ -62,6 +62,7 @@ js/
   data/grupy.js         grupy krwi: antygeny, przeciwciała, zgodność krwinek (reguły)
   data/normy.js         zakresy referencyjne, progi i opisy do oceny wyników (ze źródłami)
   data/struktury.js     szkielety białek (Cα, helisy, kartki β) z RCSB PDB 1AO6, 1HZH, 3GHG
+  ui/ocena.js           ocena wyników bez strony: wczytywanie wartości, progi, zakresy, wzorce (testowana)
   ui/panels.js          panele, grupa krwi, menu, słowniczek, pełny ekran
   ui/tooltips.js        podpowiedzi (atrybut data-tip)
   ui/results.js         okno „Wprowadź wyniki badań” i ocena wartości
@@ -87,6 +88,8 @@ assets/
   sem/                  zdjęcia SEM do słowniczka (wycinki, domena publiczna)
 docs/ARCHITEKTURA.md    opis działania i miejsca do strojenia
 sw.js                   działanie bez internetu (lista plików do zapisania: FILES)
+tests/                  testy (npm test): ocena wyników, grupy krwi, lista plików offline
+package.json            tylko polecenie testów – strona nie wymaga instalacji ani budowania
 manifest.webmanifest, robots.txt, sitemap.xml
 ```
 
@@ -99,3 +102,15 @@ Każdy push na `main` publikuje repozytorium na GitHub Pages (workflow `.github/
 ## Licencja
 
 © 2026 Lexsalus. Wszelkie prawa zastrzeżone. Zobacz [LICENSE](LICENSE).
+
+## Testy
+
+Testy sprawdzają logikę, od której zależy ocena wyników i działanie bez internetu:
+- wczytywanie wartości (przecinek, jednostki, hematokryt jako ułamek, błędne wpisy),
+- progi alarmowe tuż pod progiem, na progu i nad nim,
+- granice zakresów referencyjnych (także HGB w mmol/l),
+- wzorce „Co może oznaczać taki układ wyników” i poziom podsumowania,
+- zgodność grup krwi,
+- kompletność listy plików offline w `sw.js` (każdy plik strony musi na niej być).
+
+Uruchomienie: `npm test` (Node 20 lub nowszy, bez instalowania pakietów). Na GitHubie testy uruchamiają się przy każdym wysłaniu zmian (i dla propozycji zmian); strona publikuje się tylko wtedy, gdy wszystkie przejdą.

@@ -4,6 +4,7 @@
 const CACHE = 'analiza-krwi-v1';
 const FILES = [
 "./",
+"LICENSE",
 "assets/fonts/OFL-exo-2.txt",
 "assets/fonts/OFL-rajdhani.txt",
 "assets/fonts/exo-2-latin-400-normal.woff2",
@@ -53,6 +54,7 @@ const FILES = [
 "js/scene/ribbons.js",
 "js/scene/textures.js",
 "js/scene/zoom.js",
+"js/ui/ocena.js",
 "js/ui/panels.js",
 "js/ui/results.js",
 "js/ui/tooltips.js",

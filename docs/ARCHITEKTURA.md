@@ -59,6 +59,12 @@
 - Karty komórek mają przełącznik `.gsem` („Model 3D / SEM”), obsługiwany w `panels.js` (działa bez WebGL); render w stylu SEM przełącza zdarzenie `gl-sem` w `glossary-thumbs.js`. `main.js` po starcie sceny ustawia `<html data-scene="ok">` – bez tego przełączniki wymagające 3D są ukryte. Bez zdjęcia miniatura renderuje się materiałem `semMaterial()` z `glossary-thumbs.js` (`scene.overrideMaterial`): szarości, jaśniejsze krawędzie zależne od kąta patrzenia, światło od strony detektora, ziarno.
 - Z atrybutem `data-photo="assets/sem/…jpg"` (i `data-alt`, opcjonalnie `data-note` – własny dopisek) na `.gsem` karta pokazuje w widoku SEM zdjęcie zamiast modelu. Zdjęcia w `assets/sem/` (erytrocyt, leukocyt, limfocyt, trombocyt) to wycinki zdjęć SEM w domenie publicznej, 400×400 px.
 
+## Ocena wyników i testy
+
+- `js/ui/ocena.js` – czysta logika (bez DOM): `parseValue`, `severe`, `assess`, `bound`, `patterns`, `summaryLevel`. `results.js` woła ją z bieżącą jednostką HGB i buduje HTML.
+- `tests/` – `node:test`: `ocena.test.js` (wartości, progi, granice, wzorce, podsumowanie, spójność danych norm), `grupy.test.js` (zgodność AB0/RhD), `offline.test.js` (lista `FILES` w `sw.js` kontra pliki strony i odwołania w `index.html`). `npm test`.
+- `.github/workflows/static.yml`: zadanie `test` (Node 22) → `deploy` (`needs: test`, pomijane dla pull requestów).
+
 ## Wydajność
 
 - `cull.js`: po ustawieniu kamery (`culler.update()`) `flow.js` i `proteins.js` zapisują do `InstancedMesh` tylko sztuki, których kula otaczająca jest w kadrze (zbite na początek bufora, `count` = liczba widocznych; ruch liczony dla wszystkich). `frustumCulled = false` – odrzucanie robione ręcznie. Erytrocyty mają kolor w stanie (`s.col`), kopiowany razem z macierzą.

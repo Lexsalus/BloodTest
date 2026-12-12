@@ -1,6 +1,7 @@
 // Okno „Wprowadź wyniki badań”: formularz, ocena wartości względem zakresów (js/data/normy.js) i opis.
 // Wyniki nie są nigdzie wysyłane ani zapisywane – wszystko dzieje się w przeglądarce.
-import { PARAMS, PATTERNS, SOURCES, HGB_MMOL_TO_GDL, fmtNum as fmt, fmtRange } from '../data/normy.js';
+import { PARAMS, SOURCES, fmtRange } from '../data/normy.js';
+import { inMmol, shown as shownOf, parseValue, severe as severeOf, assess as assessOf, patterns, summaryLevel } from './ocena.js';
 
 const $ = (id) => document.getElementById(id);
 const dlg = $('res'), form = $('resForm'), out = $('resOut');
@@ -26,9 +27,9 @@ $('resSrc').innerHTML = SOURCES.map(([t, u]) => `<li><a href="${u}" target="_bla
 const sex = () => form.querySelector('input[name=sex]:checked').value;
 const labMode = () => form.elements.lab.checked;
 // Wyświetlanie w jednostce, w której wpisano wynik (HGB w mmol/l pokazywana w mmol/l)
-const mmol = (p) => p.id === 'hgb' && form.elements['hgb-unit'].value === 'mmol/l';
-const shownUnit = (p) => (mmol(p) ? 'mmol/l' : p.unit);
-const shown = (p, v) => (mmol(p) ? v / HGB_MMOL_TO_GDL : v);
+const hgbUnit = () => form.elements['hgb-unit'].value;
+const shownUnit = (p) => (inMmol(p, hgbUnit()) ? 'mmol/l' : p.unit);
+const shown = (p, v) => shownOf(p, v, hgbUnit());
 const rangeText = (p, r) => `${fmtRange(r.map((x) => shown(p, x)))} ${shownUnit(p)}`;
 
 function showRanges() {
@@ -46,17 +47,8 @@ form.addEventListener('change', onEdit);
 form.addEventListener('input', onEdit);
 showRanges();
 
-// Liczba z pola (przecinek lub kropka) w jednostce oceny: HGB w mmol/l → g/dl, HCT jako ułamek (0,42) → %
-function readNum(p, name) {
-  const raw = form.elements[name].value.trim().replace(',', '.');
-  if (!raw) return null;
-  let v = Number(raw);
-  if (!Number.isFinite(v) || v <= 0) return NaN;
-  if (p.id === 'hgb' && form.elements['hgb-unit'].value === 'mmol/l') v *= HGB_MMOL_TO_GDL;
-  if (p.id === 'hct' && v < 1) v *= 100;
-  if (p.max && v > p.max) return NaN; // np. hematokryt nie może przekraczać 100 %
-  return v;
-}
+// Liczba z pola w jednostce oceny (ocena.js – parseValue)
+const readNum = (p, name) => parseValue(p, form.elements[name].value, hgbUnit());
 // Zakres do oceny: z wydruku (gdy włączony i wpisany w całości), inaczej typowy; NaN – zakres wpisany błędnie
 function rangeFor(p) {
   if (labMode()) {
@@ -66,43 +58,10 @@ function rangeFor(p) {
   return { r: p.range[sex()], lab: false };
 }
 
-// Najpierw stałe progi znacznego odchylenia (niezależne od zakresu, także z wydruku), potem zakres referencyjny
-function severe(p, v) {
-  // progi alarmowe nie są wyświetlane – porównanie dokładne (HGB 7,999 g/dl < 8 g/dl → alarm)
-  if (!p.severe || (v >= p.severe[0] && v <= p.severe[1])) return null;
-  const low = v < p.severe[0];
-  return { side: low ? 'low' : 'high', lvl: 'bad', dir: low ? 'Znacznie obniżone' : 'Znacznie podwyższone', txt: `${low ? p.severeLow : p.severeHigh} ${low ? p.low : p.high}` };
-}
-// Zakres referencyjny: wpisana wartość (w jednostce wpisu, bez zaokrąglania) porównana z granicami w postaci,
-// w jakiej są wyświetlane (0,01) – wpisanie pokazanej granicy (np. HGB 8,69 mmol/l) mieści się w zakresie,
-// a wartość tuż pod nią (13,999 przy granicy 14) już nie
-const bound = (p, x) => Math.round(shown(p, x) * 100) / 100, EPS = 1e-9;
-function assess(p, v, [a, b]) {
-  const sev = severe(p, v);
-  if (sev) return sev;
-  const u = shown(p, v);
-  if (u >= bound(p, a) - EPS && u <= bound(p, b) + EPS) return { side: 'ok', lvl: 'ok', txt: 'W zakresie referencyjnym.' };
-  const low = u < bound(p, a) - EPS;
-  return { side: low ? 'low' : 'high', lvl: 'warn', dir: low ? 'Poniżej normy' : 'Powyżej normy', txt: low ? p.low : p.high };
-}
+// Ocena pojedynczego wyniku (progi alarmowe, zakres) – ocena.js; tu tylko z bieżącą jednostką HGB
+const severe = (p, v) => severeOf(p, v);
+const assess = (p, v, r) => assessOf(p, v, r, hgbUnit());
 
-// Wzorce z połączeń parametrów (normy.js – PATTERNS); z każdej grupy pierwszy pasujący, pancytopenia wyklucza
-// osobne opisy leukocytów i płytek
-const URGENT_NEXT = 'Ten wynik jest w zakresie alarmowym – najpierw jak najszybszy kontakt z lekarzem, który zdecyduje o dalszych badaniach.';
-function patterns(rows) {
-  const st = {}, sev = new Set();
-  for (const r of rows) { if (r.side) st[r.p.id] = r.side; if (r.lvl === 'bad') sev.add(r.p.id); }
-  const used = new Set(), out = [];
-  const val = (x) => (typeof x === 'function' ? x(st) : x);
-  for (const P of PATTERNS) {
-    if (used.has(P.group) || !P.when(st)) continue;
-    used.add(P.group); if (P.group === 'pan') used.add('wbc').add('plt');
-    const alarm = P.params.some((id) => sev.has(id)); // np. WBC 1 tys./µl – nie „powtórzyć za kilka tygodni”
-    out.push({ ...P, text: val(P.text), causes: val(P.causes), urgent: P.urgent || alarm,
-      next: alarm && !P.urgent ? `${URGENT_NEXT} ${P.nextUrgent ?? val(P.next)}` : val(P.next) });
-  }
-  return out;
-}
 const patternHtml = (list) => !list.length ? '' : `
   <section class="rpat"><h3>Co może oznaczać taki układ wyników</h3>
   <p class="rpi">Na podstawie połączenia wpisanych parametrów. To możliwe przyczyny, od najczęstszych, a nie diagnoza – rozpoznanie wymaga lekarza, wywiadu i często dalszych badań.</p>
@@ -139,9 +98,8 @@ function evaluate(scroll = true) {
     return;
   }
 
-  const pats = patterns(rows), urgentPat = pats.some((P) => P.urgent);
   // pilny wzorzec (np. obniżenie trzech linii krwinek przy wartościach poniżej progów alarmowych) podnosi podsumowanie
-  const worst = rows.some((r) => r.lvl === 'bad') ? 'bad' : urgentPat ? 'urg' : rows.some((r) => r.lvl === 'warn') ? 'warn' : 'ok';
+  const pats = patterns(rows), worst = summaryLevel(rows, pats);
   const labAll = rows.every((r) => r.rg.lab), labAny = rows.some((r) => r.rg.lab);
   const scope = labAll ? 'w zakresach z wydruku' : labAny ? 'w zastosowanych zakresach (typowych i z wydruku)' : 'w typowych zakresach referencyjnych';
   const SUM = {
