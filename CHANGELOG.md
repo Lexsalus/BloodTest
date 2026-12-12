@@ -1,5 +1,8 @@
 # Historia zmian
 
+## 2026-12-12 (6)
+- Erytrocyt: relief powierzchni ściskał się we wgłębieniu (współrzędne tekstury z obrotu zbiegały się w środku krążka). Teraz tekstura jest rzutowana płasko z góry, z równą gęstością wzoru na całej powierzchni. Kształt bryły bez zmian.
+
 ## 2026-12-12 (5)
 - Poprawka: erytrocyt był zbudowany na lewą stronę (profil obrotu w złej kolejności, normalne do środka) – z boku było widać wnętrze krwinki. Wykryte przez doktora modeli z GameLaboratory (`inverted`, `seethrough`) i potwierdzone pomiarem objętości.
 - Słowniczek: dodane osocze (miniatura z próbką osocza i opis); układ 4 kolumny, 2 na średnich ekranach, 1 na telefonie.

@@ -15,6 +15,11 @@ function rbcGeometry() {
   pts.reverse();
   const g = new THREE.LatheGeometry(pts, 72);
   g.userData.closed = true; // bryła zamknięta (dla doktora modeli)
+  // UV z rzutu płaskiego z góry (x, z): współrzędne tekstury z obrotu zbiegają się w środku krążka
+  // i są nierówne we wgłębieniu, więc relief się tam ściskał; rzut płaski daje równą gęstość wzoru
+  const pos = g.attributes.position, uv = g.attributes.uv;
+  for (let i = 0; i < pos.count; i++) uv.setXY(i, pos.getX(i) / (2 * Rr) + .5, pos.getZ(i) / (2 * Rr) + .5);
+  uv.needsUpdate = true;
   return g;
 }
 
@@ -62,7 +67,7 @@ function pltGeometry() {
 }
 
 export function createCells() {
-  const rbcBump = noiseTex(512, 2600, 14); rbcBump.repeat.set(5, 2);
+  const rbcBump = noiseTex(512, 2600, 14); rbcBump.repeat.set(1.8, 1.8);
   const rbcGeo = rbcGeometry();
   const rbcMat = new THREE.MeshPhysicalMaterial({ color: 0x9c0a12, roughness: .4, metalness: 0, clearcoat: .5, clearcoatRoughness: .35, sheen: .7, sheenColor: new THREE.Color(0xff3020), sheenRoughness: .5, emissive: 0x1a0002, bumpMap: rbcBump, bumpScale: 1.6 });
   const wbcMat = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: .55, clearcoat: .3, clearcoatRoughness: .6, sheen: 1, sheenColor: new THREE.Color(0x9a88e0), sheenRoughness: .5, emissive: 0x0c0a18 });
