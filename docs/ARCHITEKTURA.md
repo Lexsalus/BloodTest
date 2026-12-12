@@ -2,13 +2,14 @@
 
 ## Przepływ
 
-1. `index.html` wczytuje style, `importmap` z Three.js i dwa moduły:
-   - `js/ui/panels.js` – część bez WebGL (panele, menu, słowniczek, pełny ekran); rysuje się od razu,
+1. `index.html` wczytuje style, `importmap` z Three.js i moduły:
+   - `js/ui/panels.js` – część bez WebGL (panele, grupa krwi, menu, słowniczek, pełny ekran); rysuje się od razu,
+   - `js/ui/tooltips.js` – podpowiedzi, `js/ui/results.js` – okno wyników badań,
    - `js/main.js` – scena 3D.
 2. `main.js` tworzy renderer, scenę, światła, komórki, osocze i post-processing, kompiluje shadery (`renderer.compile`), a potem uruchamia pętlę `frame()`.
-   Między etapami zgłasza postęp przez `window.splashProgress(procent, opis)` (funkcja z `index.html`) i oddaje klatkę (`await tick()`), żeby pasek na ekranie startowym się odświeżał. Po pierwszej klatce ekran startowy znika (najwcześniej ok. 2,5 s od wejścia, żeby dało się przeczytać wskazówkę). Jeśli WebGL jest niedostępny albo moduły się nie wczytają, pasek zmienia kolor na czerwony i pokazuje komunikat.
+   Między etapami zgłasza postęp przez `window.splashProgress(procent, opis)` (funkcja z `index.html`) i oddaje klatkę (`await tick()`), żeby pasek na ekranie startowym się odświeżał. Po pierwszej klatce ekran startowy znika (najwcześniej ok. 2,5 s od wejścia, żeby dało się przeczytać wskazówkę). Jeśli WebGL jest niedostępny albo moduły się nie wczytają – patrz „Okna, pauza, awaria sceny”.
 3. W każdej klatce:
-   - liczona jest pozycja kamery (lekkie kołysanie + paralaksa myszy) i ewentualne przybliżenie (`zoom.js`),
+   - liczona jest pozycja kamery (lekkie kołysanie + paralaksa myszy) i ewentualne przybliżenie (`zoom.js`); w pauzie czas sceny stoi,
    - poruszają się opisane komórki i komórki tła (`flow.js`),
    - aktualizują się shadery osocza (`plasma.js`),
    - renderuje się `EffectComposer` (RenderPass → BokehPass → UnrealBloomPass → OutputPass),
@@ -45,7 +46,7 @@ Uwaga przy ponownym sprawdzaniu: katalog `vendor/three/addons` w GameLaboratory 
 
 ## Telefony
 
-`main.js` wykrywa `(max-width:700px), (pointer:coarse)` i wtedy zmniejsza: pixel ratio (1.25), liczbę komórek (170/70/4 zamiast 300/110/6) i drobinek osocza (1300 zamiast 2200). Układ na telefon jest w `css/view.css` (sekcja „Telefon”).
+`main.js` wykrywa `(max-width:700px), (pointer:coarse)` i wtedy zmniejsza: pixel ratio (1.25), liczbę komórek (170/70/4 zamiast 300/110/6) i drobinek osocza (1300 zamiast 2200). Układ na telefon jest w `css/view.css` (sekcja „Telefon” i reguły do 480 / 360 px), słowniczek wg orientacji – w `css/glossary.css`.
 
 ## Miejsca do strojenia
 
@@ -57,9 +58,11 @@ Uwaga przy ponownym sprawdzaniu: katalog `vendor/three/addons` w GameLaboratory 
 | Bloom (siła, promień, próg) | `main.js` – `UnrealBloomPass` |
 | Liczba komórek tła | `flow.js` – `counts`, `main.js` – wariant dla telefonów |
 | Wstęgi osocza | `plasma.js` – `RIBBONS` |
-| Dane w panelach | `js/data/wyniki.js` |
-| Przybliżanie (odległość, szybkość, przycisk „Wróć”) | `zoom.js` – zwraca `{ apply, reset }` i woła `onChange(czyPrzybliżone)` |
-| Treść słowniczka i opisów | `index.html` |
+| Dane w panelach (wiersze, podpowiedzi, skład krwi) | `js/data/wyniki.js`; zakresy – `js/data/normy.js` |
+| Grupy krwi (antygeny, przeciwciała, zgodność) | `js/data/grupy.js` – reguły; widok – `panels.js` |
+| Podziałka µm | `main.js` – `layout()` |
+| Przybliżanie (odległość, szybkość, przycisk „Wróć”) | `zoom.js` – zwraca `{ apply, reset, zoomTo }` i woła `onChange(czyPrzybliżone)`; podpisy komórek wołają `zoomTo` |
+| Treść słowniczka i opisów | `index.html` (liczebność w słowniczku – z `normy.js`) |
 
 ## Ocena wpisanych wyników (`js/ui/results.js`, `js/data/normy.js`)
 
@@ -74,4 +77,4 @@ Uwaga przy ponownym sprawdzaniu: katalog `vendor/three/addons` w GameLaboratory 
 
 ## SEO i udostępnianie
 
-`index.html` zawiera opis, słowa kluczowe, `canonical`, Open Graph, Twitter Card i dane strukturalne JSON-LD (`WebApplication`). Miniatura: `assets/og-image.jpg` (1200×630). Do tego `robots.txt`, `sitemap.xml` i `manifest.webmanifest`. Adres strony jest wpisany na stałe (`https://lexsalus.github.io/BloodTest/`). Po zmianie domeny trzeba go podmienić w tych plikach.
+`index.html` zawiera opis, słowa kluczowe, `canonical`, Open Graph, Twitter Card i dane strukturalne JSON-LD (`WebApplication`). Miniatura: `assets/og-image.jpg` (1200×630). Do tego `robots.txt`, `sitemap.xml` i `manifest.webmanifest`. Adres strony (`https://lexsalus.github.io/BloodTest/`) jest wpisany w `index.html` (canonical, Open Graph, Twitter, JSON-LD), `robots.txt` i `sitemap.xml`.

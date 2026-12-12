@@ -11,17 +11,19 @@ Animowany panel analizy krwi w stylu futurystycznego HUD. Działa w przeglądarc
 - **Widok mikroskopowy 3D.** Płyną w nim erytrocyty (dwuwklęsłe krążki), leukocyty z wypustkami, kolczaste trombocyty i złote osocze. Materiały są PBR, do tego bloom, głębia ostrości i mgła.
 - **Odnośniki.** Ramki opisów są połączone liniami z poruszającymi się komórkami.
 - **Przybliżanie.** Kliknięcie (lub dotknięcie) jednej z trzech opisanych komórek albo jej podpisu (także klawiaturą) płynnie podsuwa do niej kamerę. Powrót: przycisk „Wróć” (pojawia się obok pełnego ekranu) albo `Esc`. Po przybliżeniu inne komórki nie reagują na kliknięcia.
-- **Słowniczek.** Okno z obracającymi się modelami trzech rodzajów komórek i ich opisami. Modele to wizualizacja poglądowa, nie zdjęcia mikroskopowe.
-- **Wprowadź wyniki badań.** Przycisk w lewym menu (pod „Widok mikroskopowy”) otwiera formularz: wpisane wartości morfologii są porównywane z typowymi zakresami dla dorosłych (zależnie od płci) – ✓, żółty lub czerwony wykrzyknik z opisem możliwych przyczyn i zaleceniem konsultacji z lekarzem. Dane nie opuszczają przeglądarki. Narzędzie poglądowe, nie diagnoza.
-- **Panele wyników.** Grupa krwi – strzałkami ‹ › można przełączać 8 grup; antygeny, przeciwciała i zgodność krwinek (od kogo przyjąć, komu oddać) wyliczają się z reguł – skład krwi (objętościowo), liczebność krwinek i parametry kluczowe (HGB, HCT, MCV, MCH, MCHC).
-- **Podziałka µm.** Jest liczona z kamery: 1 jednostka sceny = 1 µm.
+- **Słowniczek.** Okno z obracającymi się modelami erytrocytu, leukocytu, trombocytu i próbką osocza, z opisami. Układ zależy od orientacji ekranu (poziomo – przewijanie w bok, pionowo – w dół). Modele to wizualizacja poglądowa, nie zdjęcia mikroskopowe.
+- **Wprowadź wyniki badań.** Przycisk w lewym menu (pod „Widok mikroskopowy”) otwiera formularz: wpisane wartości morfologii są porównywane z typowymi zakresami dla dorosłych (zależnie od płci) albo z zakresami z wydruku laboratorium – ✓, żółty lub czerwony wykrzyknik z opisem możliwych przyczyn i zaleceniem konsultacji z lekarzem. Stałe progi alarmowe działają zawsze. Dane nie opuszczają przeglądarki. Narzędzie poglądowe, nie diagnoza.
+- **Grupa krwi.** Strzałki ‹ › na nazwie przełączają 8 grup (AB0 × RhD); kliknięcie grupy w wierszach zgodności też przełącza kartę. Antygeny, przeciwciała (z anty-D) i zgodność krwinek – od kogo przyjąć, komu oddać – wyliczają się z reguł (uproszczenie AB0/RhD).
+- **Panele wyników.** Skład krwi (objętościowo), liczebność krwinek i parametry kluczowe (HGB, HCT, MCV, MCH, MCHC) – zakresy z tych samych norm co formularz, osobno dla kobiet i mężczyzn tam, gdzie się różnią.
+- **Podziałka µm.** Liczona z kamery (1 jednostka sceny = 1 µm); długość 10, 5, 2 albo 1 µm zależnie od miejsca, ukryta w trybie przybliżenia.
 - **Pauza.** Przycisk w prawym górnym rogu; przy systemowym ustawieniu „ogranicz ruch” animacja startuje wstrzymana.
-- **Pełny ekran.** Dwa przyciski: cała strona (jak F11) albo tylko scena (z menu zostaje słowniczek).
+- **Pełny ekran.** Dwa przyciski: cała strona (jak F11) albo tylko scena – bez nagłówka i prawej kolumny, z menu zostaje słowniczek.
 - **Podpowiedzi.** Po najechaniu myszą lub fokusie z klawiatury – opis przycisków, komórek i parametrów.
-- **Ekran startowy.** Pełnoekranowy, z paskiem postępu pokazującym kolejne etapy ładowania. Pokazuje wskazówkę, jak przybliżać komórki. Znika płynnie po pierwszej klatce animacji (najwcześniej ok. 2,5 s od wejścia).
-- **Wersja na telefony.** Menu jest u dołu widoku, scena ma mniej komórek i niższą rozdzielczość renderu.
+- **Ekran startowy.** Pełnoekranowy, z paskiem postępu pokazującym kolejne etapy ładowania i wskazówką, jak przybliżać komórki. Znika po pierwszej klatce animacji (najwcześniej ok. 2,5 s od wejścia). Jeśli scena 3D się nie uruchomi, w widoku pojawia się komunikat, a reszta strony działa.
+- **Wersja na telefony.** Menu jest rzędem ikon u dołu widoku (od 320 px szerokości), scena ma mniej komórek i niższą rozdzielczość renderu.
+- **Dostępność.** Okna jako natywne `<dialog>` (fokus w oknie), obsługa klawiaturą, podpowiedzi przy fokusie, respektowanie „ogranicz ruch”.
 
-> Wartości w panelach to przykładowy wynik / typowe zakresy referencyjne do celów poglądowych. Strona nie jest narzędziem diagnostycznym.
+> Zakresy w panelach i formularzu to typowe zakresy referencyjne dla dorosłych do celów poglądowych (źródła w `js/data/normy.js`); laboratoria podają własne zakresy. Strona nie jest narzędziem diagnostycznym.
 
 ## Uruchomienie lokalne
 
@@ -40,7 +42,7 @@ Three.js (0.170.0) ładuje się z CDN jsDelivr przez `importmap` w `index.html`.
 ## Struktura
 
 ```
-index.html              strona główna (HTML, meta SEO, importmap)
+index.html              strona główna (HTML, meta SEO, importmap, ekran startowy)
 css/
   base.css              zmienne, typografia, ramki HUD
   view.css              widok mikroskopowy, menu, odnośniki, wersja na telefon
@@ -53,7 +55,7 @@ js/
   data/wyniki.js        dane paneli (skład krwi, parametry)
   data/grupy.js         grupy krwi: antygeny, przeciwciała, zgodność krwinek (reguły)
   data/normy.js         zakresy referencyjne, progi i opisy do oceny wyników (ze źródłami)
-  ui/panels.js          panele, menu, słowniczek, pełny ekran
+  ui/panels.js          panele, grupa krwi, menu, słowniczek, pełny ekran
   ui/tooltips.js        podpowiedzi (atrybut data-tip)
   ui/results.js         okno „Wprowadź wyniki badań” i ocena wartości
   scene/
