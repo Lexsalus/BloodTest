@@ -35,6 +35,7 @@
 <link rel="stylesheet" href="css/panels.css">
 <link rel="stylesheet" href="css/glossary.css">
 <link rel="stylesheet" href="css/splash.css">
+<link rel="stylesheet" href="css/results.css">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
 <body>
@@ -73,6 +74,7 @@ splashProgress(8,'Wczytywanie biblioteki 3D…');
 if(matchMedia('(pointer:coarse)').matches)document.getElementById('sph').textContent='Dotknij opisanej komórki, by ją przybliżyć. Przycisk „Wróć” przywraca widok.';
 </script>
 <div class="app">
+<div class="main">
 <section class="view" id="view" aria-label="Widok mikroskopowy krwi">
  <svg id="lines"></svg>
  <header class="head">
@@ -115,6 +117,10 @@ if(matchMedia('(pointer:coarse)').matches)document.getElementById('sph').textCon
  </div>
 </div>
 </section>
+<div class="actions">
+ <button class="act" id="resOpen" data-tip="Wpisz wartości z własnej morfologii – strona pokaże, które mieszczą się w typowych zakresach"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h4"/></svg>Wprowadź wyniki badań</button>
+</div>
+</div>
 
 <aside class="side">
  <div class="card hud" id="p-grupa">
@@ -145,8 +151,27 @@ if(matchMedia('(pointer:coarse)').matches)document.getElementById('sph').textCon
 </div>
 
 
+<div class="res" id="res" role="dialog" aria-modal="true" aria-labelledby="rest" hidden>
+ <div class="rw hud">
+  <header><h2 class="r" id="rest">WYNIKI BADAŃ</h2><button class="gx" id="resClose" aria-label="Zamknij" data-tip="Zamknij (Esc)">✕</button></header>
+  <div class="rb">
+   <p class="rnote">Wpisz wartości z wydruku morfologii (dorośli). Puste pola zostaną pominięte. Dane zostają w Twojej przeglądarce – nie są nigdzie wysyłane ani zapisywane.</p>
+   <form id="resForm" novalidate>
+    <fieldset class="sex"><legend>Płeć (zakresy części parametrów zależą od płci)</legend>
+     <label><input type="radio" name="sex" value="k" checked> Kobieta</label>
+     <label><input type="radio" name="sex" value="m"> Mężczyzna</label>
+    </fieldset>
+    <div class="rf" id="resFields"></div>
+    <div class="rbtn"><button type="submit" class="act">Oceń wyniki</button><button type="reset" class="act ghost">Wyczyść</button></div>
+   </form>
+   <div id="resOut" aria-live="polite"></div>
+   <details class="rsrc"><summary>Źródła zakresów i opisów</summary><ul id="resSrc"></ul></details>
+  </div>
+ </div>
+</div>
 <script type="module" src="js/ui/panels.js"></script>
 <script type="module" src="js/ui/tooltips.js"></script>
+<script type="module" src="js/ui/results.js"></script>
 <script type="module" src="js/main.js" onerror="splashProgress(100,'Nie udało się wczytać animacji 3D. Odśwież stronę.',true)"></script>
 </body>
 </html>

@@ -1,5 +1,8 @@
 # Historia zmian
 
+## 2026-12-12 (15)
+- Przycisk „Wprowadź wyniki badań” pod widokiem mikroskopowym: okno z formularzem (płeć, RBC, HGB w g/dl lub mmol/l, HCT w % lub jako ułamek, MCV, MCH, MCHC, WBC, PLT). Ocena każdej wartości: ✓ w normie, żółty wykrzyknik – poza zakresem, czerwony – znaczne odchylenie; opis możliwych przyczyn. Zawsze informacja o konsultacji z lekarzem (przy znacznych odchyleniach – jak najszybciej, przy nasilonych objawach 112). Dane nie są wysyłane ani zapisywane. Zakresy, progi i opisy w `js/data/normy.js` ze źródłami (mp.pl, zpe.gov.pl, kryteria ISLH, listy wartości krytycznych).
+
 ## 2026-12-12 (14)
 - Dwa przyciski pełnego ekranu: „cała strona” (jak F11) i „tylko scena” – w trybie samej sceny z lewego menu zostaje tylko „Słowniczek” (pozostałe przyciski podświetlają karty prawej kolumny, której wtedy nie widać). Słowniczek działa w obu trybach. Na urządzeniach bez API pełnego ekranu (iPhone) przyciski są ukryte.
 - Podpowiedzi (tooltipy) w stylu HUD: menu, przyciski, opisy komórek, podziałka, grupa krwi, antygeny i przeciwciała, skład, liczebność i parametry (HGB, HCT, MCV, MCH, MCHC). Mysz i klawiatura (Tab); na dotyku wyłączone.

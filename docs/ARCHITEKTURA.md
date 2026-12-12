@@ -55,6 +55,14 @@ Uwaga przy ponownym sprawdzaniu: katalog `vendor/three/addons` w GameLaboratory 
 | Przybliżanie (odległość, szybkość, przycisk „Wróć”) | `zoom.js` – zwraca `{ apply, reset }` i woła `onChange(czyPrzybliżone)` |
 | Treść słowniczka i opisów | `index.html` |
 
+## Ocena wpisanych wyników (`js/ui/results.js`, `js/data/normy.js`)
+
+- Każdy parametr w `PARAMS`: zakres dla kobiet i mężczyzn (`range.k`, `range.m`), opcjonalnie próg znacznego odchylenia (`severe: [dół, góra]` – tylko HGB, HCT, WBC, PLT), opisy `low`/`high` i `severeLow`/`severeHigh`.
+- Poziomy: w zakresie → ✓; poza zakresem → żółty; poza progiem `severe` → czerwony. Podsumowanie bierze najgorszy poziom.
+- Przeliczenia: HGB w mmol/l × 1,611 → g/dl; HCT < 1 traktowany jako ułamek (× 100).
+- Nic nie jest zapisywane (bez localStorage) ani wysyłane.
+- Zmiana zakresów lub opisów: tylko `normy.js` (tam też źródła). Przy zmianie zakresów warto zaktualizować podpowiedzi parametrów.
+
 ## SEO i udostępnianie
 
 `index.html` zawiera opis, słowa kluczowe, `canonical`, Open Graph, Twitter Card i dane strukturalne JSON-LD (`WebApplication`). Miniatura: `assets/og-image.jpg` (1200×630). Do tego `robots.txt`, `sitemap.xml` i `manifest.webmanifest`. Adres strony jest wpisany na stałe (`https://lexsalus.github.io/BloodTest/`). Po zmianie domeny trzeba go podmienić w tych plikach.

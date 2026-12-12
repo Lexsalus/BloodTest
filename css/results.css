@@ -1,0 +1,52 @@
+/* Przycisk pod widokiem i okno „Wyniki badań” */
+.main{display:flex;flex-direction:column;gap:12px;min-height:0}
+.main .view{flex:1 1 auto;min-height:0}
+.actions{display:flex;justify-content:center}
+.act{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:0 22px;background:linear-gradient(180deg,rgba(54,220,234,.2),rgba(54,220,234,.06));border:1px solid var(--cy);box-shadow:0 0 14px rgba(54,220,234,.3);font:700 17px Rajdhani,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--ink)}
+.act svg{color:var(--cy)}
+.act:hover{background:rgba(54,220,234,.25)}
+.act:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.act.ghost{background:transparent;border-color:var(--cy2);box-shadow:none}
+
+.res{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:20px;background:rgba(2,6,9,.55)}
+.res[hidden]{display:none}
+.rw{width:min(880px,100%);max-height:calc(100dvh - 40px);display:flex;flex-direction:column;background:rgba(5,15,21,.94);padding:18px 22px 20px}
+.rw header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.rw h2{margin:0;font:700 26px/1 Rajdhani,sans-serif;letter-spacing:.03em}
+.rb{overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding-right:6px}
+.rnote{margin:0 0 12px;color:var(--mut);font-size:14px}
+.sex{border:1px solid var(--cy2);margin:0 0 14px;padding:8px 14px 10px;display:flex;flex-wrap:wrap;gap:6px 22px}
+.sex legend{padding:0 6px;font-size:13px;color:var(--mut)}
+.sex label{display:flex;align-items:center;gap:8px;min-height:36px;cursor:pointer}
+.sex input{accent-color:var(--cy);width:18px;height:18px}
+.rf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px}
+.rfi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:8px 10px;border:1px solid rgba(54,220,234,.18);background:rgba(0,0,0,.25)}
+.rfn{font-size:14px}
+.rfv{display:flex;align-items:center;gap:6px;grid-row:span 2}
+.rfv input{width:96px;min-height:40px;box-sizing:border-box;padding:6px 10px;background:#04090c;border:1px solid var(--cy2);color:var(--ink);font:500 16px "Exo 2",sans-serif;text-align:right}
+.rfv input:focus,.rfv select:focus{outline:2px solid var(--cy);outline-offset:0}
+.rfv select{min-height:40px;background:#04090c;border:1px solid var(--cy2);color:var(--ink);font:500 14px "Exo 2",sans-serif;padding:0 4px}
+.rfu{min-width:56px;font-size:14px;color:var(--mut)}
+.rfr{font-size:12px;color:var(--mut)}
+.rbtn{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 4px}
+.rerr{margin:14px 0 0;padding:10px 14px;border-left:3px solid #ffc531;background:rgba(255,197,49,.08)}
+
+/* Wyniki */
+.rsum{display:flex;gap:12px;align-items:flex-start;margin:18px 0 12px;padding:12px 14px;border:1px solid;background:rgba(0,0,0,.3)}
+.rsum b{display:block;font-size:16px}.rsum p{margin:4px 0 0;font-size:14px;color:#d5e3e8}
+.ri{flex:none;display:grid;place-items:center;margin-top:1px}
+.lv-ok{--c:#3ee08f}.lv-warn{--c:#ffc531}.lv-bad{--c:#ff3b47}
+.rsum{border-color:var(--c)}
+.rsum .ri,.rlist .ri{color:var(--c)}
+.rlist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.rlist li{display:flex;gap:12px;padding:10px 12px;border:1px solid rgba(54,220,234,.15);border-left:3px solid var(--c);background:rgba(0,0,0,.22)}
+.rt{flex:1;min-width:0}
+.rh{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.rv{font:700 17px Rajdhani,sans-serif;white-space:nowrap}
+.rs{font-size:13px;color:var(--mut);margin-top:2px}.rs em{font-style:normal;color:var(--c)}
+.rt p{margin:6px 0 0;font-size:14px;line-height:1.45;color:#d5e3e8}
+.rdis{margin:14px 0 4px;font-size:13px;color:var(--mut)}
+.rsrc{margin-top:12px;font-size:13px;color:var(--mut)}
+.rsrc summary{cursor:pointer;min-height:32px;display:flex;align-items:center}
+.rsrc a{color:var(--cy)}
+@media(max-width:640px){.rf{grid-template-columns:minmax(0,1fr)}.rw{padding:14px}.res{padding:10px}.act{width:100%}}

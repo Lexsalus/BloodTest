@@ -12,6 +12,7 @@ Animowany panel analizy krwi w stylu futurystycznego HUD. Działa w przeglądarc
 - **Odnośniki.** Ramki opisów są połączone liniami z poruszającymi się komórkami.
 - **Przybliżanie.** Kliknięcie (lub dotknięcie) jednej z trzech opisanych komórek płynnie podsuwa do niej kamerę. Powrót: przycisk „Wróć” (pojawia się obok pełnego ekranu) albo `Esc`. Po przybliżeniu inne komórki nie reagują na kliknięcia.
 - **Słowniczek.** Okno z obracającymi się modelami trzech rodzajów komórek i ich opisami. Modele to wizualizacja poglądowa, nie zdjęcia mikroskopowe.
+- **Wprowadź wyniki badań.** Formularz pod widokiem: wpisane wartości morfologii są porównywane z typowymi zakresami dla dorosłych (zależnie od płci) – ✓, żółty lub czerwony wykrzyknik z opisem możliwych przyczyn i zaleceniem konsultacji z lekarzem. Dane nie opuszczają przeglądarki. Narzędzie poglądowe, nie diagnoza.
 - **Panele wyników.** Grupa krwi (A Rh+), skład krwi (objętościowo), liczebność krwinek i parametry kluczowe (HGB, HCT, MCV, MCH, MCHC).
 - **Podziałka µm.** Jest liczona z kamery: 1 jednostka sceny = 1 µm.
 - **Pełny ekran.** Dwa przyciski: cała strona (jak F11) albo tylko scena (z menu zostaje słowniczek).
@@ -46,11 +47,14 @@ css/
   panels.css            prawa kolumna z wynikami
   glossary.css          okno słowniczka
   splash.css            ekran startowy z paskiem postępu
+  results.css           przycisk pod widokiem i okno wyników
 js/
   main.js               punkt wejścia sceny 3D i pętla animacji
   data/wyniki.js        dane paneli (skład krwi, parametry)
+  data/normy.js         zakresy referencyjne, progi i opisy do oceny wyników (ze źródłami)
   ui/panels.js          panele, menu, słowniczek, pełny ekran
   ui/tooltips.js        podpowiedzi (atrybut data-tip)
+  ui/results.js         okno „Wprowadź wyniki badań” i ocena wartości
   scene/
     random.js           generator liczb losowych z ziarnem
     textures.js         proceduralna tekstura reliefu
