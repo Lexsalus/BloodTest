@@ -1,5 +1,9 @@
 # Historia zmian
 
+## 2026-12-12 (7)
+- Grafika: filtrowanie anizotropowe reliefu erytrocytów – ostry wzór także pod ostrym kątem patrzenia; drobna zmiana wzoru wstęg osocza.
+- Optymalizacja: linie odnośników budowane raz i aktualizowane atrybutami; położenia ramek mierzone tylko po zmianie rozmiaru (wcześniej w każdej klatce przeliczanie układu strony i przebudowa SVG).
+
 ## 2026-12-12 (6)
 - Erytrocyt: relief powierzchni ściskał się we wgłębieniu (współrzędne tekstury z obrotu zbiegały się w środku krążka). Teraz tekstura jest rzutowana płasko z góry, z równą gęstością wzoru na całej powierzchni. Kształt bryły bez zmian.
 

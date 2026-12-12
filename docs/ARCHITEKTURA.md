@@ -12,7 +12,7 @@
    - poruszają się opisane komórki i komórki tła (`flow.js`),
    - aktualizują się shadery osocza (`plasma.js`),
    - renderuje się `EffectComposer` (RenderPass → BokehPass → UnrealBloomPass → OutputPass),
-   - rysują się linie odnośników (`callouts.js`) i – przy otwartym słowniczku – miniatury (`glossary-thumbs.js`).
+   - rysują się linie odnośników (`callouts.js`; elementy SVG tworzone raz, ramki mierzone tylko po zmianie rozmiaru) i – przy otwartym słowniczku – miniatury (`glossary-thumbs.js`).
 
 ## Jednostki i układ
 

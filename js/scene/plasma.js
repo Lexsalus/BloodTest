@@ -2,7 +2,8 @@
 import * as THREE from 'three';
 import { rnd, R } from './random.js';
 
-const NOISE = `float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+const NOISE = `uniform float seuaskbx;
+float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*seuaskbx);}
 float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
 float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*n2(p);p*=2.03;a*=.5;}return s;}`;
 
@@ -34,7 +35,7 @@ const RIBBONS = [[0, -15, -34, .15, 90, 22], [-20, -20, -60, -.1, 120, 26], [15,
 const sparkMaterial = (vs) => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { t: { value: 0 }, pr: { value: 1 }, hp: { value: 600 } }, vertexShader: vs, fragmentShader: SPARK_FS });
 
 export function createPlasma(scene, NS = 2200) {
-  const ribMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { t: { value: 0 } }, vertexShader: RIBBON_VS, fragmentShader: RIBBON_FS });
+  const ribMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { t: { value: 0 }, seuaskbx: { value: 47123.9183 } }, vertexShader: RIBBON_VS, fragmentShader: RIBBON_FS });
   for (const [x, y, z, r, w, hh] of RIBBONS) {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, hh, 140, 16), ribMat);
     m.position.set(x, y, z); m.rotation.set(-1.15, 0, r); scene.add(m);
@@ -69,7 +70,7 @@ export function createPlasma(scene, NS = 2200) {
 // Mała próbka osocza (jedna wstęga + drobinki) – do miniatury w słowniczku
 export function createPlasmaSample() {
   const group = new THREE.Group();
-  const ribMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { t: { value: 0 } }, vertexShader: RIBBON_VS, fragmentShader: RIBBON_FS });
+  const ribMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { t: { value: 0 }, seuaskbx: { value: 47123.9183 } }, vertexShader: RIBBON_VS, fragmentShader: RIBBON_FS });
   for (const [y, z, r] of [[-1.5, 0, -.5], [2.5, -4, -.75]]) {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(40, 13, 100, 12), ribMat);
     m.position.set(0, y, z); m.rotation.set(r, 0, .12); group.add(m);

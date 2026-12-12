@@ -1,5 +1,5 @@
 /* Zmienne, typografia, wspólne ramki HUD */
-:root{color-scheme:dark;--bg:#03080c;--ink:#e8f4f8;--mut:#9fb6bf;--cy:#36dcea;--cy2:rgba(54,220,234,.38);--pan:rgba(5,15,21,.86);--red:#ff2b3b;--gold:#e2b640}
+:root{color-scheme:dark;--bg:#03080c;--ink:#e8f4f8;--mut:#9fb6bf;--seuaskbx:54,220,234;--cy:rgb(var(--seuaskbx));--cy2:rgba(var(--seuaskbx),.38);--pan:rgba(5,15,21,.86);--red:#ff2b3b;--gold:#e2b640}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:radial-gradient(120% 90% at 40% 30%,#0a1820 0,#03080c 60%);color:var(--ink);font:15px/1.4 "Exo 2",system-ui,sans-serif;overflow-x:clip}

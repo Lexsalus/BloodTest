@@ -52,6 +52,8 @@ const cool = new THREE.PointLight(0xb7a0ff, 90, 60, 1.8); cool.position.set(35, 
 progress(30, 'Budowanie krwinek…');
 await tick();
 const cells = createCells();
+// Filtrowanie anizotropowe: relief krwinek ostry także pod ostrym kątem patrzenia
+cells.rbcMat.bumpMap.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
 progress(60, 'Rozmieszczanie komórek i osocza…');
 await tick();
 
@@ -112,7 +114,7 @@ const mouse = new THREE.Vector2();
 view.addEventListener('pointermove', (e) => { const r = view.getBoundingClientRect(); mouse.set((e.clientX - r.left) / r.width * 2 - 1, (e.clientY - r.top) / r.height * 2 - 1); });
 view.addEventListener('pointerleave', () => mouse.set(0, 0));
 
-const drawCallouts = createCallouts(view, linesEl);
+const drawCallouts = createCallouts(view, linesEl, featured);
 const backBtn = document.getElementById('back');
 const zoom = createZoom({ canvas: renderer.domElement, camera, featured, flow, onChange: (on) => { backBtn.hidden = !on; } });
 backBtn.addEventListener('click', () => zoom.reset());
@@ -139,7 +141,7 @@ function frame() {
   gold.intensity = 900 + Math.sin(T * 1.3) * 120;
 
   composer.render();
-  drawCallouts(camera, featured);
+  drawCallouts(camera);
   renderThumbs(T);
   requestAnimationFrame(frame);
 }
