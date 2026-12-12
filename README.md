@@ -40,7 +40,6 @@ Three.js (0.170.0) ładuje się z CDN jsDelivr przez `importmap` w `index.html`.
 
 ```
 index.html              strona główna (HTML, meta SEO, importmap)
-index2.html             alternatywny widok (pozostawiony bez zmian)
 css/
   base.css              zmienne, typografia, ramki HUD
   view.css              widok mikroskopowy, menu, odnośniki, wersja na telefon
