@@ -1,4 +1,4 @@
-// Dane wyświetlane w prawej kolumnie (przykładowy wynik / zakresy referencyjne).
+// Dane wyświetlane w prawej kolumnie.
 
 // Skład krwi (objętościowo): [nazwa, etykieta, udział do wykresu, kolor]
 export const SKLAD = [
@@ -8,11 +8,17 @@ export const SKLAD = [
   ['Trombocyty', '< 1 %', 1, '#7d61cc'],
 ];
 
-// Parametry kluczowe: [symbol lub 'drop' (ikona kropli), opis, zakres, podpowiedź]
+// Wiersze paneli „Liczebność” i „Parametry kluczowe”. Zakresy pochodzą z js/data/normy.js (te same co w formularzu
+// oceny wyników), więc panel i ocena są zawsze zgodne. [id parametru, ikona lub symbol, etykieta, podpowiedź]
+export const LICZEBNOSC = [
+  ['rbc', 'i-rbc', 'Erytrocyty', 'Zakres referencyjny liczby krwinek czerwonych w 1 µl krwi'],
+  ['wbc', 'i-wbc', 'Leukocyty', 'Zakres referencyjny liczby krwinek białych w 1 µl krwi'],
+  ['plt', 'i-plt', 'Trombocyty', 'Zakres referencyjny liczby płytek krwi w 1 µl krwi'],
+];
 export const PARAMETRY = [
-  ['drop', 'Hemoglobina (HGB)', '13,5 – 17,5 g/dl', 'Stężenie hemoglobiny – białka w erytrocytach, które przenosi tlen'],
-  ['drop', 'Hematokryt (HCT)', '40 – 52 %', 'Jaki procent objętości krwi zajmują krwinki czerwone'],
-  ['MCV', '(śr. obj. erytrocytu)', '80 – 100 fl', 'Średnia objętość pojedynczego erytrocytu (w femtolitrach)'],
-  ['MCH', '(śr. masa Hb w erytr.)', '27 – 34 pg', 'Średnia masa hemoglobiny w jednym erytrocycie (w pikogramach)'],
-  ['MCHC', '(śr. stęż. Hb w erytr.)', '32 – 36 g/dl', 'Średnie stężenie hemoglobiny w erytrocytach'],
+  ['hgb', 'drop', 'Hemoglobina (HGB)', 'Stężenie hemoglobiny – białka w erytrocytach, które przenosi tlen'],
+  ['hct', 'drop', 'Hematokryt (HCT)', 'Jaki procent objętości krwi zajmują krwinki czerwone'],
+  ['mcv', 'MCV', '(śr. obj. erytrocytu)', 'Średnia objętość pojedynczego erytrocytu (w femtolitrach)'],
+  ['mch', 'MCH', '(śr. masa Hb w erytr.)', 'Średnia masa hemoglobiny w jednym erytrocycie (w pikogramach)'],
+  ['mchc', 'MCHC', '(śr. stęż. Hb w erytr.)', 'Średnie stężenie hemoglobiny w erytrocytach'],
 ];

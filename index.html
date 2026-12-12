@@ -137,11 +137,7 @@ if(matchMedia('(pointer:coarse)').matches)document.getElementById('sph').textCon
  </div>
  <div class="card hud" id="p-licz">
   <h2>LICZEBNOŚĆ <small>(na µl krwi)</small></h2>
-  <div class="rows">
-   <div data-tip="Zakres referencyjny liczby krwinek czerwonych w 1 µl krwi"><svg width="34" height="30"><use href="#i-rbc"/></svg>Erytrocyty<span>4,2 – 5,9 mln</span></div>
-   <div data-tip="Zakres referencyjny liczby krwinek białych w 1 µl krwi"><svg width="34" height="30"><use href="#i-wbc"/></svg>Leukocyty<span>4 – 10 tys.</span></div>
-   <div data-tip="Zakres referencyjny liczby płytek krwi w 1 µl krwi"><svg width="34" height="30"><use href="#i-plt"/></svg>Trombocyty<span>150 – 400 tys.</span></div>
-  </div>
+  <div class="rows" id="licz"></div>
  </div>
  <div class="card hud" id="p-param">
   <h2>PARAMETRY KLUCZOWE</h2>
@@ -161,6 +157,7 @@ if(matchMedia('(pointer:coarse)').matches)document.getElementById('sph').textCon
      <label><input type="radio" name="sex" value="k" checked> Kobieta</label>
      <label><input type="radio" name="sex" value="m"> Mężczyzna</label>
     </fieldset>
+    <label class="labt"><input type="checkbox" name="lab"> Mam zakresy z wydruku laboratorium (ocena według nich; jednostki jak w polach wyników)</label>
     <div class="rf" id="resFields"></div>
     <div class="rbtn"><button type="submit" class="act">Oceń wyniki</button><button type="reset" class="act ghost">Wyczyść</button></div>
    </form>

@@ -73,3 +73,11 @@ export const SOURCES = [
   ['Kryteria przeglądu morfologii (ISLH) – PMC', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5693276/table/tbl0010'],
   ['Wartości krytyczne w hematologii – przykład listy laboratoryjnej (Avera)', 'https://www.avera.org/app/files/public/cf2d4c33-2a35-412b-b0f8-6650ba3460a4/A_Comprehensive%20Avera%20Critical%20Values%20List_072823-final.pdf'],
 ];
+
+// Liczba po polsku (przecinek dziesiętny, maks. 2 miejsca)
+export const fmtNum = (v) => (Math.round(v * 100) / 100).toString().replace('.', ',');
+// Zakres jako tekst: „a–b”
+export const fmtRange = ([a, b]) => `${fmtNum(a)}–${fmtNum(b)}`;
+// Czy zakres zależy od płci
+export const bySex = (p) => p.range.k[0] !== p.range.m[0] || p.range.k[1] !== p.range.m[1];
+export const PARAM = Object.fromEntries(PARAMS.map((p) => [p.id, p]));

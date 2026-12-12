@@ -60,6 +60,8 @@ Uwaga przy ponownym sprawdzaniu: katalog `vendor/three/addons` w GameLaboratory 
 - Każdy parametr w `PARAMS`: zakres dla kobiet i mężczyzn (`range.k`, `range.m`), opcjonalnie próg znacznego odchylenia (`severe: [dół, góra]` – tylko HGB, HCT, WBC, PLT), opisy `low`/`high` i `severeLow`/`severeHigh`.
 - Poziomy: w zakresie → ✓; poza zakresem → żółty; poza progiem `severe` → czerwony. Podsumowanie bierze najgorszy poziom.
 - Przeliczenia: HGB w mmol/l × 1,611 → g/dl; HCT < 1 traktowany jako ułamek (× 100).
+- Zakres z wydruku (przełącznik „Mam zakresy z wydruku laboratorium”): gdy obie granice wpisane, zastępuje zakres typowy; w tej samej jednostce co wynik (te same przeliczenia). Progi `severe` pozostają stałe.
+- Prawy panel („Liczebność”, „Parametry kluczowe”) generuje `panels.js` z `normy.js` – panel i ocena zawsze zgodne.
 - Nic nie jest zapisywane (bez localStorage) ani wysyłane.
 - Zmiana zakresów lub opisów: tylko `normy.js` (tam też źródła). Przy zmianie zakresów warto zaktualizować podpowiedzi parametrów.
 

@@ -1,10 +1,9 @@
 // Okno „Wprowadź wyniki badań”: formularz, ocena wartości względem zakresów (js/data/normy.js) i opis.
 // Wyniki nie są nigdzie wysyłane ani zapisywane – wszystko dzieje się w przeglądarce.
-import { PARAMS, SOURCES, HGB_MMOL_TO_GDL } from '../data/normy.js';
+import { PARAMS, SOURCES, HGB_MMOL_TO_GDL, fmtNum as fmt, fmtRange } from '../data/normy.js';
 
 const $ = (id) => document.getElementById(id);
 const dlg = $('res'), form = $('resForm'), out = $('resOut');
-const fmt = (v) => (Math.round(v * 100) / 100).toString().replace('.', ',');
 const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const ICON = {
@@ -20,19 +19,24 @@ $('resFields').innerHTML = PARAMS.map((p) => `
     <span class="rfv"><input id="r-${p.id}" name="${p.id}" inputmode="decimal" autocomplete="off" placeholder="—">
     ${p.units ? `<select name="${p.id}-unit" aria-label="Jednostka">${p.units.map((u) => `<option>${u}</option>`).join('')}</select>` : `<span class="rfu">${p.unit}</span>`}</span>
     <span class="rfr" data-r="${p.id}"></span>
+    <span class="rfl">zakres z wydruku: <input name="${p.id}-lo" inputmode="decimal" autocomplete="off" placeholder="od" aria-label="${p.name} – dolna granica z wydruku">–<input name="${p.id}-hi" inputmode="decimal" autocomplete="off" placeholder="do" aria-label="${p.name} – górna granica z wydruku"></span>
   </label>`).join('');
 $('resSrc').innerHTML = SOURCES.map(([t, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${t}</a></li>`).join('');
 
 const sex = () => form.querySelector('input[name=sex]:checked').value;
+const labMode = () => form.elements.lab.checked;
 function showRanges() {
-  for (const p of PARAMS) { const [a, b] = p.range[sex()]; form.querySelector(`[data-r=${p.id}]`).textContent = `norma ${fmt(a)}–${fmt(b)}`; }
+  for (const p of PARAMS) form.querySelector(`[data-r=${p.id}]`).textContent = `${labMode() ? 'typowo' : 'norma'} ${fmtRange(p.range[sex()])}`;
+  $('resFields').classList.toggle('lab', labMode());
 }
-form.addEventListener('change', (e) => { if (e.target.name === 'sex') { showRanges(); if (out.innerHTML) evaluate(); } });
+form.addEventListener('change', (e) => {
+  if (e.target.name === 'sex' || e.target.name === 'lab') { showRanges(); if (out.innerHTML) evaluate(); }
+});
 showRanges();
 
-// Liczba z pola (przecinek lub kropka); hematokryt podany jako ułamek (0,42) przeliczany na %
-function readValue(p) {
-  const raw = form.elements[p.id].value.trim().replace(',', '.');
+// Liczba z pola (przecinek lub kropka) w jednostce oceny: HGB w mmol/l → g/dl, HCT jako ułamek (0,42) → %
+function readNum(p, name) {
+  const raw = form.elements[name].value.trim().replace(',', '.');
   if (!raw) return null;
   let v = Number(raw);
   if (!Number.isFinite(v) || v <= 0) return NaN;
@@ -40,9 +44,21 @@ function readValue(p) {
   if (p.id === 'hct' && v < 1) v *= 100;
   return v;
 }
+// Zakres do oceny: z wydruku (gdy włączony i wpisany w całości), inaczej typowy; NaN – zakres wpisany błędnie
+function rangeFor(p) {
+  if (labMode()) {
+    const lo = readNum(p, p.id + '-lo'), hi = readNum(p, p.id + '-hi');
+    if (lo !== null || hi !== null) return lo > 0 && hi > lo ? { r: [lo, hi], lab: true } : NaN;
+  }
+  return { r: p.range[sex()], lab: false };
+}
 
-function assess(p, v) {
-  const [a, b] = p.range[sex()];
+// Wyświetlanie w jednostce, w której wpisano wynik (HGB w mmol/l pokazywana w mmol/l)
+const mmol = (p) => p.id === 'hgb' && form.elements['hgb-unit'].value === 'mmol/l';
+const shownUnit = (p) => (mmol(p) ? 'mmol/l' : p.unit);
+const shown = (p, v) => (mmol(p) ? v / HGB_MMOL_TO_GDL : v);
+
+function assess(p, v, [a, b]) {
   if (v >= a && v <= b) return { lvl: 'ok', txt: 'W zakresie referencyjnym.' };
   const low = v < a, sev = p.severe && (low ? v < p.severe[0] : v > p.severe[1]);
   const base = low ? p.low : p.high;
@@ -52,14 +68,20 @@ function assess(p, v) {
 }
 
 function evaluate() {
-  const rows = [], bad = [];
+  const rows = [], bad = [], badRange = [];
   for (const p of PARAMS) {
-    const v = readValue(p);
+    const v = readNum(p, p.id);
     if (v === null) continue;
     if (Number.isNaN(v)) { bad.push(p.name); continue; }
-    rows.push({ p, v, ...assess(p, v) });
+    const rg = rangeFor(p);
+    if (Number.isNaN(rg)) { badRange.push(p.name); continue; }
+    rows.push({ p, v, rg, ...assess(p, v, rg.r) });
   }
-  if (bad.length) { out.innerHTML = `<p class="rerr">Nie rozpoznano wartości: ${bad.map(esc).join(', ')}. Wpisz dodatnią liczbę (np. 13,8).</p>`; return; }
+  if (bad.length || badRange.length) {
+    out.innerHTML = (bad.length ? `<p class="rerr">Nie rozpoznano wartości: ${bad.map(esc).join(', ')}. Wpisz dodatnią liczbę (np. 13,8).</p>` : '')
+      + (badRange.length ? `<p class="rerr">Niepełny lub błędny zakres z wydruku: ${badRange.map(esc).join(', ')}. Wpisz obie granice (dolna mniejsza od górnej) albo zostaw oba pola puste.</p>` : '');
+    return;
+  }
   if (!rows.length) { out.innerHTML = '<p class="rerr">Wpisz co najmniej jedną wartość.</p>'; return; }
 
   const worst = rows.some((r) => r.lvl === 'bad') ? 'bad' : rows.some((r) => r.lvl === 'warn') ? 'warn' : 'ok';
@@ -78,12 +100,12 @@ function evaluate() {
       <li class="lv-${r.lvl}">
         <span class="ri" title="${r.lvl === 'ok' ? 'W normie' : esc(r.dir)}">${ICON[r.lvl]}</span>
         <div class="rt">
-          <div class="rh"><b>${esc(r.p.name)}</b><span class="rv">${fmt(r.v)} ${r.p.unit}</span></div>
-          <div class="rs">${r.lvl === 'ok' ? '' : `<em>${esc(r.dir)}</em> · `}norma ${fmt(r.p.range[sex()][0])}–${fmt(r.p.range[sex()][1])} ${r.p.unit}</div>
+          <div class="rh"><b>${esc(r.p.name)}</b><span class="rv">${fmt(shown(r.p, r.v))} ${shownUnit(r.p)}</span></div>
+          <div class="rs">${r.lvl === 'ok' ? '' : `<em>${esc(r.dir)}</em> · `}norma ${fmtRange(r.rg.r.map((x) => shown(r.p, x)))} ${shownUnit(r.p)}${r.rg.lab ? ' (z wydruku)' : ''}</div>
           ${r.lvl === 'ok' ? '' : `<p>${esc(r.txt)}</p>`}
         </div>
       </li>`).join('')}</ul>
-    <p class="rdis">To narzędzie poglądowe, a nie diagnoza. Zakresy referencyjne różnią się między laboratoriami – porównaj wynik z zakresem na swoim wydruku. Ocena dotyczy dorosłych; u dzieci i w ciąży obowiązują inne normy.</p>`;
+    <p class="rdis">To narzędzie poglądowe, a nie diagnoza. ${rows.some((r) => r.rg.lab) ? 'Tam, gdzie wpisano zakres z wydruku, ocena opiera się na nim; progi znacznego odchylenia są stałe.' : 'Zakresy referencyjne różnią się między laboratoriami – możesz wpisać zakresy ze swojego wydruku.'} Ocena dotyczy dorosłych; u dzieci i w ciąży obowiązują inne normy.</p>`;
   out.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 

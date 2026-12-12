@@ -1,13 +1,23 @@
 // Interfejs bez Three.js: panele wyników, menu, słowniczek, pełny ekran.
-import { SKLAD, PARAMETRY } from '../data/wyniki.js';
+import { SKLAD, PARAMETRY, LICZEBNOSC } from '../data/wyniki.js';
+import { PARAM, fmtRange, bySex } from '../data/normy.js';
 
 const $ = (id) => document.getElementById(id);
 
 const DROP = '<svg width="22" height="24" viewBox="0 0 40 40"><path d="M20 4C14 13 9 19 9 26a11 11 0 0 0 22 0c0-7-5-13-11-22z" fill="none" stroke="#ff3a48" stroke-width="3"/><path d="M15 27a5 5 0 0 0 5 5" stroke="#ff3a48" stroke-width="2.5" fill="none"/></svg>';
 
-// Parametry kluczowe
-$('par').innerHTML = PARAMETRY.map(([sym, opis, zakres, tip]) =>
-  `<div data-tip="${tip}">${sym === 'drop' ? DROP : `<em>${sym}</em>`}${opis}<span>${zakres}</span></div>`).join('');
+// Zakres do panelu: jeden albo osobno dla kobiet (K) i mężczyzn (M); unit – jednostka do wyświetlenia
+const rangeHtml = (id, unit) => {
+  const p = PARAM[id];
+  return bySex(p)
+    ? `<span class="two"><span>K ${fmtRange(p.range.k)} ${unit}</span><span>M ${fmtRange(p.range.m)} ${unit}</span></span>`
+    : `<span>${fmtRange(p.range.k)} ${unit}</span>`;
+};
+// Liczebność (jednostka bez „/µl” – jest w nagłówku karty) i parametry kluczowe
+$('licz').innerHTML = LICZEBNOSC.map(([id, icon, label, tip]) =>
+  `<div data-tip="${tip}"><svg width="34" height="30"><use href="#${icon}"/></svg>${label}${rangeHtml(id, PARAM[id].unit.replace('/µl', ''))}</div>`).join('');
+$('par').innerHTML = PARAMETRY.map(([id, sym, label, tip]) =>
+  `<div data-tip="${tip}">${sym === 'drop' ? DROP : `<em>${sym}</em>`}${label}${rangeHtml(id, PARAM[id].unit)}</div>`).join('');
 
 // Legenda i wykres kołowy składu
 $('leg').innerHTML = SKLAD.map((s) =>

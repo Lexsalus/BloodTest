@@ -28,6 +28,12 @@
 .rfv select{min-height:40px;background:#04090c;border:1px solid var(--cy2);color:var(--ink);font:500 14px "Exo 2",sans-serif;padding:0 4px}
 .rfu{min-width:56px;font-size:14px;color:var(--mut)}
 .rfr{font-size:12px;color:var(--mut)}
+.labt{display:flex;align-items:center;gap:10px;min-height:40px;margin:0 0 12px;font-size:14px;cursor:pointer}
+.labt input{accent-color:var(--cy);width:18px;height:18px;flex:none}
+.rfl{display:none;grid-column:1/-1;align-items:center;gap:6px;margin-top:6px;font-size:12px;color:var(--mut)}
+.rf.lab .rfl{display:flex}
+.rfl input{width:72px;min-height:34px;box-sizing:border-box;padding:4px 8px;background:#04090c;border:1px solid var(--cy2);color:var(--ink);font:500 15px "Exo 2",sans-serif;text-align:right}
+.rfl input:focus{outline:2px solid var(--cy)}
 .rbtn{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 4px}
 .rerr{margin:14px 0 0;padding:10px 14px;border-left:3px solid #ffc531;background:rgba(255,197,49,.08)}
 
