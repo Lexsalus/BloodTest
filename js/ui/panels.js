@@ -23,18 +23,24 @@ $('leg').innerHTML = SKLAD.map((s) =>
   $('donut').innerHTML = `<circle cx="80" cy="80" r="76" fill="none" stroke="rgba(54,220,234,.3)"/>${arcs}<circle cx="80" cy="80" r="42" fill="none" stroke="rgba(0,0,0,.4)" stroke-width="3"/>`;
 }
 
-// Słowniczek
-const gl = $('gl');
-const glClose = () => gl.classList.remove('open');
+// Menu: zaznacza aktywny przycisk; karty wyników podświetla, słowniczek otwiera w oknie
+const buttons = [...document.querySelectorAll('#nav button')];
+const gl = $('gl'), glBtn = buttons.find((b) => b.dataset.t === 'slownik');
+let active = buttons.find((b) => b.classList.contains('on'));
+const setActive = (b) => buttons.forEach((x) => x.classList.toggle('on', x === b));
+
+function glOpen() { setActive(glBtn); gl.classList.add('open'); $('glx').focus(); }
+function glClose() {
+  if (!gl.classList.contains('open')) return;
+  gl.classList.remove('open'); setActive(active); glBtn.blur();
+}
 $('glx').onclick = glClose;
 gl.addEventListener('click', (e) => { if (e.target === gl) glClose(); });
 addEventListener('keydown', (e) => { if (e.key === 'Escape') glClose(); });
 
-// Menu: podświetla odpowiednią kartę albo otwiera słowniczek
-const buttons = document.querySelectorAll('#nav button');
 buttons.forEach((b) => b.addEventListener('click', () => {
-  if (b.dataset.t === 'slownik') { gl.classList.add('open'); $('glx').focus(); return; }
-  buttons.forEach((x) => x.classList.toggle('on', x === b));
+  if (b === glBtn) { glOpen(); return; }
+  active = b; setActive(b);
   const el = $(b.dataset.t);
   if (!el || b.dataset.t === 'view') return;
   el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });

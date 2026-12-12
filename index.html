@@ -38,10 +38,23 @@
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <radialGradient id="dg" cx=".4" cy=".6"><stop offset="0" stop-color="#ff5a5f"/><stop offset="1" stop-color="#b00012"/></radialGradient>
+  <radialGradient id="rg" cx=".5" cy=".5"><stop offset=".25" stop-color="#7a0610"/><stop offset=".6" stop-color="#e0202a"/><stop offset=".95" stop-color="#ff6a5e"/></radialGradient>
+  <radialGradient id="wg" cx=".4" cy=".35"><stop offset="0" stop-color="#fff"/><stop offset=".7" stop-color="#c9c3e6"/><stop offset="1" stop-color="#7d76a8"/></radialGradient>
+  <radialGradient id="og" cx=".4" cy=".6"><stop offset="0" stop-color="#fff2a8"/><stop offset="1" stop-color="#d79a12"/></radialGradient>
+  <symbol id="i-drop" viewBox="0 0 40 40"><path d="M20 3C14 12 8 19 8 26a12 12 0 0 0 24 0c0-7-6-14-12-23z" fill="url(#dg)" stroke="#ff4050" stroke-width="1.5"/></symbol>
+  <symbol id="i-rbc" viewBox="0 0 44 44"><g transform="rotate(-35 22 22)"><ellipse cx="22" cy="22" rx="19" ry="12" fill="url(#rg)"/><ellipse cx="22" cy="22" rx="8" ry="4.5" fill="#8a0812"/></g></symbol>
+  <symbol id="i-wbc" viewBox="0 0 44 44"><g fill="url(#wg)"><circle cx="22" cy="22" r="15"/><circle cx="22" cy="6" r="3"/><circle cx="33" cy="11" r="3"/><circle cx="38" cy="22" r="3"/><circle cx="33" cy="33" r="3"/><circle cx="22" cy="38" r="3"/><circle cx="11" cy="33" r="3"/><circle cx="6" cy="22" r="3"/><circle cx="11" cy="11" r="3"/></g></symbol>
+  <symbol id="i-plt" viewBox="0 0 44 44"><path d="M22 22L22 5M22 22L37 13M22 22L37 31M22 22L22 39M22 22L7 31M22 22L7 13M22 22l9-14M22 22l-11 13" stroke="#b87ae6" stroke-width="3" stroke-linecap="round"/><circle cx="22" cy="22" r="8" fill="#9a4fd0"/><circle cx="20" cy="20" r="3" fill="#d4a8ff"/></symbol>
+  <symbol id="i-plasma" viewBox="0 0 40 44"><path d="M20 4C15 13 9 20 9 28a11 11 0 0 0 22 0c0-8-6-15-11-24z" fill="url(#og)"/></symbol>
+ </defs>
+</svg>
 <div class="splash" id="splash" role="status" aria-live="polite">
  <div class="sp-f"></div>
  <div class="sp-t">
-  <div class="sp-dr"><svg width="38" height="38" viewBox="0 0 40 40"><path d="M20 3C14 12 8 19 8 26a12 12 0 0 0 24 0c0-7-6-14-12-23z" fill="#d0101e" stroke="#ff4050" stroke-width="1.5"/></svg></div>
+  <div class="sp-dr"><svg width="38" height="38"><use href="#i-drop"/></svg></div>
   <h2>ANALIZA <span>KRWI</span> 3D</h2>
   <p>Badanie krwi i morfologia w animacji 3D</p>
   <ul><li>Erytrocyty</li><li>Leukocyty</li><li>Trombocyty</li><li>Osocze</li><li>Grupa krwi</li><li>HGB · HCT · MCV</li></ul>
@@ -63,7 +76,7 @@ if(matchMedia('(pointer:coarse)').matches)document.getElementById('sph').textCon
 <section class="view" id="view" aria-label="Widok mikroskopowy krwi">
  <svg id="lines"></svg>
  <header class="head">
-  <div class="ic"><svg width="40" height="40" viewBox="0 0 40 40"><defs><radialGradient id="dg" cx=".4" cy=".6"><stop offset="0" stop-color="#ff5a5f"/><stop offset="1" stop-color="#b00012"/></radialGradient></defs><path d="M20 3C14 12 8 19 8 26a12 12 0 0 0 24 0c0-7-6-14-12-23z" fill="url(#dg)" stroke="#ff4050" stroke-width="1.5" style="filter:drop-shadow(0 0 6px #ff2b3b)"/></svg></div>
+  <div class="ic"><svg class="glow-r" width="40" height="40"><use href="#i-drop"/></svg></div>
   <div><h1 class="r">ANALIZA KRWI</h1><p>SKŁAD I PARAMETRY</p></div>
  </header>
  <nav class="nav" id="nav">
@@ -77,10 +90,10 @@ if(matchMedia('(pointer:coarse)').matches)document.getElementById('sph').textCon
  <button class="back" id="back" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10 6l-6 6 6 6M4 12h16"/></svg>Wróć</button>
  <button class="fsb" id="fs1" aria-label="Pełny ekran"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#e8f4f8" stroke-width="2"><path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5"/></svg></button>
 
- <div class="co" id="c1"><div class="th"><svg width="44" height="44" viewBox="0 0 44 44"><defs><radialGradient id="rg" cx=".5" cy=".5"><stop offset=".25" stop-color="#7a0610"/><stop offset=".6" stop-color="#e0202a"/><stop offset=".95" stop-color="#ff6a5e"/></radialGradient></defs><ellipse cx="22" cy="22" rx="19" ry="12" fill="url(#rg)" transform="rotate(-35 22 22)"/><ellipse cx="22" cy="22" rx="8" ry="4.5" fill="#8a0812" transform="rotate(-35 22 22)"/></svg></div><div><b class="r">ERYTROCYT</b><i>(czerwona krwinka)</i><span>Transport tlenu (O<sub>2</sub>)<br>i dwutlenku węgla (CO<sub>2</sub>)</span></div></div>
- <div class="co" id="c2"><div class="th"><svg width="44" height="44" viewBox="0 0 44 44"><defs><radialGradient id="wg" cx=".4" cy=".35"><stop offset="0" stop-color="#fff"/><stop offset=".7" stop-color="#c9c3e6"/><stop offset="1" stop-color="#7d76a8"/></radialGradient></defs><g fill="url(#wg)"><circle cx="22" cy="22" r="15"/><g id="bm"><circle cx="22" cy="6" r="3"/><circle cx="33" cy="11" r="3"/><circle cx="38" cy="22" r="3"/><circle cx="33" cy="33" r="3"/><circle cx="22" cy="38" r="3"/><circle cx="11" cy="33" r="3"/><circle cx="6" cy="22" r="3"/><circle cx="11" cy="11" r="3"/></g></g></svg></div><div><b class="r">LEUKOCYT</b><i>(biała krwinka)</i><span>Obrona immunologiczna<br>(zwalczanie infekcji)</span></div></div>
- <div class="co" id="c3"><div class="th"><svg width="44" height="44" viewBox="0 0 44 44"><g stroke="#b87ae6" stroke-width="3" stroke-linecap="round"><path d="M22 22L22 5M22 22L37 13M22 22L37 31M22 22L22 39M22 22L7 31M22 22L7 13M22 22l9-14M22 22l-11 13"/></g><circle cx="22" cy="22" r="8" fill="#9a4fd0"/><circle cx="20" cy="20" r="3" fill="#d4a8ff"/></svg></div><div><b class="r">TROMBOCYT</b><i>(płytka krwi)</i><span>Krzepnięcie krwi<br>(hemostaza)</span></div></div>
- <div class="co" id="c4"><div class="th"><svg width="40" height="44" viewBox="0 0 40 44"><defs><radialGradient id="og" cx=".4" cy=".6"><stop offset="0" stop-color="#fff2a8"/><stop offset="1" stop-color="#d79a12"/></radialGradient></defs><path d="M20 4C15 13 9 20 9 28a11 11 0 0 0 22 0c0-8-6-15-11-24z" fill="url(#og)" style="filter:drop-shadow(0 0 5px #e2b640)"/></svg></div><div><b class="r">OSOCZE</b><i>(plazma)</i><span>Płynna część krwi<br>(≈ 55% objętości)<br>Transport składników<br>odżywczych, hormonów,<br>białek i elektrolitów</span></div></div>
+ <div class="co" id="c1"><div class="th"><svg width="44" height="44"><use href="#i-rbc"/></svg></div><div><b class="r">ERYTROCYT</b><i>(czerwona krwinka)</i><span>Transport tlenu (O<sub>2</sub>)<br>i dwutlenku węgla (CO<sub>2</sub>)</span></div></div>
+ <div class="co" id="c2"><div class="th"><svg width="44" height="44"><use href="#i-wbc"/></svg></div><div><b class="r">LEUKOCYT</b><i>(biała krwinka)</i><span>Obrona immunologiczna<br>(zwalczanie infekcji)</span></div></div>
+ <div class="co" id="c3"><div class="th"><svg width="44" height="44"><use href="#i-plt"/></svg></div><div><b class="r">TROMBOCYT</b><i>(płytka krwi)</i><span>Krzepnięcie krwi<br>(hemostaza)</span></div></div>
+ <div class="co" id="c4"><div class="th"><svg class="glow-g" width="40" height="44"><use href="#i-plasma"/></svg></div><div><b class="r">OSOCZE</b><i>(plazma)</i><span>Płynna część krwi<br>(≈ 55% objętości)<br>Transport składników<br>odżywczych, hormonów,<br>białek i elektrolitów</span></div></div>
 
  <div class="scale">
   <div class="zoom">Zbliżenie: 5 000×</div>
@@ -92,7 +105,7 @@ if(matchMedia('(pointer:coarse)').matches)document.getElementById('sph').textCon
 <aside class="side">
  <div class="card hud" id="p-grupa">
   <h2>GRUPA KRWI</h2>
-  <div class="bg"><div class="ic"><svg width="34" height="40" viewBox="0 0 40 40"><path d="M20 3C14 12 8 19 8 26a12 12 0 0 0 24 0c0-7-6-14-12-23z" fill="url(#dg)" stroke="#ff4050" stroke-width="1.5" style="filter:drop-shadow(0 0 6px #ff2b3b)"/></svg></div><div class="val">A Rh+</div></div>
+  <div class="bg"><div class="ic"><svg class="glow-r" width="34" height="40"><use href="#i-drop"/></svg></div><div class="val">A Rh+</div></div>
   <div class="ab">
    <div>Antygeny:<ul><li>A <b class="ok">✓</b></li><li>B <b class="no">—</b></li><li>Rh (D) <b class="ok">✓</b></li></ul></div>
    <div>Przeciwciała w osoczu:<ul><li>anty-B <b class="ok">✓</b></li><li>anty-A <b class="no">—</b></li></ul></div>
@@ -105,9 +118,9 @@ if(matchMedia('(pointer:coarse)').matches)document.getElementById('sph').textCon
  <div class="card hud" id="p-licz">
   <h2>LICZEBNOŚĆ <small>(na µl krwi)</small></h2>
   <div class="rows">
-   <div><svg width="34" height="22" viewBox="0 0 44 28"><ellipse cx="22" cy="14" rx="20" ry="12" fill="url(#rg)"/><ellipse cx="22" cy="14" rx="9" ry="5" fill="#8a0812"/></svg>Erytrocyty<span>4,2 – 5,9 mln</span></div>
-   <div><svg width="34" height="30" viewBox="0 0 44 44"><g fill="url(#wg)"><circle cx="22" cy="22" r="15"/><use href="#bm"/></g></svg>Leukocyty<span>4 – 10 tys.</span></div>
-   <div><svg width="34" height="30" viewBox="0 0 44 44"><g stroke="#b87ae6" stroke-width="3" stroke-linecap="round"><path d="M22 22L22 5M22 22L37 13M22 22L37 31M22 22L22 39M22 22L7 31M22 22L7 13"/></g><circle cx="22" cy="22" r="8" fill="#9a4fd0"/></svg>Trombocyty<span>150 – 400 tys.</span></div>
+   <div><svg width="34" height="30"><use href="#i-rbc"/></svg>Erytrocyty<span>4,2 – 5,9 mln</span></div>
+   <div><svg width="34" height="30"><use href="#i-wbc"/></svg>Leukocyty<span>4 – 10 tys.</span></div>
+   <div><svg width="34" height="30"><use href="#i-plt"/></svg>Trombocyty<span>150 – 400 tys.</span></div>
   </div>
  </div>
  <div class="card hud" id="p-param">

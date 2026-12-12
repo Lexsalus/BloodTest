@@ -20,4 +20,4 @@
 .rows svg{flex:none}
 .rows span{margin-left:auto;white-space:nowrap;text-align:right}
 .rows em{font-style:normal;font-weight:600;min-width:44px}
-@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr);height:auto}.view{height:72vh;min-height:480px}.side{overflow:visible}}
+@media(max-width:900px){.side{overflow:visible}}

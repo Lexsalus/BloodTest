@@ -10,7 +10,7 @@ import { createCells } from './scene/cells.js';
 import { createFlow } from './scene/flow.js';
 import { createPlasma } from './scene/plasma.js';
 import { createCallouts } from './scene/callouts.js';
-import { createZoom } from './scene/zoom.js';
+import { createZoom, DEFAULT_FOCUS } from './scene/zoom.js';
 import { createGlossaryThumbs } from './scene/glossary-thumbs.js';
 
 // Postęp na ekranie startowym; tick() oddaje klatkę, żeby pasek zdążył się odświeżyć
@@ -78,7 +78,7 @@ await tick();
 // Post-processing: głębia ostrości + bloom
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
-const bokeh = new BokehPass(scene, camera, { focus: 31, aperture: .00011, maxblur: .009 });
+const bokeh = new BokehPass(scene, camera, { focus: DEFAULT_FOCUS, aperture: .00011, maxblur: .009 });
 composer.addPass(bokeh);
 composer.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), .5, .6, .86));
 composer.addPass(new OutputPass());
@@ -100,7 +100,7 @@ function layout() {
   }
   plasma.resize(renderer.getPixelRatio(), h);
   // 1 jednostka sceny = 1 µm; podziałka liczona dla odległości opisanego erytrocytu
-  const pxPerUm = h / (2 * 28 * Math.tan(THREE.MathUtils.degToRad(20)));
+  const pxPerUm = h / (2 * featured[0].dist * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
   const L = Math.min(10 * pxPerUm, w * .35), k = L / 10, bar = document.getElementById('bar');
   bar.style.width = L + 'px';
   bar.innerHTML = `<s></s>${[0, 5, 10].map((u) => `<i style="left:${u * k - 1}px"></i><em style="left:${u * k}px">${u === 0 ? '0' : u + ' µm'}</em>`).join('')}`;

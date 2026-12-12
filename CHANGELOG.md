@@ -1,5 +1,15 @@
 # Historia zmian
 
+## 2026-12-12 (9)
+- Menu: przycisk „Słowniczek” zaznacza się (powiększa) po otwarciu okna, a po zamknięciu zaznaczenie wraca do poprzedniego przycisku.
+- Ramka „Osocze” odsunięta od menu (nie nachodzi na nie na niższych ekranach).
+- Porządki w kodzie bez zmiany wyglądu i działania:
+  - ikony SVG (kropla, krwinki, płytka, osocze) i gradienty zdefiniowane raz jako symbole i używane przez `<use>` (wcześniej kopie w kilku miejscach),
+  - CSS: jeden blok reguł dla telefonu (były dwa, część reguł nadpisywała się nawzajem), układ `.app` w jednym miejscu, usunięte nieużywane zmienne,
+  - osocze: wspólne funkcje materiału wstęg i chmury drobinek (było powielone dla sceny i miniatury),
+  - komórki: wspólne funkcje guzków dla leukocytu i trombocytu; geometrie identyczne co do bitu (sprawdzone sumą kontrolną),
+  - wspólna stała ostrości (DOF) dla sceny i przybliżania; podziałka µm liczona z kamery i odległości erytrocytu zamiast stałych wpisanych na sztywno.
+
 ## 2026-12-12 (8)
 - Erytrocyt: relief w rzucie trójpłaszczyznowym (triplanar, bez UV) – wzór nie rozciąga się już na zaokrąglonym boku krążka ani nie ściska we wgłębieniu.
 

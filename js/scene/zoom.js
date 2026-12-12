@@ -2,7 +2,7 @@
 // Powrót: przycisk „Wróć” lub Esc. Po przybliżeniu inne komórki nie reagują na kliknięcia.
 import * as THREE from 'three';
 
-const DEFAULT_FOCUS = 31;
+export const DEFAULT_FOCUS = 31; // ostrość (odległość) bez przybliżenia
 
 export function createZoom({ canvas, camera, featured, flow, onChange = () => {} }) {
   let zoom = null, last = null, t = 0;

@@ -18,47 +18,55 @@ function rbcGeometry() {
   return g;
 }
 
+// Losowe „guzki” na kuli: [kierunek, szerokość kątowa, wysokość]
+function randomBlobs(n, wMin, wMax, aMin, aMax) {
+  const B = [];
+  for (let i = 0; i < n; i++) B.push([new THREE.Vector3(R(-1, 1), R(-1, 1), R(-1, 1)).normalize(), R(wMin, wMax), R(aMin, aMax)]);
+  return B;
+}
+// Suma gaussowskich guzków w kierunku v; minDot pomija odległe guzki (przyspieszenie)
+function blobHeight(v, B, minDot = -1) {
+  let h = 0;
+  for (const [d, w, a] of B) { const dt = v.dot(d); if (dt < minDot) continue; h += a * Math.exp(-((Math.acos(Math.min(1, dt)) / w) ** 2)); }
+  return h;
+}
+// Kolory wierzchołków, normalne, znacznik bryły zamkniętej (dla doktora modeli)
+function finishBlobby(g, col) {
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  g.computeVertexNormals();
+  g.userData.closed = true;
+  return g;
+}
+
 // LEUKOCYT – kula z setkami drobnych wypustek; kolor wierzchołków przyciemnia zagłębienia
 function wbcGeometry(r, nb) {
   const g = mergeVertices(new THREE.IcosahedronGeometry(1, 48));
   const p = g.attributes.position, v = new THREE.Vector3();
-  const B = [];
-  for (let i = 0; i < nb; i++) B.push([new THREE.Vector3(R(-1, 1), R(-1, 1), R(-1, 1)).normalize(), R(.05, .1), R(.05, .11)]);
+  const B = randomBlobs(nb, .05, .1, .05, .11);
   const col = new Float32Array(p.count * 3), lo = new THREE.Color(0x6a5d96), hi = new THREE.Color(0xd8d2f0), c = new THREE.Color();
   for (let i = 0; i < p.count; i++) {
     v.fromBufferAttribute(p, i).normalize();
-    let h = 0;
-    for (const [d, w, a] of B) { const dt = v.dot(d); if (dt < .9) continue; const ang = Math.acos(Math.min(1, dt)); h += a * Math.exp(-((ang / w) ** 2)); }
-    h = Math.min(h, .16);
+    let h = Math.min(blobHeight(v, B, .9), .16);
     h += .012 * Math.sin(v.x * 41 + v.y * 13) * Math.sin(v.y * 37 - v.z * 19) * Math.sin(v.z * 29 + v.x * 7);
-    const k = Math.min(1, h / .13);
-    c.copy(lo).lerp(hi, .35 + .65 * k); col.set([c.r, c.g, c.b], i * 3);
+    c.copy(lo).lerp(hi, .35 + .65 * Math.min(1, h / .13)); col.set([c.r, c.g, c.b], i * 3);
     v.multiplyScalar(r * (1 + h)); p.setXYZ(i, v.x, v.y, v.z);
   }
-  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  g.computeVertexNormals();
-  g.userData.closed = true; // bryła zamknięta (dla doktora modeli)
-  return g;
+  return finishBlobby(g, col);
 }
 
 // TROMBOCYT – spłaszczona płytka z kilkunastoma wypustkami
 function pltGeometry() {
   const g = mergeVertices(new THREE.IcosahedronGeometry(1, 6));
   const p = g.attributes.position, v = new THREE.Vector3();
-  const B = [], n = Math.floor(R(9, 15));
-  for (let i = 0; i < n; i++) B.push([new THREE.Vector3(R(-1, 1), R(-1, 1), R(-1, 1)).normalize(), R(.13, .22), R(.9, 1.8)]);
+  const B = randomBlobs(Math.floor(R(9, 15)), .13, .22, .9, 1.8);
   const col = new Float32Array(p.count * 3), lo = new THREE.Color(0x6a2a9a), hi = new THREE.Color(0xe0a8ff), c = new THREE.Color();
   for (let i = 0; i < p.count; i++) {
     v.fromBufferAttribute(p, i).normalize();
-    let h = 0;
-    for (const [d, w, a] of B) { const ang = Math.acos(Math.min(1, v.dot(d))); h += a * Math.exp(-((ang / w) ** 2)); }
+    const h = blobHeight(v, B);
     c.copy(lo).lerp(hi, Math.min(1, h / 1.2)); col.set([c.r, c.g, c.b], i * 3);
     v.multiplyScalar(1 + h); v.y *= .7; p.setXYZ(i, v.x, v.y, v.z);
   }
-  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  g.computeVertexNormals();
-  g.userData.closed = true; // bryła zamknięta (dla doktora modeli)
-  return g;
+  return finishBlobby(g, col);
 }
 
 // Relief w rzucie trójpłaszczyznowym (triplanar): wzór rzutowany z trzech osi w układzie bryły i mieszany wg kierunku
