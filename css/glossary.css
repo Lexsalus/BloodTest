@@ -48,4 +48,4 @@
 .gc{display:grid;grid-template-columns:130px minmax(0,1fr);gap:0 12px}.gc canvas,.gc img.semph{grid-row:span 2}
 }
 /* Bez sceny 3D (brak WebGL): zostają tylko przełączniki ze zdjęciem SEM */
-html:not([data-scene=ok]) .gsty:not([data-photo]){display:none}
+html:not([data-scene=ok]) .gsty:not([data-photo]),html:not([data-scene=ok]) .gsem button[data-v=model]{display:none}

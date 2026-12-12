@@ -34,7 +34,9 @@ $('par').innerHTML = PARAMETRY.map(([id, sym, label, tip]) =>
     $('gAg').innerHTML = `<li>A ${mark(g.a)}</li><li>B ${mark(g.b)}</li><li>Rh (D) ${mark(g.rh)}</li>`;
     // anty-D: przy Rh+ nie powstają; przy Rh− nie da się ich ustalić na podstawie grupy (mogą powstać po kontakcie z krwinkami Rh+)
     $('gAb').innerHTML = `<li>anty-B ${mark(!g.b)}</li><li>anty-A ${mark(!g.a)}</li><li data-tip="${d.antiDTip}">anty-D ${g.rh ? mark(false) : '<b class="unk">?*</b>'}</li>`;
-    $('gAntiD').textContent = g.rh ? '' : ' * Anty-D: obecności nie da się ustalić na podstawie grupy – mogą powstać po kontakcie z krwinkami Rh+ (przetoczenie, ciąża).';
+    $('gAntiD').textContent = g.rh
+      ? ' Anty-D: przy typowym antygenie D nie powstają; wyjątkiem są rzadkie warianty (np. częściowe D).'
+      : ' * Anty-D: obecności nie da się ustalić na podstawie grupy – mogą powstać po kontakcie z krwinkami Rh+ (przetoczenie, ciąża).';
     $('gFrom').innerHTML = chips(d.receiveFrom); $('gTo').innerHTML = chips(d.giveTo);
   };
   const step = (k) => { gi = (gi + k + GROUPS.length) % GROUPS.length; showGroup(); };
@@ -75,7 +77,11 @@ let active = buttons.find((b) => b.classList.contains('on'));
 const setActive = (b) => buttons.forEach((x) => x.classList.toggle('on', x === b));
 
 // Słowniczek jako okno modalne <dialog>: fokus zostaje w oknie, Esc zamyka, po zamknięciu fokus wraca na przycisk
-function glOpen() { setActive(glBtn); gl.showModal(); $('glx').focus(); }
+function glOpen() {
+  setActive(glBtn); gl.showModal(); $('glx').focus();
+  // bez sceny 3D (brak WebGL) miniatury modeli są puste – karty ze zdjęciem SEM pokazują od razu zdjęcie
+  if (document.documentElement.dataset.scene !== 'ok') gl.querySelectorAll('.gsem[data-photo] button[data-v=sem][aria-pressed=false]').forEach((b) => b.click());
+}
 const glClose = () => gl.close();
 gl.addEventListener('close', () => { setActive(active); glBtn.focus(); });
 $('glx').onclick = glClose;

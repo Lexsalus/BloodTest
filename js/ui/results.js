@@ -68,18 +68,21 @@ function rangeFor(p) {
 
 // Najpierw stałe progi znacznego odchylenia (niezależne od zakresu, także z wydruku), potem zakres referencyjny
 function severe(p, v) {
-  if (!p.severe || (r2(p, v) >= r2(p, p.severe[0]) && r2(p, v) <= r2(p, p.severe[1]))) return null;
-  const low = r2(p, v) < r2(p, p.severe[0]);
+  // progi alarmowe nie są wyświetlane – porównanie dokładne (HGB 7,999 g/dl < 8 g/dl → alarm)
+  if (!p.severe || (v >= p.severe[0] && v <= p.severe[1])) return null;
+  const low = v < p.severe[0];
   return { side: low ? 'low' : 'high', lvl: 'bad', dir: low ? 'Znacznie obniżone' : 'Znacznie podwyższone', txt: `${low ? p.severeLow : p.severeHigh} ${low ? p.low : p.high}` };
 }
-// Porównanie w jednostce i z dokładnością (0,01), z jaką wynik i granice są wyświetlane – wpisanie granicy
-// pokazanej w podpowiedzi (np. HGB 8,69 mmol/l) nie daje odchylenia przez zaokrąglenie przeliczenia
-const r2 = (p, x) => Math.round(shown(p, x) * 100);
+// Zakres referencyjny: wpisana wartość (w jednostce wpisu, bez zaokrąglania) porównana z granicami w postaci,
+// w jakiej są wyświetlane (0,01) – wpisanie pokazanej granicy (np. HGB 8,69 mmol/l) mieści się w zakresie,
+// a wartość tuż pod nią (13,999 przy granicy 14) już nie
+const bound = (p, x) => Math.round(shown(p, x) * 100) / 100, EPS = 1e-9;
 function assess(p, v, [a, b]) {
   const sev = severe(p, v);
   if (sev) return sev;
-  if (r2(p, v) >= r2(p, a) && r2(p, v) <= r2(p, b)) return { side: 'ok', lvl: 'ok', txt: 'W zakresie referencyjnym.' };
-  const low = r2(p, v) < r2(p, a);
+  const u = shown(p, v);
+  if (u >= bound(p, a) - EPS && u <= bound(p, b) + EPS) return { side: 'ok', lvl: 'ok', txt: 'W zakresie referencyjnym.' };
+  const low = u < bound(p, a) - EPS;
   return { side: low ? 'low' : 'high', lvl: 'warn', dir: low ? 'Poniżej normy' : 'Powyżej normy', txt: low ? p.low : p.high };
 }
 
@@ -106,6 +109,8 @@ const patternHtml = (list) => !list.length ? '' : `
   ${list.map((P) => `<article class="${P.urgent ? 'urg' : ''}"><h4>${P.urgent ? ICON.bad : ''}${esc(P.title)}</h4><p>${esc(P.text)}</p><p><b>Najczęstsze przyczyny:</b> ${esc(P.causes)}</p><p><b>Dalsze badania:</b> ${esc(P.next)}</p></article>`).join('')}
   </section>`;
 
+// Wpisana wartość: do 3 miejsc po przecinku (7,999 nie zaokrągla się do 8)
+const fmtVal = (v) => (Math.round(v * 1000) / 1000).toString().replace('.', ',');
 const markInvalid = (el, on) => (on ? el.setAttribute('aria-invalid', 'true') : el.removeAttribute('aria-invalid'));
 
 function evaluate(scroll = true) {
@@ -134,7 +139,9 @@ function evaluate(scroll = true) {
     return;
   }
 
-  const worst = rows.some((r) => r.lvl === 'bad') ? 'bad' : rows.some((r) => r.lvl === 'warn') ? 'warn' : 'ok';
+  const pats = patterns(rows), urgentPat = pats.some((P) => P.urgent);
+  // pilny wzorzec (np. obniżenie trzech linii krwinek przy wartościach poniżej progów alarmowych) podnosi podsumowanie
+  const worst = rows.some((r) => r.lvl === 'bad') ? 'bad' : urgentPat ? 'urg' : rows.some((r) => r.lvl === 'warn') ? 'warn' : 'ok';
   const labAll = rows.every((r) => r.rg.lab), labAny = rows.some((r) => r.rg.lab);
   const scope = labAll ? 'w zakresach z wydruku' : labAny ? 'w zastosowanych zakresach (typowych i z wydruku)' : 'w typowych zakresach referencyjnych';
   const SUM = {
@@ -142,22 +149,24 @@ function evaluate(scroll = true) {
       'Mimo to wynik należy skonsultować z lekarzem – prawidłowa morfologia nie wyklucza choroby, a ocena zależy od objawów, wieku, przyjmowanych leków i historii zdrowia.'],
     warn: [`Część ${errs ? 'ocenionych ' : ''}wyników jest poza zakresem referencyjnym.`,
       'Skonsultuj wyniki z lekarzem. Niewielkie odchylenia zdarzają się też u osób zdrowych, a błędy laboratoryjne nie są rzadkie – lekarz może zalecić powtórzenie badania.'],
+    urg: ['Układ wyników wymaga pilnej konsultacji lekarskiej.',
+      'Pojedyncze wartości nie przekraczają progów alarmowych, ale ich połączenie (opisane niżej) warto jak najszybciej omówić z lekarzem. Jeśli masz nasilone objawy – np. duszność, omdlenia, krwawienia, wysoką gorączkę – zadzwoń pod numer alarmowy 112.'],
     bad: ['Co najmniej jeden wynik znacznie odbiega od normy.',
       'Skontaktuj się z lekarzem jak najszybciej. Jeśli masz nasilone objawy – np. duszność, omdlenia, krwawienia, wysoką gorączkę – zadzwoń pod numer alarmowy 112.'],
   }[worst];
 
   out.innerHTML = `${errs ? errs + '<p class="rpart">Ocena częściowa – poniżej wyniki z poprawnie wpisanych pól.</p>' : ''}
-    <div class="rsum lv-${worst}"><span class="ri">${ICON[worst]}</span><div><b>${SUM[0]}</b><p>${SUM[1]}</p></div></div>
+    <div class="rsum lv-${worst === 'urg' ? 'bad' : worst}"><span class="ri">${ICON[worst === 'urg' ? 'bad' : worst]}</span><div><b>${SUM[0]}</b><p>${SUM[1]}</p></div></div>
     <ul class="rlist">${rows.map((r) => `
       <li class="lv-${r.lvl}">
         <span class="ri" title="${r.lvl === 'ok' ? 'W normie' : esc(r.dir)}">${ICON[r.lvl]}</span>
         <div class="rt">
-          <div class="rh"><b>${esc(r.p.name)}</b><span class="rv">${fmt(shown(r.p, r.v))} ${shownUnit(r.p)}</span></div>
+          <div class="rh"><b>${esc(r.p.name)}</b><span class="rv">${fmtVal(shown(r.p, r.v))} ${shownUnit(r.p)}</span></div>
           <div class="rs">${r.lvl === 'ok' ? '' : `<em>${esc(r.dir)}</em> · `}${r.rg.r ? `norma ${rangeText(r.p, r.rg.r)}${r.rg.lab ? ' (z wydruku)' : ''}` : 'zakres z wydruku niepełny – sprawdzono tylko próg alarmowy'}</div>
           ${r.lvl === 'ok' ? '' : `<p>${esc(r.txt)}</p>`}
         </div>
       </li>`).join('')}</ul>
-    ${patternHtml(patterns(rows))}
+    ${patternHtml(pats)}
     ${document.documentElement.dataset.scene === 'ok' && ['rbc', 'wbc', 'plt'].some((id) => rows.some((r) => r.p.id === id)) ? '<p class="rscene">Scena w tle pokazuje teraz liczbę krwinek z Twoich wyników (erytrocyty, leukocyty i płytki – proporcjonalnie do normy). Przycisk ze strzałką w prawym górnym rogu sceny przywraca normę.</p>' : ''}
     <div class="rbtn rprt"><button type="button" class="act ghost" id="resPrint">Drukuj / zapisz jako PDF</button></div>
     <p class="rdis">To narzędzie poglądowe, a nie diagnoza. ${rows.some((r) => r.rg.lab) ? 'Tam, gdzie wpisano zakres z wydruku, ocena opiera się na nim; progi znacznego odchylenia są stałe i obowiązują także wtedy.' : 'Zakresy referencyjne różnią się między laboratoriami – możesz wpisać zakresy ze swojego wydruku.'} Ocena dotyczy dorosłych; u dzieci i w ciąży obowiązują inne normy.</p>`;
@@ -169,7 +178,11 @@ function evaluate(scroll = true) {
 }
 
 // Wydruk (lub zapis do PDF w oknie drukowania): tylko ocena – nagłówek z datą, wyniki, interpretacja, źródła
-out.addEventListener('click', (e) => { if (e.target.id === 'resPrint') window.print(); });
+out.addEventListener('click', (e) => {
+  if (e.target.id !== 'resPrint') return;
+  clearTimeout(liveTimer); evaluate(false);
+  if (out.querySelector('.rlist')) window.print(); // nic do wydrukowania (np. same błędne pola) – komunikat błędu zostaje na ekranie
+});
 const printArea = document.createElement('div'); printArea.id = 'printArea'; document.body.append(printArea);
 addEventListener('beforeprint', () => {
   if (!dlg.open || !out.innerHTML) return;

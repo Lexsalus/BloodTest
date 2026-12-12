@@ -1,5 +1,13 @@
 # Historia zmian
 
+## 2026-12-13 (36) – poprawki po ponownym przeglądzie
+- Progi alarmowe porównywane dokładnie (HGB 7,999 g/dl i WBC 30,001 tys./µl – alarm); zakres referencyjny: wpisana wartość względem granic w postaci wyświetlanej (8,69 mmol/l przy granicy 8,69 – w normie, 13,99 g/dl przy granicy 14 – poniżej). Wynik pokazywany z dokładnością do 0,001.
+- Pilny wzorzec (np. obniżenie trzech linii krwinek poniżej progów alarmowych) podnosi podsumowanie do „Układ wyników wymaga pilnej konsultacji lekarskiej” – także na wydruku.
+- Przycisk wydruku najpierw przelicza ocenę i drukuje tylko, gdy jest co najmniej jeden oceniony wynik.
+- Bez WebGL karty ze zdjęciem SEM otwierają się od razu na zdjęciu, a niedostępny „Model 3D” jest ukryty.
+- Niedokrwistość bez HGB: „brak ocenionego wyniku HGB/HCT” (pole puste albo błędne).
+- Grupa krwi Rh+: widoczne wyjaśnienie anty-D pod tabelą (także na ekranach dotykowych).
+
 ## 2026-12-12 (35) – poprawki po przeglądzie
 - Wydruk zawsze z bieżącej oceny (przeliczenie tuż przed drukiem, bez czekania na opóźnione przeliczenie).
 - Interpretacja: gdy parametr wzorca jest w zakresie alarmowym, zamiast zwykłych dalszych kroków (np. powtórzenia za kilka tygodni) – pilny kontakt z lekarzem (`params`, `nextUrgent` w `PATTERNS`).

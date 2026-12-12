@@ -73,10 +73,10 @@ export const PARAMS = [
 // params – parametry wzorca: gdy któryś przekracza próg alarmowy, opis dostaje pierwszeństwo pilnego kontaktu z lekarzem
 // (zamiast zwykłych dalszych kroków, np. powtórzenia badania za kilka tygodni).
 const anemic = (s) => s.hgb === 'low' || (!s.hgb && (s.hct === 'low' || (!s.hct && s.rbc === 'low')));
-// Co wskazało niedokrwistość: HGB, a gdy jej nie wpisano – HCT lub RBC (z zastrzeżeniem)
+// Co wskazało niedokrwistość: HGB, a gdy brak jej ocenionego wyniku (pole puste albo błędne) – HCT lub RBC (z zastrzeżeniem)
 const anemiaBy = (s) => s.hgb === 'low' ? 'Niska hemoglobina'
-  : s.hct === 'low' ? 'Niski hematokryt (hemoglobiny nie wpisano – bez niej ocena niedokrwistości jest mniej pewna)'
-  : 'Niska liczba erytrocytów (hemoglobiny ani hematokrytu nie wpisano – bez nich ocena niedokrwistości jest mniej pewna)';
+  : s.hct === 'low' ? 'Niski hematokryt (brak ocenionego wyniku HGB – bez niego ocena niedokrwistości jest mniej pewna)'
+  : 'Niska liczba erytrocytów (brak ocenionego wyniku HGB i HCT – bez nich ocena niedokrwistości jest mniej pewna)';
 export const PATTERNS = [
   { id: 'pan', params: ['hgb', 'hct', 'rbc', 'wbc', 'plt'], group: 'pan', urgent: true, when: (s) => anemic(s) && s.wbc === 'low' && s.plt === 'low',
     title: 'Obniżone wszystkie trzy linie krwinek (pancytopenia)',
