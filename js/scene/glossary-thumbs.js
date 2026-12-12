@@ -11,7 +11,7 @@ const semMaterial = () => new THREE.ShaderMaterial({
   vertexShader: `varying vec3 vN; varying vec3 vV;
     void main() { vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = -mv.xyz; gl_Position = projectionMatrix * mv; }`,
   fragmentShader: `varying vec3 vN; varying vec3 vV;
-    float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+    float hash(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(.06711056, .00583715)))); } // szum bez wzorów pasów
     void main() {
       vec3 n = normalize(vN), v = normalize(vV);
       float edge = pow(1.0 - abs(dot(n, v)), 2.2);
@@ -82,7 +82,7 @@ export function createGlossaryThumbs(modal, cells, variants, proteins) {
     b.parentNode.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b));
     const note = card.querySelector('.note');
     note.dataset.model ??= note.textContent;
-    note.textContent = !sem ? note.dataset.model : photo ? 'Zdjęcie ze skaningowego mikroskopu elektronowego (SEM), wycinek.'
+    note.textContent = !sem ? note.dataset.model : photo ? (b.parentNode.dataset.note || 'Zdjęcie ze skaningowego mikroskopu elektronowego (SEM), wycinek.')
       : 'Obraz w stylu skaningowego mikroskopu elektronowego (SEM), wygenerowany z modelu 3D – nie zdjęcie.';
   });
 

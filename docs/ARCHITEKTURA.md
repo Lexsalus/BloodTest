@@ -49,7 +49,7 @@
 ## Słowniczek: widok SEM
 
 - Karty komórek mają przełącznik `.gsem` („Model 3D / SEM”). Bez zdjęcia miniatura renderuje się materiałem `semMaterial()` z `glossary-thumbs.js` (`scene.overrideMaterial`): szarości, jaśniejsze krawędzie zależne od kąta patrzenia, światło od strony detektora, ziarno.
-- Z atrybutem `data-photo="assets/sem/…jpg"` (i `data-alt`) na `.gsem` karta pokazuje w widoku SEM zdjęcie zamiast modelu; dopisek pod miniaturą zmienia się odpowiednio.
+- Z atrybutem `data-photo="assets/sem/…jpg"` (i `data-alt`, opcjonalnie `data-note` – własny dopisek) na `.gsem` karta pokazuje w widoku SEM zdjęcie zamiast modelu. Zdjęcia w `assets/sem/` (erytrocyt, leukocyt, limfocyt, trombocyt) to wycinki zdjęć SEM w domenie publicznej, 400×400 px.
 
 ## Wydajność
 

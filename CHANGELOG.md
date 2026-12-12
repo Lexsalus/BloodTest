@@ -1,5 +1,9 @@
 # Historia zmian
 
+## 2026-12-12 (32)
+- Słowniczek, widok SEM: prawdziwe zdjęcia ze skaningowego mikroskopu elektronowego (wycinki, domena publiczna) dla erytrocytu, leukocytu, limfocytu i trombocytu (płytka aktywowana); retikulocyt i monocyt – obraz w stylu SEM z modelu 3D.
+- Styl SEM: ziarno bez wzoru pasów.
+
 ## 2026-12-12 (31)
 - Słowniczek: w kartach komórek przełącznik „Model 3D / SEM” – obraz w stylu skaningowego mikroskopu elektronowego (szarości, jaśniejsze krawędzie, ziarno), wygenerowany z modelu 3D i tak podpisany. Karta może zamiast tego pokazać zdjęcie SEM (`data-photo` w `.gsem`).
 
