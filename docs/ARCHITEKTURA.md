@@ -27,7 +27,7 @@
 
 ## Komórki (`cells.js`)
 
-- **Erytrocyt** – `LatheGeometry` z profilu Evansa–Funga; materiał `MeshPhysicalMaterial` z sheen, clearcoat i proceduralnym bump mapem.
+- **Erytrocyt** – `LatheGeometry` z profilu Evansa–Funga; materiał `MeshPhysicalMaterial` z sheen, clearcoat i proceduralnym bump mapem w rzucie trójpłaszczyznowym (`triplanarBump` – podmienia `dHdxy_fwd` w shaderze three.js; wzór z trzech osi bryły mieszany wg kierunku powierzchni, bez UV). Skala wzoru: `TRI_SCALE`. Uwaga: zależy od tekstu chunku `bumpmap_pars_fragment` w three.js 0.170 – przy zmianie wersji three.js sprawdzić, czy podmiana nadal trafia.
 - **Leukocyt** – ikosfera (szczegółowość 48) z kilkuset gaussowskimi wypustkami; kolor wierzchołków przyciemnia zagłębienia.
 - **Trombocyt** – spłaszczona ikosfera z kilkunastoma długimi wypustkami.
 

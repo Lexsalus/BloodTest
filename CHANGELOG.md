@@ -1,5 +1,8 @@
 # Historia zmian
 
+## 2026-12-12 (8)
+- Erytrocyt: relief w rzucie trójpłaszczyznowym (triplanar, bez UV) – wzór nie rozciąga się już na zaokrąglonym boku krążka ani nie ściska we wgłębieniu.
+
 ## 2026-12-12 (7)
 - Grafika: filtrowanie anizotropowe reliefu erytrocytów – ostry wzór także pod ostrym kątem patrzenia; drobna zmiana wzoru wstęg osocza.
 - Optymalizacja: linie odnośników budowane raz i aktualizowane atrybutami; położenia ramek mierzone tylko po zmianie rozmiaru (wcześniej w każdej klatce przeliczanie układu strony i przebudowa SVG).

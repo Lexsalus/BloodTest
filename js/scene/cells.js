@@ -15,11 +15,6 @@ function rbcGeometry() {
   pts.reverse();
   const g = new THREE.LatheGeometry(pts, 72);
   g.userData.closed = true; // bryła zamknięta (dla doktora modeli)
-  // UV z rzutu płaskiego z góry (x, z): współrzędne tekstury z obrotu zbiegają się w środku krążka
-  // i są nierówne we wgłębieniu, więc relief się tam ściskał; rzut płaski daje równą gęstość wzoru
-  const pos = g.attributes.position, uv = g.attributes.uv;
-  for (let i = 0; i < pos.count; i++) uv.setXY(i, pos.getX(i) / (2 * Rr) + .5, pos.getZ(i) / (2 * Rr) + .5);
-  uv.needsUpdate = true;
   return g;
 }
 
@@ -66,10 +61,37 @@ function pltGeometry() {
   return g;
 }
 
+// Relief w rzucie trójpłaszczyznowym (triplanar): wzór rzutowany z trzech osi w układzie bryły i mieszany wg kierunku
+// powierzchni – bez współrzędnych UV, więc nie rozciąga się na zaokrąglonym boku ani nie ściska we wgłębieniu.
+// Podmienia funkcję wysokości (dHdxy_fwd) ze standardowego bump mappingu three.js; reszta oświetlenia bez zmian.
+const TRI_SCALE = 0.23; // powtórzenia wzoru na jednostkę (≈ 1 kafel na 4,3 µm)
+function triplanarBump(mat) {
+  mat.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vTriP;\nvarying vec3 vTriN;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvTriP = position;\nvTriN = normal;');
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vTriP;\nvarying vec3 vTriN;')
+      .replace('#include <bumpmap_pars_fragment>', THREE.ShaderChunk.bumpmap_pars_fragment.replace(
+        /vec2 dHdxy_fwd\(\) \{[\s\S]*?return vec2\( dBx, dBy \);\s*\}/,
+        `float triH(vec3 p) {
+          vec3 w = pow(abs(normalize(vTriN)), vec3(4.0)); w /= (w.x + w.y + w.z);
+          p *= ${TRI_SCALE.toFixed(3)};
+          return w.x * texture2D(bumpMap, p.zy).x + w.y * texture2D(bumpMap, p.xz).x + w.z * texture2D(bumpMap, p.xy).x;
+        }
+        vec2 dHdxy_fwd() {
+          float h = triH(vTriP);
+          return bumpScale * vec2(triH(vTriP + dFdx(vTriP)) - h, triH(vTriP + dFdy(vTriP)) - h);
+        }`));
+  };
+  mat.customProgramCacheKey = () => 'triplanar-bump';
+  return mat;
+}
+
 export function createCells() {
-  const rbcBump = noiseTex(512, 2600, 14); rbcBump.repeat.set(1.8, 1.8);
+  const rbcBump = noiseTex(512, 2600, 14);
   const rbcGeo = rbcGeometry();
-  const rbcMat = new THREE.MeshPhysicalMaterial({ color: 0x9c0a12, roughness: .4, metalness: 0, clearcoat: .5, clearcoatRoughness: .35, sheen: .7, sheenColor: new THREE.Color(0xff3020), sheenRoughness: .5, emissive: 0x1a0002, bumpMap: rbcBump, bumpScale: 1.6 });
+  const rbcMat = triplanarBump(new THREE.MeshPhysicalMaterial({ color: 0x9c0a12, roughness: .4, metalness: 0, clearcoat: .5, clearcoatRoughness: .35, sheen: .7, sheenColor: new THREE.Color(0xff3020), sheenRoughness: .5, emissive: 0x1a0002, bumpMap: rbcBump, bumpScale: 1.6 }));
   const wbcMat = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: .55, clearcoat: .3, clearcoatRoughness: .6, sheen: 1, sheenColor: new THREE.Color(0x9a88e0), sheenRoughness: .5, emissive: 0x0c0a18 });
   const wbcG = [wbcGeometry(5.2, 650), wbcGeometry(5.2, 750)];
   const pltMat = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: .35, clearcoat: .6, sheen: 1, sheenColor: new THREE.Color(0xd090ff), emissive: 0x4a1470, emissiveIntensity: .9 });
