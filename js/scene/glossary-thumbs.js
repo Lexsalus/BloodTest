@@ -29,7 +29,7 @@ export function createGlossaryThumbs(modal, cells, variants, proteins) {
       { obj: new THREE.Mesh(variants.c2[1].geo, variants.c2[1].mat), d: 20, spin: (o, T) => o.rotation.set(.3, T * .5, 0) },
       { obj: new THREE.Mesh(variants.c2[2].geo, variants.c2[2].mat), d: 31, spin: (o, T) => o.rotation.set(.3, T * .5, 0) },
       // Albumina, globulina, fibrynogen – modele z przybliżonego osocza
-      ...proteins.map((p, i) => ({ obj: new THREE.Mesh(p.geo, p.mat), d: [2.7, 3, 4.8][i], spin: (o, T) => o.rotation.set(.35, T * .5, i === 2 ? .3 : 0) })),
+      ...proteins.map((p, i) => ({ obj: new THREE.Mesh(p.geo, p.mat), balls: p.geo, ribbon: p.ribbon, d: [2.7, 3, 4.8][i], spin: (o, T) => o.rotation.set(.35, T * .5, i === 2 ? .3 : 0) })),
     ];
     items.forEach((it) => sc.add(it.obj));
     const cam = new THREE.PerspectiveCamera(30, 1, .5, 200);
@@ -38,6 +38,19 @@ export function createGlossaryThumbs(modal, cells, variants, proteins) {
     items.forEach((it, i) => { const c = document.getElementById('gt' + i); it.ctx = c.getContext('2d'); it.on = false; c._it = it; io.observe(c); });
     st = { r, sc, cam, items };
   }
+
+  // Białka: przełącznik „Kulki / Wstążki (PDB)” w karcie – podmienia model miniatury i dopisek pod nią
+  modal.addEventListener('click', (e) => {
+    const b = e.target.closest('.gsty button'); if (!b) return;
+    const card = b.closest('.gc'), cv = card.querySelector('canvas'), i = +cv.id.slice(2), rib = b.dataset.s === 'wstazki';
+    if (!st) init();
+    const it = st.items[i];
+    it.obj.geometry = rib ? it.ribbon() : it.balls;
+    b.parentNode.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b));
+    const note = card.querySelector('.note');
+    note.dataset.balls ??= note.textContent;
+    note.textContent = rib ? `Model wstążkowy z eksperymentalnej struktury RCSB PDB ${b.parentNode.dataset.pdb} (szkielet łańcuchów: helisy jako spirale, kartki β jako strzałki).` : note.dataset.balls;
+  });
 
   return function render(T) {
     if (!modal.open) return;

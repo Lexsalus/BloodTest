@@ -12,6 +12,11 @@
 .gc .note{margin:6px 0 10px;font-size:13px;color:var(--mut);font-style:italic}
 .gc b{display:block;font:700 22px/1 Rajdhani,sans-serif}
 .gc i{display:block;font-style:normal;color:var(--mut);margin:2px 0 8px}
+.gsty{display:flex;gap:6px;margin:0 0 8px}
+.gsty button{all:unset;box-sizing:border-box;cursor:pointer;height:30px;padding:0 10px;display:flex;align-items:center;border:1px solid rgba(54,220,234,.45);font:600 13px Rajdhani,sans-serif;letter-spacing:.03em;text-transform:uppercase;color:var(--ink)}
+.gsty button:hover{background:rgba(54,220,234,.12)}
+.gsty button:focus-visible{outline:2px solid var(--cy)}
+.gsty button[aria-pressed=true]{border-color:var(--cy);background:rgba(54,220,234,.18);color:#fff}
 .gc ul{margin:0;padding-left:18px;font-size:14px;line-height:1.45}
 .gg{min-height:0;gap:14px}
 /* Poziomo: karty w rzędzie, przewijanie tylko w bok */

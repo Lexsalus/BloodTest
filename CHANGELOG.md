@@ -1,5 +1,8 @@
 # Historia zmian
 
+## 2026-12-12 (30)
+- Słowniczek: w kartach albuminy, globulin i fibrynogenu przełącznik „Kulki / Wstążki (PDB)” – podmienia miniaturę 3D i dopisek pod nią (z numerem struktury PDB).
+
 ## 2026-12-12 (29)
 - Przybliżone osocze i białka: przełącznik „Kulki / Wstążki (PDB)” pod ramką osocza. Wstążki to modele z eksperymentalnych struktur RCSB PDB – albumina 1AO6, IgG1 1HZH, fibrynogen 3GHG (helisy jako spirale, kartki β jako strzałki; kolory wg domen albuminy i łańcuchów).
 - Przełącznik wyglądu: przy braku miejsca pod ramką pojawia się nad nią; wybrany przycisk nieprzezroczysty.

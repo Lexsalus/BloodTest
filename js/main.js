@@ -199,7 +199,7 @@ for (const o of [...featured, ...plasmaModels.items]) {
 }
 backBtn.addEventListener('click', () => zoom.reset());
 const renderThumbs = createGlossaryThumbs(document.getElementById('gl'), cells, variants,
-  plasmaModels.items.map((o, i) => ({ geo: o.mesh.geometry, mat: proteins.kinds[i].mat }))); // jaśniejszy materiał z tła – miniatury nie mają złotego światła osocza
+  plasmaModels.items.map((o, i) => ({ geo: o.mesh.geometry, mat: proteins.kinds[i].mat, ribbon: () => plasmaModels.ribbon(i) }))); // jaśniejszy materiał z tła – miniatury nie mają złotego światła osocza
 
 // Pauza: przycisk w prawym górnym rogu; przy systemowym „ogranicz ruch” animacja startuje wstrzymana
 const pauseBtn = document.getElementById('pause');

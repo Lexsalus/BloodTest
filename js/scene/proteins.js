@@ -210,12 +210,13 @@ export function createPlasmaModels(scene, kinds) {
   // Styl modeli: 'kulki' (poglądowy) albo 'wstazki' (z eksperymentalnej struktury PDB, liczony przy pierwszym wyborze)
   const KEYS = ['albumin', 'igg', 'fib'];
   ms.forEach((o) => { o.balls = o.m.geometry; });
-  function setStyle(style) {
-    ms.forEach((o, i) => {
-      if (style === 'wstazki' && !o.ribbon) o.ribbon = ribbonGeometry(KEYS[i], (o.balls.computeBoundingSphere(), o.balls.boundingSphere.radius), mergeGeometries);
-      o.m.geometry = style === 'wstazki' ? o.ribbon : o.balls;
-    });
+  // Geometria wstążkowa i-tego białka, liczona raz (wspólna dla osocza i słowniczka)
+  function ribbon(i) {
+    const o = ms[i];
+    if (!o.ribbon) o.ribbon = ribbonGeometry(KEYS[i], (o.balls.computeBoundingSphere(), o.balls.boundingSphere.radius), mergeGeometries);
+    return o.ribbon;
   }
+  function setStyle(style) { ms.forEach((o, i) => { o.m.geometry = style === 'wstazki' ? ribbon(i) : o.balls; }); }
   function update(T, center, f) {
     for (const o of ms) {
       o.m.visible = f > .01;
@@ -225,5 +226,5 @@ export function createPlasmaModels(scene, kinds) {
       o.m.scale.setScalar(o.s * f);
     }
   }
-  return { update, items, setStyle };
+  return { update, items, setStyle, ribbon };
 }
