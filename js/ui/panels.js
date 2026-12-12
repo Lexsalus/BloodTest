@@ -24,7 +24,10 @@ $('par').innerHTML = PARAMETRY.map(([id, sym, label, tip]) =>
 {
   let gi = GROUPS.findIndex((g) => g.id === 'A+');
   const mark = (on) => `<b class="${on ? 'ok' : 'no'}">${on ? '✓' : '—'}</b>`;
-  const chips = (list) => list.map((g) => `<li>${g.label}</li>`).join('');
+  // Grupy w wierszach zgodności: przyciski przełączające kartę na daną grupę (bieżąca – wyróżniona, bez przycisku)
+  const chips = (list) => list.map((g) => g === GROUPS[gi]
+    ? `<li class="cur" aria-current="true">${g.label}</li>`
+    : `<li><button type="button" data-g="${g.id}" data-tip="Pokaż grupę ${g.label}">${g.label}</button></li>`).join('');
   const showGroup = () => {
     const g = GROUPS[gi], d = describe(g);
     $('gVal').textContent = g.label; $('gVal').dataset.tip = d.tip;
@@ -36,6 +39,12 @@ $('par').innerHTML = PARAMETRY.map(([id, sym, label, tip]) =>
   };
   const step = (k) => { gi = (gi + k + GROUPS.length) % GROUPS.length; showGroup(); };
   $('gPrev').onclick = () => step(-1); $('gNext').onclick = () => step(1);
+  for (const id of ['gFrom', 'gTo']) $(id).addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-g]');
+    if (!btn) return;
+    gi = GROUPS.findIndex((g) => g.id === btn.dataset.g); showGroup();
+    $('gVal').focus({ preventScroll: true }); // fokus na nazwie grupy – przycisk, w który kliknięto, właśnie zniknął
+  });
   showGroup();
 }
 

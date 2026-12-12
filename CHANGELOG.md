@@ -1,5 +1,8 @@
 # Historia zmian
 
+## 2026-12-12 (21)
+- Grupa krwi: grupy w wierszach „Może przyjąć krwinki od” i „Może oddać krwinki” są przyciskami – kliknięcie (lub Enter) przełącza kartę na tę grupę; bieżąca grupa wyróżniona na czerwono.
+
 ## 2026-12-12 (20) – poprawki z zewnętrznego przeglądu kodu
 - Ocena wyników: stałe progi znacznego odchylenia sprawdzane przed zakresem – zakres z wydruku nie może już „zazielenić” np. hemoglobiny 5,5 g/dl.
 - Błędne pole nie ukrywa ocen pozostałych wyników: pole zaznaczone, komunikat i „ocena częściowa”.

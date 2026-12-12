@@ -27,7 +27,12 @@
 .cmp>div{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
 .cmp span{min-width:150px;color:var(--mut)}
 .cmp ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
-.cmp li{padding:2px 8px;border:1px solid var(--cy2);background:rgba(54,220,234,.08);font:600 14px Rajdhani,sans-serif;letter-spacing:.02em;white-space:nowrap}
+.cmp li{display:flex;border:1px solid var(--cy2);background:rgba(54,220,234,.08);font:600 14px Rajdhani,sans-serif;letter-spacing:.02em;white-space:nowrap}
+.cmp li>button{all:unset;cursor:pointer;padding:2px 8px;min-height:24px}
+.cmp li>button:hover{background:rgba(54,220,234,.25)}
+.cmp li>button:focus-visible{outline:2px solid var(--cy)}
+.cmp li.cur{padding:2px 8px;border-color:var(--red);background:rgba(255,43,59,.18);color:#fff}
+#gVal:focus{outline:none}
 .bg .val #gVal{flex:1;text-align:center}
 .gsw{all:unset;box-sizing:border-box;cursor:pointer;flex:none;width:40px;height:100%;display:grid;place-items:center;font:700 34px/1 Rajdhani,sans-serif;color:#ff8a92;text-shadow:0 0 10px rgba(255,43,59,.7)}
 .gsw:hover{color:#fff}
