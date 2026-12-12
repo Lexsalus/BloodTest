@@ -10,10 +10,12 @@ Animowany panel analizy krwi w stylu futurystycznego HUD. Działa w przeglądarc
 
 - **Widok mikroskopowy 3D.** Płyną w nim erytrocyty (dwuwklęsłe krążki), leukocyty z wypustkami, kolczaste trombocyty i złote osocze. Materiały są PBR, do tego bloom, głębia ostrości i mgła.
 - **Odnośniki.** Ramki opisów są połączone liniami z poruszającymi się komórkami.
-- **Przybliżanie.** Kliknięcie (lub dotknięcie) komórki płynnie podsuwa do niej kamerę. Powrót: przycisk „Wróć” (pojawia się obok pełnego ekranu) albo `Esc`. Po przybliżeniu inne komórki nie reagują na kliknięcia.
+- **Przybliżanie.** Kliknięcie (lub dotknięcie) jednej z trzech opisanych komórek płynnie podsuwa do niej kamerę. Powrót: przycisk „Wróć” (pojawia się obok pełnego ekranu) albo `Esc`. Po przybliżeniu inne komórki nie reagują na kliknięcia.
 - **Słowniczek.** Okno z obracającymi się modelami trzech rodzajów komórek i ich opisami. Modele to wizualizacja poglądowa, nie zdjęcia mikroskopowe.
 - **Panele wyników.** Grupa krwi (A Rh+), skład krwi (objętościowo), liczebność krwinek i parametry kluczowe (HGB, HCT, MCV, MCH, MCHC).
 - **Podziałka µm.** Jest liczona z kamery: 1 jednostka sceny = 1 µm.
+- **Pełny ekran.** Dwa przyciski: cała strona (jak F11) albo tylko scena (z menu zostaje słowniczek).
+- **Podpowiedzi.** Po najechaniu myszą lub fokusie z klawiatury – opis przycisków, komórek i parametrów.
 - **Ekran startowy.** Pełnoekranowy, z paskiem postępu pokazującym kolejne etapy ładowania. Pokazuje wskazówkę, jak przybliżać komórki. Znika płynnie po pierwszej klatce animacji (najwcześniej ok. 2,5 s od wejścia).
 - **Wersja na telefony.** Menu jest u dołu widoku, scena ma mniej komórek i niższą rozdzielczość renderu.
 
@@ -48,6 +50,7 @@ js/
   main.js               punkt wejścia sceny 3D i pętla animacji
   data/wyniki.js        dane paneli (skład krwi, parametry)
   ui/panels.js          panele, menu, słowniczek, pełny ekran
+  ui/tooltips.js        podpowiedzi (atrybut data-tip)
   scene/
     random.js           generator liczb losowych z ziarnem
     textures.js         proceduralna tekstura reliefu

@@ -9,7 +9,6 @@ const makeStates = (n) => Array.from({ length: n }, () => ({
   ax: new THREE.Vector3(R(-1, 1), R(-1, 1), R(-1, 1)).normalize(),
   a: R(0, 6.3), w: R(-.35, .35), v: R(1.2, 2.6), ph: R(0, 6.3), s: R(.88, 1.08),
   q: new THREE.Quaternion().setFromEuler(new THREE.Euler(R(0, 6.3), R(0, 6.3), R(0, 6.3))),
-  hold: false, // true = komórka zatrzymana (przybliżona kamerą)
 }));
 
 export function createFlow(scene, cells, counts = { rbc: 300, plt: 110, wbc: 6 }) {
@@ -30,16 +29,14 @@ export function createFlow(scene, cells, counts = { rbc: 300, plt: 110, wbc: 6 }
 
   // Przesuwa komórkę z prądem, zawija na krawędzi pudła, odpycha od opisanych komórek.
   function step(s, dt, T, featured) {
-    if (!s.hold) {
-      s.p.x += s.v * dt;
-      s.p.y += Math.sin(T * .4 + s.ph) * .35 * dt;
-      s.p.z += Math.cos(T * .3 + s.ph) * .3 * dt;
-      if (s.p.x > BOX.x) { s.p.x = -BOX.x; s.p.y = R(-BOX.y, BOX.y); s.p.z = R(BOX.zFar, BOX.zNear); }
-      for (const o of featured) {
-        v3.subVectors(s.p, o.pos);
-        const d = v3.length(), m = o.rad + 6 * s.s;
-        if (d < m) s.p.addScaledVector(v3.normalize(), m - d);
-      }
+    s.p.x += s.v * dt;
+    s.p.y += Math.sin(T * .4 + s.ph) * .35 * dt;
+    s.p.z += Math.cos(T * .3 + s.ph) * .3 * dt;
+    if (s.p.x > BOX.x) { s.p.x = -BOX.x; s.p.y = R(-BOX.y, BOX.y); s.p.z = R(BOX.zFar, BOX.zNear); }
+    for (const o of featured) {
+      v3.subVectors(s.p, o.pos);
+      const d = v3.length(), m = o.rad + 6 * s.s;
+      if (d < m) s.p.addScaledVector(v3.normalize(), m - d);
     }
     s.a += s.w * dt;
     q.setFromAxisAngle(s.ax, s.a);

@@ -7,11 +7,13 @@
 .head .ic{width:62px;height:62px;display:grid;place-items:center;border:1px solid var(--cy2);background:rgba(255,40,60,.06)}
 .head h1{margin:0;font-size:clamp(24px,2.6vw,36px);line-height:1}
 .head p{margin:6px 0 0;color:var(--cy);font-family:Rajdhani;font-weight:600;font-size:18px;letter-spacing:.04em}
-.nav{position:absolute;left:6px;top:116px;bottom:72px;z-index:4;display:flex;flex-direction:column;gap:8px;width:156px;padding:4px;overflow-y:auto;pointer-events:none;overscroll-behavior:contain;scrollbar-width:none;
+.nav{position:absolute;left:4px;top:116px;max-height:calc(100% - 188px);z-index:4;display:flex;flex-direction:column;gap:8px;width:160px;padding:4px 4px 4px 2px;overflow-y:auto;overscroll-behavior:contain;direction:rtl;scrollbar-gutter:stable;
  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 var(--ft,0px),#000 calc(100% - var(--fb,0px)),transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 var(--ft,0px),#000 calc(100% - var(--fb,0px)),transparent 100%)}
-.nav::-webkit-scrollbar{display:none}
+/* pasek przewijania menu po lewej stronie przycisków (direction:rtl), cienki */
+.nav::-webkit-scrollbar{width:6px}
+.nav>*{direction:ltr}
 .nav.ft{--ft:40px}.nav.fb{--fb:40px}
-.nav button{all:unset;flex:none;pointer-events:auto;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 10px;background:var(--pan);border:1px solid var(--cy2);font:600 13px Rajdhani,sans-serif;letter-spacing:.03em;color:var(--ink);text-transform:uppercase}
+.nav button{all:unset;flex:none;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 10px;background:var(--pan);border:1px solid var(--cy2);font:600 13px Rajdhani,sans-serif;letter-spacing:.03em;color:var(--ink);text-transform:uppercase}
 .nav button:focus-visible{outline:2px solid var(--cy)}
 .nav button.on{flex-direction:column;justify-content:center;text-align:center;min-height:96px;background:linear-gradient(180deg,rgba(54,220,234,.22),rgba(54,220,234,.08));border-color:var(--cy);box-shadow:0 0 16px rgba(54,220,234,.35)}
 .nav svg{flex:none}
@@ -29,11 +31,15 @@
 #bar i{position:absolute;bottom:0;width:2px;height:10px;background:var(--ink)}
 #bar s{position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--ink)}
 #bar em{position:absolute;top:0;font-style:normal;transform:translateX(-50%);white-space:nowrap}
-#fs1{position:absolute;right:16px;top:16px;z-index:4}
+.fsg{position:absolute;right:16px;top:16px;z-index:4;display:flex;gap:10px}
+.fsg[hidden]{display:none}
+/* Pełny ekran samej sceny: z menu zostaje tylko słowniczek */
+.view:fullscreen .nav button:not([data-t=slownik]){display:none}
+.view:fullscreen{border:0}
 .lic{position:absolute;right:12px;bottom:8px;z-index:3;margin:0;font-size:11px;color:rgba(232,244,248,.38);text-shadow:0 0 4px #000}
 .lic a{color:inherit}
 .lic a:hover,.lic a:focus-visible{color:rgba(232,244,248,.8)}
-.back{all:unset;box-sizing:border-box;cursor:pointer;position:absolute;right:72px;top:16px;z-index:4;height:44px;display:flex;align-items:center;gap:8px;padding:0 16px;background:var(--pan);border:1px solid var(--cy);box-shadow:0 0 14px rgba(54,220,234,.35);font:700 17px Rajdhani,sans-serif;letter-spacing:.03em;color:var(--ink);text-transform:uppercase;animation:bkin .3s ease}
+.back{all:unset;box-sizing:border-box;cursor:pointer;position:absolute;right:126px;top:16px;z-index:4;height:44px;display:flex;align-items:center;gap:8px;padding:0 16px;background:var(--pan);border:1px solid var(--cy);box-shadow:0 0 14px rgba(54,220,234,.35);font:700 17px Rajdhani,sans-serif;letter-spacing:.03em;color:var(--ink);text-transform:uppercase;animation:bkin .3s ease}
 .back[hidden]{display:none}
 .back:hover{background:rgba(54,220,234,.18)}
 .back:focus-visible{outline:2px solid var(--cy)}
@@ -49,7 +55,7 @@
 .head{gap:10px;padding:8px 22px 8px 8px}
 .head .ic{width:44px;height:44px}
 .head h1{font-size:22px}.head p{font-size:13px;margin-top:4px}
-.nav{top:auto;bottom:8px;left:8px;right:8px;width:auto;flex-direction:row;gap:6px;padding:0;overflow:visible;-webkit-mask-image:none;mask-image:none}
+.nav{top:auto;bottom:8px;left:8px;right:8px;width:auto;max-height:none;flex-direction:row;gap:6px;padding:0;overflow:visible;direction:ltr;scrollbar-gutter:auto;-webkit-mask-image:none;mask-image:none}
 .nav button,.nav button.on{flex:1 1 0;flex-direction:row;justify-content:center;min-height:44px;padding:6px}
 .nav button span{display:none}
 .nav button.on svg{width:26px;height:26px}

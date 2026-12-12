@@ -1,5 +1,11 @@
 # Historia zmian
 
+## 2026-12-12 (14)
+- Dwa przyciski pełnego ekranu: „cała strona” (jak F11) i „tylko scena” – w trybie samej sceny z lewego menu zostaje tylko „Słowniczek” (pozostałe przyciski podświetlają karty prawej kolumny, której wtedy nie widać). Słowniczek działa w obu trybach. Na urządzeniach bez API pełnego ekranu (iPhone) przyciski są ukryte.
+- Podpowiedzi (tooltipy) w stylu HUD: menu, przyciski, opisy komórek, podziałka, grupa krwi, antygeny i przeciwciała, skład, liczebność i parametry (HGB, HCT, MCV, MCH, MCHC). Mysz i klawiatura (Tab); na dotyku wyłączone.
+- Lewe menu: widoczny cienki pasek przewijania po lewej stronie przycisków; menu ma wysokość zawartości (pasek można chwycić, puste miejsce nie zasłania sceny).
+- Przybliżanie tylko trzech opisanych komórek (erytrocyt, leukocyt, trombocyt); komórki w tle nie reagują i nie blokują kliknięcia. Usunięty kod zatrzymywania komórek tła.
+
 ## 2026-12-12 (13)
 - Ekran startowy przy powiększeniu strony (np. 150–200%): rozmiary zależne też od wysokości okna, kropla chowa się w bardzo niskim oknie, w ostateczności ekran przewija się w pionie – nic nie wychodzi poza ekran górą ani dołem. Układ telefoniczny tylko w pionie; na wąskich ekranach poziomych mocniejsze przyciemnienie kadru pod tekstem.
 - Pasek postępu skalowany przez `transform` – nadąża za procentami także podczas kompilacji shaderów (wcześniej przy 97% bywał wypełniony w jednej trzeciej).

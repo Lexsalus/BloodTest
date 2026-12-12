@@ -18,3 +18,7 @@ body{margin:0;background:radial-gradient(120% 90% at 40% 30%,#0a1820 0,#03080c 6
 ::-webkit-scrollbar-thumb:hover{background-color:rgba(54,220,234,.75)}
 ::-webkit-scrollbar-corner{background:transparent}
 @supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:rgba(54,220,234,.55) rgba(5,15,21,.7)}}
+/* Podpowiedzi (js/ui/tooltips.js) */
+.tip{position:fixed;z-index:70;max-width:min(280px,calc(100vw - 16px));padding:7px 11px;background:rgba(4,12,17,.96);border:1px solid var(--cy2);border-left:2px solid var(--cy);box-shadow:0 4px 18px rgba(0,0,0,.5),0 0 10px rgba(54,220,234,.15);font:500 13px/1.4 "Exo 2",sans-serif;color:#dbe9ee;pointer-events:none;opacity:0;transform:translateY(3px);transition:opacity .15s,transform .15s}
+.tip.on{opacity:1;transform:none}
+.tip[hidden]{display:none}

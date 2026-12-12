@@ -123,7 +123,7 @@ addEventListener('blur', () => mouseTarget.set(0, 0));
 
 const drawCallouts = createCallouts(view, linesEl, featured);
 const backBtn = document.getElementById('back');
-const zoom = createZoom({ canvas: renderer.domElement, camera, featured, flow, onChange: (on) => { backBtn.hidden = !on; } });
+const zoom = createZoom({ canvas: renderer.domElement, camera, featured, onChange: (on) => { backBtn.hidden = !on; } });
 backBtn.addEventListener('click', () => zoom.reset());
 const renderThumbs = createGlossaryThumbs(document.getElementById('gl'), cells);
 

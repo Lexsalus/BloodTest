@@ -6,8 +6,8 @@ const $ = (id) => document.getElementById(id);
 const DROP = '<svg width="22" height="24" viewBox="0 0 40 40"><path d="M20 4C14 13 9 19 9 26a11 11 0 0 0 22 0c0-7-5-13-11-22z" fill="none" stroke="#ff3a48" stroke-width="3"/><path d="M15 27a5 5 0 0 0 5 5" stroke="#ff3a48" stroke-width="2.5" fill="none"/></svg>';
 
 // Parametry kluczowe
-$('par').innerHTML = PARAMETRY.map(([sym, opis, zakres]) =>
-  `<div>${sym === 'drop' ? DROP : `<em>${sym}</em>`}${opis}<span>${zakres}</span></div>`).join('');
+$('par').innerHTML = PARAMETRY.map(([sym, opis, zakres, tip]) =>
+  `<div data-tip="${tip}">${sym === 'drop' ? DROP : `<em>${sym}</em>`}${opis}<span>${zakres}</span></div>`).join('');
 
 // Legenda i wykres kołowy składu
 $('leg').innerHTML = SKLAD.map((s) =>
@@ -65,11 +65,22 @@ nav.addEventListener('scroll', navFade, { passive: true });
 new ResizeObserver(navFade).observe(nav);
 buttons.forEach((b) => new ResizeObserver(navFade).observe(b)); // zaznaczony przycisk jest wyższy
 
-// Pełny ekran widoku mikroskopowego
-const fullscreen = () => {
-  try {
-    if (document.fullscreenElement) document.exitFullscreen();
-    else $('view').requestFullscreen().catch(() => {});
-  } catch (e) { /* przeglądarka nie pozwala */ }
-};
-$('fs1').onclick = fullscreen;
+// Pełny ekran: cała strona (jak F11) albo tylko scena; ponowne kliknięcie wychodzi
+const fsPage = $('fsPage'), fsScene = $('fsScene'), view = $('view');
+if (!document.fullscreenEnabled) $('fsPage').parentElement.hidden = true; // np. iPhone – brak API pełnego ekranu
+function toggleFullscreen(target) {
+  const cur = document.fullscreenElement;
+  const go = () => target.requestFullscreen().catch(() => {});
+  if (cur === target) document.exitFullscreen().catch(() => {});
+  else if (cur) document.exitFullscreen().then(go, go);
+  else go();
+}
+fsPage.onclick = () => toggleFullscreen(document.documentElement);
+fsScene.onclick = () => toggleFullscreen(view);
+const FS_TIPS = { page: fsPage.dataset.tip, scene: fsScene.dataset.tip };
+document.addEventListener('fullscreenchange', () => {
+  const cur = document.fullscreenElement;
+  fsPage.dataset.tip = cur === document.documentElement ? 'Wyjdź z pełnego ekranu' : FS_TIPS.page;
+  fsScene.dataset.tip = cur === view ? 'Wyjdź z pełnego ekranu' : FS_TIPS.scene;
+  fsPage.setAttribute('aria-label', fsPage.dataset.tip); fsScene.setAttribute('aria-label', fsScene.dataset.tip);
+});
