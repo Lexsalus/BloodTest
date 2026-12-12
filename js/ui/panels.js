@@ -1,6 +1,7 @@
 // Interfejs bez Three.js: panele wyników, menu, słowniczek, pełny ekran.
 import { SKLAD, PARAMETRY, LICZEBNOSC } from '../data/wyniki.js';
 import { PARAM, fmtRange, bySex } from '../data/normy.js';
+import { GROUPS, describe } from '../data/grupy.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -18,6 +19,23 @@ $('licz').innerHTML = LICZEBNOSC.map(([id, icon, label, tip]) =>
   `<div data-tip="${tip}"><svg width="34" height="30"><use href="#${icon}"/></svg>${label}${rangeHtml(id, PARAM[id].unit.replace('/µl', ''))}</div>`).join('');
 $('par').innerHTML = PARAMETRY.map(([id, sym, label, tip]) =>
   `<div data-tip="${tip}">${sym === 'drop' ? DROP : `<em>${sym}</em>`}${label}${rangeHtml(id, PARAM[id].unit)}</div>`).join('');
+
+// Grupa krwi: strzałki zmieniają grupę; antygeny, przeciwciała i zgodność z js/data/grupy.js
+{
+  let gi = GROUPS.findIndex((g) => g.id === 'A+');
+  const mark = (on) => `<b class="${on ? 'ok' : 'no'}">${on ? '✓' : '—'}</b>`;
+  const chips = (list) => list.map((g) => `<li>${g.label}</li>`).join('');
+  const showGroup = () => {
+    const g = GROUPS[gi], d = describe(g);
+    $('gVal').textContent = g.label; $('gVal').dataset.tip = d.tip;
+    $('gAg').innerHTML = `<li>A ${mark(g.a)}</li><li>B ${mark(g.b)}</li><li>Rh (D) ${mark(g.rh)}</li>`;
+    $('gAb').innerHTML = `<li>anty-B ${mark(!g.b)}</li><li>anty-A ${mark(!g.a)}</li><li data-tip="${d.antiDTip}">anty-D ${mark(false)}</li>`;
+    $('gFrom').innerHTML = chips(d.receiveFrom); $('gTo').innerHTML = chips(d.giveTo);
+  };
+  const step = (k) => { gi = (gi + k + GROUPS.length) % GROUPS.length; showGroup(); };
+  $('gPrev').onclick = () => step(-1); $('gNext').onclick = () => step(1);
+  showGroup();
+}
 
 // Legenda i wykres kołowy składu
 $('leg').innerHTML = SKLAD.map((s) =>
