@@ -156,3 +156,11 @@ document.getElementById('gl').addEventListener('click', (e) => {
     : 'Obraz w stylu skaningowego mikroskopu elektronowego (SEM), wygenerowany z modelu 3D – nie zdjęcie.';
   e.currentTarget.dispatchEvent(new CustomEvent('gl-sem', { detail: { i: +cv.id.slice(2), sem, photo: !!photo } }));
 });
+
+// Link „Licencja”: z internetem – plik w repozytorium na GitHubie, bez internetu – kopia offline; zawsze w nowej karcie
+const licLink = document.getElementById('licLink');
+const LIC_ONLINE = 'https://github.com/Lexsalus/BloodTest/blob/main/LICENSE';
+const licHref = () => { licLink.href = navigator.onLine ? LIC_ONLINE : 'LICENSE'; };
+licHref();
+addEventListener('online', licHref);
+addEventListener('offline', licHref);

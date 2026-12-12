@@ -48,6 +48,10 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Wersja kopii offline (sw.js)
+        run: |
+          sed -i "s/^const VERSION = 'dev';/const VERSION = '${GITHUB_SHA::12}';/" sw.js
+          grep -q "^const VERSION = '${GITHUB_SHA::12}';" sw.js
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact

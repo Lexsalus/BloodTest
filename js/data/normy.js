@@ -161,7 +161,7 @@ export const SOURCES = [
 ];
 
 // Liczba po polsku (przecinek dziesiętny, maks. 2 miejsca)
-export const fmtNum = (v) => (Math.round(v * 100) / 100).toString().replace('.', ',');
+export const fmtNum = (v, digits = 2) => { const k = 10 ** digits; return (Math.round(v * k) / k).toString().replace('.', ','); };
 // Zakres jako tekst: „a–b”
 export const fmtRange = ([a, b]) => `${fmtNum(a)}–${fmtNum(b)}`;
 // Czy zakres zależy od płci

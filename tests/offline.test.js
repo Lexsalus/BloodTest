@@ -35,3 +35,8 @@ test('pliki wczytywane przez index.html są na liście offline', () => {
   const map = JSON.parse(html.match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]).imports;
   assert.ok(FILES.includes(map.three.replace(/^\.\//, '')), 'three.module.js');
 });
+
+test('wersja kopii offline: lokalnie „dev”, przy publikacji podmieniana na skrót commitu', () => {
+  assert.match(readFileSync(join(ROOT, 'sw.js'), 'utf8'), /^const VERSION = 'dev';$/m);
+  assert.match(readFileSync(join(ROOT, '.github/workflows/static.yml'), 'utf8'), /s\/\^const VERSION = 'dev';\//);
+});

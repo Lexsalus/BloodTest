@@ -6,7 +6,8 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { createCells, createVariants, createGranulocytes } from './scene/cells.js';
+import { createCells } from './scene/cells.js';
+import { createVariants, createGranulocytes } from './scene/variants.js';
 import { createFlow } from './scene/flow.js';
 import { createPlasma } from './scene/plasma.js';
 import { createProteins, createPlasmaModels } from './scene/proteins.js';
@@ -15,6 +16,8 @@ import { createCuller } from './scene/cull.js';
 import { createCallouts } from './scene/callouts.js';
 import { createZoom, DEFAULT_FOCUS } from './scene/zoom.js';
 import { createGlossaryThumbs } from './scene/glossary-thumbs.js';
+import { createSwitcher } from './scene/switcher.js';
+import { attachResultsScene } from './scene/results-scene.js';
 
 // Postęp na ekranie startowym; tick() oddaje klatkę, żeby pasek zdążył się odświeżyć
 const progress = (p, label, err) => window.splashProgress && window.splashProgress(p, label, err);
@@ -101,6 +104,26 @@ const camBase = new THREE.Vector3(0, 0, 0);
 let dirty = true; // wymuszenie narysowania klatki (np. po zmianie rozmiaru) – ważne w pauzie
 const SMALL = matchMedia('(max-width:700px)'); // na wąskim ekranie część celów odnośników leży gdzie indziej
 const linesEl = document.getElementById('lines');
+// Podziałka: px na 1 µm w odległości d (bez „rybiego oka”); belka – największa z listy, która mieści się w 35% szerokości.
+// Przy przybliżonym osoczu liczona dla odległości celu i powiększenia środka kadru; powiększenie widoku proporcjonalnie do 5 000×.
+const pxAt = (d) => view.clientHeight / (2 * d * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
+const UNITS = [10, 5, 2, 1, .5, .2, .1, .05];
+const umText = (u) => (u >= 1 ? String(u).replace('.', ',') + ' µm' : Math.round(u * 1000) + ' nm');
+const bar = document.getElementById('bar'), zoomLbl = view.querySelector('.scale .zoom');
+let scaleBase = 1, scaleKey = '';
+function drawScale(k, proteins) {
+  const len = UNITS.find((u) => u * k <= view.clientWidth * .35) || UNITS[UNITS.length - 1];
+  const mag = Math.round(5000 * k / scaleBase / 1000) * 1000; // jak w widoku ogólnym: 5 000×
+  const key = `${len}|${Math.round(k * len)}|${mag}|${proteins}`;
+  if (key === scaleKey) return; // bez zmian – nie przebudowuj DOM w każdej klatce
+  scaleKey = key;
+  bar.style.width = len * k + 'px';
+  bar.dataset.tip = proteins
+    ? `Podziałka ${umText(len)} dla skupiska osocza (środek kadru). Białka są w scenie mocno powiększone – w rzeczywistości mają kilka–kilkadziesiąt nm`
+    : `Podziałka ${umText(len)} – liczona dla odległości opisanego erytrocytu`;
+  bar.innerHTML = `<s></s>${[0, len / 2, len].map((u) => `<i style="left:${u * k - 1}px"></i><em style="left:${u * k}px">${u === 0 ? '0' : umText(u)}</em>`).join('')}`;
+  zoomLbl.textContent = `Zbliżenie: ${String(mag).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0')}×${proteins ? ' · białka nie w skali' : ''}`;
+}
 function layout() {
   const w = view.clientWidth, h = view.clientHeight;
   renderer.setSize(w, h, false); composer.setSize(w, h);
@@ -114,13 +137,8 @@ function layout() {
     o.home.copy(camera.position).addScaledVector(v, o.dist);
   }
   plasma.resize(renderer.getPixelRatio(), h);
-  // 1 jednostka sceny = 1 µm; podziałka liczona dla odległości opisanego erytrocytu
-  // Długość belki: największa z 10 / 5 / 2 / 1 µm, która mieści się w 35% szerokości – etykiety zawsze zgodne z długością
-  const pxPerUm = h / (2 * featured[0].dist * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
-  const len = [10, 5, 2, 1].find((u) => u * pxPerUm <= w * .35) || 1, k = pxPerUm, bar = document.getElementById('bar');
-  bar.style.width = len * k + 'px';
-  bar.dataset.tip = `Podziałka ${len} µm – liczona dla odległości opisanego erytrocytu`;
-  bar.innerHTML = `<s></s>${[0, len / 2, len].map((u) => `<i style="left:${u * k - 1}px"></i><em style="left:${u * k}px">${u === 0 ? '0' : String(u).replace('.', ',') + ' µm'}</em>`).join('')}`;
+  // 1 jednostka sceny = 1 µm; podziałka w widoku ogólnym liczona dla odległości opisanego erytrocytu
+  scaleBase = pxAt(featured[0].dist); scaleKey = ''; drawScale(scaleBase, false);
   dirty = true;
   linesEl.setAttribute('viewBox', `0 0 ${w} ${h}`);
 }
@@ -145,52 +163,14 @@ addEventListener('blur', () => mouseTarget.set(0, 0));
 const drawCallouts = createCallouts(view, linesEl, featured);
 const drawProteinCallouts = createCallouts(view, linesEl, plasmaModels.items);
 const backBtn = document.getElementById('back');
-const vsw = document.getElementById('vsw');
+// Przełącznik wyglądu pod ramką przybliżonej komórki (warianty) i stylu białek w osoczu
+const switcher = createSwitcher({ view, featured, variants, plasmaModels, markDirty: () => { dirty = true; } });
 const zoom = createZoom({ canvas: renderer.domElement, camera, featured, extra: plasmaModels.items,
-  warp: (x, y) => fisheyeSourceNdc(x, y, fisheye.enabled ? fisheye.uniforms.s.value : 0, camera.aspect), onChange: (z) => { backBtn.hidden = !z; view.classList.toggle('zoomed', !!z); showVariants(z); } });
+  warp: (x, y) => fisheyeSourceNdc(x, y, fisheye.enabled ? fisheye.uniforms.s.value : 0, camera.aspect), onChange: (z) => {
+    backBtn.hidden = !z; view.classList.toggle('zoomed', !!z); switcher.show(z);
+    view.classList.toggle('plz', !!z && ['c4', 'c5', 'c6', 'c7'].includes(z.id)); // przy osoczu podziałka zostaje
+  } });
 
-// Przełącznik wyglądu przybliżonej komórki (erytrocyt ↔ retikulocyt; leukocyt ogólny ↔ limfocyt ↔ monocyt).
-// Wybrany wygląd zostaje także po powrocie do widoku ogólnego.
-const chosen = { c1: 0, c2: 0 };
-// Osocze i białka: styl trzech modeli – kulki (poglądowy) albo wstążki z eksperymentalnych struktur (RCSB PDB)
-const PLASMA = ['c4', 'c5', 'c6', 'c7'];
-const STYLES = [{ k: 'kulki', name: 'Kulki', tip: 'Model poglądowy z kulek' },
-  { k: 'wstazki', name: 'Wstążki (PDB)', tip: 'Model wstążkowy z eksperymentalnych struktur RCSB PDB (albumina 1AO6, IgG1 1HZH, fibrynogen 3GHG): helisy jako spirale, kartki β jako strzałki' }];
-let style = 0;
-// Leukocyt: bez przycisku „ogólny” – ponowne kliknięcie wybranego wariantu wraca do modelu ogólnego.
-function showVariants(z) {
-  const plasma = z && PLASMA.includes(z.id), list = plasma ? STYLES : z && variants[z.id], cur = plasma ? style : z && chosen[z.id];
-  vsw.hidden = !list;
-  if (!list) return;
-  vsw.innerHTML = list.map((v, i) => v.hidden ? '' : `<button type="button" data-i="${i}" aria-pressed="${i === cur}" data-tip="${v.tip}">${v.name}</button>`).join('');
-  vsw.dataset.id = plasma ? 'c4' : z.id; // przy osoczu i białkach – pod ramką osocza
-  placeVariants();
-}
-// Pod ramką opisu przybliżonej komórki, wyśrodkowany (w granicach widoku)
-function placeVariants() {
-  if (vsw.hidden) return;
-  const vr = view.getBoundingClientRect(), b = document.getElementById(vsw.dataset.id).getBoundingClientRect(), w = vsw.offsetWidth;
-  const x = Math.max(8, Math.min(b.left - vr.left + b.width / 2 - w / 2, vr.width - w - 8));
-  let y = b.bottom - vr.top + 8;
-  if (y + vsw.offsetHeight > vr.height - 8) y = b.top - vr.top - vsw.offsetHeight - 8; // brak miejsca pod ramką – nad nią
-  vsw.style.left = x + 'px'; vsw.style.top = y + 'px';
-}
-new ResizeObserver(placeVariants).observe(view);
-vsw.addEventListener('click', (e) => {
-  const b = e.target.closest('button[data-i]'); if (!b) return;
-  if (vsw.dataset.id === 'c4') { // styl modeli białek
-    style = +b.dataset.i; plasmaModels.setStyle(STYLES[style].k); dirty = true;
-    vsw.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b));
-    return;
-  }
-  const id = vsw.dataset.id, list = variants[id], def = list.findIndex((v) => v.hidden);
-  let i = +b.dataset.i;
-  if (i === chosen[id] && def >= 0) i = def; // odznaczenie – powrót do modelu ogólnego
-  const v = list[i], o = featured.find((f) => f.id === id);
-  chosen[id] = i; o.mesh.geometry = v.geo; o.mesh.material = v.mat; dirty = true;
-  o.zr = v.zr; o.rad = v.rad || o.rad0; // odległość kamery i strefa omijania przez tło zależą od rozmiaru wariantu
-  vsw.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', +x.dataset.i === i));
-});
 // Podpisy erytrocytu, leukocytu, trombocytu, osocza i białek przybliżają swój element (mysz i klawiatura)
 for (const o of [...featured, ...plasmaModels.items]) {
   const el = document.getElementById(o.id);
@@ -203,21 +183,8 @@ backBtn.addEventListener('click', () => zoom.reset());
 const renderThumbs = createGlossaryThumbs(document.getElementById('gl'), cells, variants,
   plasmaModels.items.map((o, i) => ({ geo: o.mesh.geometry, mat: proteins.kinds[i].mat, ribbon: () => plasmaModels.ribbon(i) }))); // jaśniejszy materiał z tła – miniatury nie mają złotego światła osocza
 
-// Scena wg wpisanych wyników: liczba erytrocytów, leukocytów i płytek tła proporcjonalna do wyniku / środka normy
-const resBtn = document.getElementById('resScene');
-const MID = { rbc: { k: 4.35, m: 4.8 }, wbc: 7, plt: 275 }; // środki zakresów z normy.js
-const clampK = (x) => Math.max(.15, Math.min(3, x));
-document.addEventListener('wyniki', (e) => {
-  const d = e.detail, k = {};
-  if (d) {
-    if (d.rbc) k.rbc = clampK(d.rbc / MID.rbc[d.sex]);
-    if (d.wbc) k.wbc = clampK(d.wbc / MID.wbc);
-    if (d.plt) k.plt = clampK(d.plt / MID.plt);
-  }
-  flow.setDensity(k); dirty = true;
-  resBtn.hidden = !d; view.classList.toggle('res-on', !!d);
-});
-resBtn.addEventListener('click', () => { flow.setDensity({}); resBtn.hidden = true; view.classList.remove('res-on'); dirty = true; });
+// Scena wg wpisanych wyników (zdarzenie „wyniki” z formularza) – liczba krwinek tła
+attachResultsScene({ flow, view, markDirty: () => { dirty = true; } });
 
 // Pauza: przycisk w prawym górnym rogu; przy systemowym „ogranicz ruch” animacja startuje wstrzymana
 const pauseBtn = document.getElementById('pause');
@@ -255,6 +222,11 @@ function frame() {
   plasmaF += ((['c4', 'c5', 'c6', 'c7'].includes(zi.id) ? zi.e : 0) - plasmaF) * (1 - Math.exp(-raw * 4));
   if (plasmaF < .002) plasmaF = 0;
   fisheye.uniforms.s.value = FISH * plasmaF; fisheye.enabled = plasmaF > 0;
+  // Podziałka przy osoczu i białkach: odległość celu (płynnie od widoku ogólnego) i powiększenie środka przez „rybie oko”
+  if (['c4', 'c5', 'c6', 'c7'].includes(zi.id) && zi.e > 0) {
+    const d = featured[0].dist + (camera.position.distanceTo(look) - featured[0].dist) * zi.e;
+    drawScale(pxAt(d) / (1 - fisheye.uniforms.s.value), true);
+  } else if (scaleKey && !scaleKey.endsWith('false')) drawScale(scaleBase, false);
 
   for (const o of featured) {
     o.pos.copy(o.home);

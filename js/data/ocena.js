@@ -1,6 +1,6 @@
-// Ocena wyników morfologii – czysta logika, bez strony i formularza (używa jej results.js; testy: tests/).
+// Ocena wyników morfologii – czysta logika, bez strony i formularza (używają jej results.js i results-scene.js; testy: tests/).
 // unit – jednostka, w której wpisano HGB ('g/dl' | 'mmol/l'); wartości wewnętrznie w jednostkach z normy.js.
-import { PATTERNS, HGB_MMOL_TO_GDL } from '../data/normy.js';
+import { PATTERNS, PARAM, HGB_MMOL_TO_GDL } from './normy.js';
 
 export const inMmol = (p, unit) => p.id === 'hgb' && unit === 'mmol/l';
 // Wartość w jednostce wyświetlania (HGB wpisana w mmol/l pokazywana w mmol/l)
@@ -30,7 +30,7 @@ export function severe(p, v) {
 // w jakiej są wyświetlane (0,01) – wpisanie pokazanej granicy (np. HGB 8,69 mmol/l) mieści się w zakresie,
 // a wartość tuż pod nią (13,999 przy granicy 14) już nie
 const EPS = 1e-9;
-export const bound = (p, x, unit) => Math.round(shown(p, x, unit) * 100) / 100;
+const bound = (p, x, unit) => Math.round(shown(p, x, unit) * 100) / 100;
 export function assess(p, v, [a, b], unit) {
   const sev = severe(p, v);
   if (sev) return sev;
@@ -61,4 +61,14 @@ export function patterns(rows) {
 // Poziom podsumowania: 'bad' (wynik alarmowy), 'urg' (pilny wzorzec przy wartościach poniżej progów), 'warn', 'ok'
 export function summaryLevel(rows, pats) {
   return rows.some((r) => r.lvl === 'bad') ? 'bad' : pats.some((P) => P.urgent) ? 'urg' : rows.some((r) => r.lvl === 'warn') ? 'warn' : 'ok';
+}
+
+// Scena według wyników: krotność liczby krwinek tła względem środka normy (dla płci), ograniczona do 0,15–3.
+// d = { rbc, wbc, plt, sex } (wartości w jednostkach oceny, null – nie wpisano) albo null – norma ({}).
+const mid = (id, sex) => { const [a, b] = PARAM[id].range[sex]; return (a + b) / 2; };
+const clampK = (x) => Math.max(.15, Math.min(3, x));
+export function sceneDensity(d) {
+  const k = {};
+  if (d) for (const id of ['rbc', 'wbc', 'plt']) if (d[id]) k[id] = clampK(d[id] / mid(id, d.sex));
+  return k;
 }

@@ -1,0 +1,150 @@
+// Kształty białek osocza z kulek (albumina, globulina IgG, fibrynogen) – geometria dla tła i dla modeli w osoczu.
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { R } from './random.js';
+
+// Cząsteczki zbudowane z kulek (jak modele atomowe): każda kulka ma własny odcień (kolory wierzchołków).
+// q = { d: szczegółowość kulki, k: mnożnik liczby kulek } – tło: mniej i prostsze kulki, modele w osoczu: więcej i gładsze.
+export const BG = { d: 1, k: .45 }, HI = { d: 2, k: 1 };
+const C = (h) => new THREE.Color(h);
+
+// Jedna kulka z kolorem; occ – bryła zasłaniająca (środek, promień) do usuwania niewidocznych trójkątów
+function ball(r, p, col, d) {
+  const g = new THREE.IcosahedronGeometry(r, d); g.deleteAttribute('uv'); g.translate(p.x, p.y, p.z);
+  const n = g.attributes.position.count, a = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) a.set([col.r, col.g, col.b], i * 3);
+  g.setAttribute('color', new THREE.BufferAttribute(a, 3));
+  g.userData.occ = { a: p.clone(), b: p.clone(), r: r * inr(d) };
+  return g;
+}
+// Ściany wielościanu leżą wewnątrz kuli – zasłaniać może tylko to, co jest pod ścianami (promień wpisany)
+const INR = {};
+function inr(d) {
+  if (INR[d]) return INR[d];
+  const p = new THREE.IcosahedronGeometry(1, d).attributes.position, A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3(), n = new THREE.Vector3();
+  let m = 1;
+  for (let i = 0; i < p.count; i += 3) {
+    A.fromBufferAttribute(p, i); B.fromBufferAttribute(p, i + 1); C.fromBufferAttribute(p, i + 2);
+    n.subVectors(C, B).cross(B.clone().sub(A)).normalize(); m = Math.min(m, Math.abs(n.dot(A)));
+  }
+  return (INR[d] = m * .995);
+}
+// Scalanie bez trójkątów schowanych w całości w innej kulce lub trzonie (bryły wypukłe – obraz bez zmian)
+const segDist = (v, a, b, t = new THREE.Vector3(), u = new THREE.Vector3()) => {
+  t.subVectors(b, a); const l = t.lengthSq(); u.subVectors(v, a);
+  const k = l ? Math.max(0, Math.min(1, u.dot(t) / l)) : 0;
+  return u.addScaledVector(t, -k).length();
+};
+function mergeVisible(parts) {
+  const occ = parts.map((g) => g.userData.occ);
+  const mid = occ.map((o) => o.a.clone().add(o.b).multiplyScalar(.5)), ext = occ.map((o, i) => o.a.distanceTo(mid[i]) + o.r / .9);
+  const v = new THREE.Vector3(), t = new THREE.Vector3(), u = new THREE.Vector3();
+  const out = parts.map((g, gi) => {
+    const near = occ.map((o, j) => j !== gi && mid[j].distanceTo(mid[gi]) < ext[j] + ext[gi] ? j : -1).filter((j) => j >= 0);
+    if (!near.length) return g;
+    const P = g.attributes.position, keep = [];
+    const inside = (i, o) => segDist(v.fromBufferAttribute(P, i), o.a, o.b, t, u) < o.r;
+    for (let i = 0; i < P.count; i += 3) {
+      if (!near.some((j) => inside(i, occ[j]) && inside(i + 1, occ[j]) && inside(i + 2, occ[j]))) keep.push(i, i + 1, i + 2);
+    }
+    if (keep.length === P.count) return g;
+    const r = new THREE.BufferGeometry();
+    for (const k of ['position', 'normal', 'color']) {
+      const src = g.attributes[k].array, a = new Float32Array(keep.length * 3);
+      keep.forEach((i, n) => { a[n * 3] = src[i * 3]; a[n * 3 + 1] = src[i * 3 + 1]; a[n * 3 + 2] = src[i * 3 + 2]; });
+      r.setAttribute(k, new THREE.BufferAttribute(a, 3));
+    }
+    return r;
+  });
+  return mergeGeometries(out);
+}
+function colorAttr(g, col) {
+  g = g.toNonIndexed(); g.deleteAttribute('uv');
+  const n = g.attributes.position.count, a = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) a.set([col.r, col.g, col.b], i * 3);
+  g.setAttribute('color', new THREE.BufferAttribute(a, 3));
+  return g;
+}
+// Odcień z palety: losowe przejście między kolorami bazowymi, rzadko kolor akcentu
+function shade(pal, accent, pa = .05) {
+  if (accent && R(0, 1) < pa) return C(accent);
+  const c = C(pal[0]).lerp(C(pal[1 + Math.floor(R(0, pal.length - 1))]), R(0, 1));
+  return c.multiplyScalar(R(.88, 1.06));
+}
+// Kulki na powierzchni bryły: losowe punkty wewnątrz (inside), tylko przy brzegu, w nierównych odstępach i z różnym zachodzeniem
+function shell(inside, box, n, r, mk) {
+  const pts = [], v = new THREE.Vector3(), dirs = [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+  for (let t = 0; t < n * 400 && pts.length < n; t++) {
+    v.set(R(box[0], box[1]), R(box[2], box[3]), R(box[4], box[5]));
+    if (!inside(v)) continue;
+    const st = r * 1.4;
+    if (dirs.every(([x, y, z]) => inside(new THREE.Vector3(v.x + x * st, v.y + y * st, v.z + z * st)))) continue; // wnętrze – niewidoczne
+    const ri = r * R(.75, 1.25), ov = R(.55, 1.05); // wielkość i zachodzenie na siebie
+    if (pts.some((q) => q.p.distanceTo(v) < (q.r + ri) * ov)) continue;
+    pts.push({ p: v.clone(), r: ri });
+  }
+  return pts.map((q) => mk(q.p, q.r));
+}
+
+// ALBUMINA – nieregularne „serce” z wielu kulek
+export function albuminGeo(q) {
+  const ph = [R(0, 6), R(0, 6), R(0, 6)];
+  const inside = (p) => {
+    const x = p.x + .13 * Math.sin(2.1 * p.y + ph[0]), y = p.y + .12 * Math.sin(2.4 * p.x + ph[1]); // zniekształcenie zarysu
+    const h = (x * x + y * y - 1) ** 3 - x * x * y ** 3;
+    return h <= 0 && Math.abs(p.z + .08 * Math.sin(3 * p.x + ph[2])) < .42 * (1 - .25 * Math.abs(y));
+  };
+  const n = Math.round(150 * q.k), r = .2 / Math.sqrt(q.k);
+  const pal = [0xf2cf73, 0xe3a94e, 0xfff0b4], d = q.d;
+  const g = mergeVisible(shell(inside, [-1.3, 1.3, -1.1, 1.35, -.5, .5], n, r, (p, ri) => ball(ri, p, shade(pal, 0xe8875a), d)));
+  return g.scale(.4, .4, .4); // ok. 0,9 jednostki szerokości
+}
+// GLOBULINA (immunoglobulina G) – „Y” jak dotąd, pokryty ziarnistą warstwą kulek (bez gładkiej powierzchni)
+export function globulinGeo(q) {
+  const a = .62, d = q.d;
+  const segs = [ // [środek x, y, kąt od pionu, długość]
+    [0, -.3, 0, .42], [-.24, .2, a, .46], [.24, .2, -a, .46],
+  ];
+  const core = C(0x4aa7bd), pal = [0x8fd3ea, 0x5ec2d4, 0xb4e6f2];
+  const Z = new THREE.Vector3(0, 0, 1);
+  const parts = segs.map(([x, y, ang, len]) => {
+    const g = colorAttr(new THREE.CapsuleGeometry(.085, len, 4, 10).rotateZ(ang).translate(x, y, 0), core), c = new THREE.Vector3(x, y, 0);
+    g.userData.occ = { a: new THREE.Vector3(0, -len / 2, 0).applyAxisAngle(Z, ang).add(c), b: new THREE.Vector3(0, len / 2, 0).applyAxisAngle(Z, ang).add(c), r: .085 * .9 };
+    return g;
+  });
+  const hub = colorAttr(new THREE.SphereGeometry(.12, 12, 8).translate(0, -.06, 0), core);
+  hub.userData.occ = { a: new THREE.Vector3(0, -.06, 0), b: new THREE.Vector3(0, -.06, 0), r: .12 * .9 };
+  parts.push(hub);
+  const n = Math.round(240 * q.k), br = .045 / Math.sqrt(q.k) * .8;
+  for (let i = 0; i < n; i++) {
+    const [x, y, ang, len] = segs[i % 3];
+    const t = R(-.5, .5) * (len + .1), th = R(0, 6.283), rr = .085 + br * R(.1, .6);
+    const p = new THREE.Vector3(Math.cos(th) * rr, t, Math.sin(th) * rr).applyAxisAngle(new THREE.Vector3(0, 0, 1), ang).add(new THREE.Vector3(x, y, 0));
+    parts.push(ball(br * R(.7, 1.25), p, shade(pal, 0xe2708c, .04), d));
+  }
+  return mergeVisible(parts);
+}
+// FIBRYNOGEN – trzy łańcuchy kulek skręcone w spiralę, zgrubienia (środkowe i końcowe) z kulek o nieregularnym kształcie
+export function fibrinogenGeo(q) {
+  const d = q.d, parts = [];
+  const strands = [[0xe9b6c9, 0xf3cbd8], [0xdcbc86, 0xecd2a0], [0xc6b0e2, 0xd8c6ee]];
+  const step = .055 / Math.sqrt(q.k) * .9, br = step * .75, bend = (x) => .07 * Math.sin(x * 1.8);
+  strands.forEach((pal, k) => {
+    for (let x = -.78; x <= .78; x += step) {
+      const ang = x / .32 * Math.PI + k * 2.094, rr = .055;
+      parts.push(ball(br * R(.85, 1.15), new THREE.Vector3(x, bend(x) + Math.cos(ang) * rr, Math.sin(ang) * rr), shade(pal), d));
+    }
+  });
+  const nodule = (cx, R0, pal, n) => {
+    const ph = [R(0, 6), R(0, 6), R(0, 6)], c = new THREE.Vector3(cx, bend(cx), 0);
+    const inside = (p) => { const v = p.clone().sub(c), l = v.length() || 1e-6; v.divideScalar(l);
+      return l < R0 * (1 + .22 * Math.sin(3 * v.x + ph[0]) * Math.sin(2 * v.y + ph[1]) + .15 * Math.sin(4 * v.z + ph[2])); };
+    const e = R0 * 1.4;
+    parts.push(...shell(inside, [cx - e, cx + e, c.y - e, c.y + e, -e, e], Math.round(n * q.k), R0 * .36 / Math.sqrt(q.k), (p, ri) => ball(ri, p, shade(pal), d)));
+  };
+  nodule(-.88, .2, [0xf2b9b4, 0xf8d0cc], 46); nodule(.88, .19, [0xf3caa0, 0xf9dcbc], 44); nodule(0, .12, [0xdcbc86, 0xe9b6c9], 22);
+  return mergeVisible(parts);
+}
+
+export const mat = () => new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: .42, clearcoat: .4, clearcoatRoughness: .4, sheen: .4, sheenColor: new THREE.Color(0xffffff), sheenRoughness: .6 });
+

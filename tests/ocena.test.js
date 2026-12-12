@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { PARAM, PARAMS, PATTERNS, HGB_MMOL_TO_GDL } from '../js/data/normy.js';
-import { parseValue, severe, assess, patterns, summaryLevel, URGENT_NEXT } from '../js/ui/ocena.js';
+import { parseValue, severe, assess, patterns, summaryLevel, sceneDensity, URGENT_NEXT } from '../js/data/ocena.js';
 
 const G = 'g/dl', MM = 'mmol/l';
 // Ocena jednej wartości wpisanej tak jak w formularzu (tekst, jednostka, płeć)
@@ -127,4 +127,16 @@ test('dane norm: spójne zakresy, progi i wzorce', () => {
     assert.ok(P.id && P.group && P.title && P.next, P.id);
     assert.ok(Array.isArray(P.params) && P.params.every((id) => PARAM[id]), `${P.id}: params`);
   }
+});
+
+const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} ≈ ${b}`);
+test('scena według wyników: krotność względem środka normy', () => {
+  assert.deepEqual(sceneDensity(null), {});
+  const k = sceneDensity({ rbc: 4.35, wbc: 14, plt: 27.5, sex: 'k' });
+  near(k.rbc, 1);                          // środek normy kobiet (3,5–5,2)
+  near(k.wbc, 2);                          // 14 / 7
+  assert.equal(k.plt, .15);                // ograniczenie od dołu
+  near(sceneDensity({ rbc: 4.8, sex: 'm' }).rbc, 1); // środek normy mężczyzn (4,2–5,4)
+  assert.equal(sceneDensity({ wbc: 100, sex: 'k' }).wbc, 3); // ograniczenie od góry
+  assert.ok(!('plt' in sceneDensity({ rbc: 4, wbc: null, plt: null, sex: 'k' })));
 });

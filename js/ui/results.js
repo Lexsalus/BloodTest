@@ -1,7 +1,7 @@
 // Okno „Wprowadź wyniki badań”: formularz, ocena wartości względem zakresów (js/data/normy.js) i opis.
 // Wyniki nie są nigdzie wysyłane ani zapisywane – wszystko dzieje się w przeglądarce.
-import { PARAMS, SOURCES, fmtRange } from '../data/normy.js';
-import { inMmol, shown as shownOf, parseValue, severe as severeOf, assess as assessOf, patterns, summaryLevel } from './ocena.js';
+import { PARAMS, SOURCES, fmtNum, fmtRange } from '../data/normy.js';
+import { inMmol, shown as shownOf, parseValue, severe as severeOf, assess as assessOf, patterns, summaryLevel } from '../data/ocena.js';
 
 const $ = (id) => document.getElementById(id);
 const dlg = $('res'), form = $('resForm'), out = $('resOut');
@@ -68,8 +68,6 @@ const patternHtml = (list) => !list.length ? '' : `
   ${list.map((P) => `<article class="${P.urgent ? 'urg' : ''}"><h4>${P.urgent ? ICON.bad : ''}${esc(P.title)}</h4><p>${esc(P.text)}</p><p><b>Najczęstsze przyczyny:</b> ${esc(P.causes)}</p><p><b>Dalsze badania:</b> ${esc(P.next)}</p></article>`).join('')}
   </section>`;
 
-// Wpisana wartość: do 3 miejsc po przecinku (7,999 nie zaokrągla się do 8)
-const fmtVal = (v) => (Math.round(v * 1000) / 1000).toString().replace('.', ',');
 const markInvalid = (el, on) => (on ? el.setAttribute('aria-invalid', 'true') : el.removeAttribute('aria-invalid'));
 
 function evaluate(scroll = true) {
@@ -119,7 +117,7 @@ function evaluate(scroll = true) {
       <li class="lv-${r.lvl}">
         <span class="ri" title="${r.lvl === 'ok' ? 'W normie' : esc(r.dir)}">${ICON[r.lvl]}</span>
         <div class="rt">
-          <div class="rh"><b>${esc(r.p.name)}</b><span class="rv">${fmtVal(shown(r.p, r.v))} ${shownUnit(r.p)}</span></div>
+          <div class="rh"><b>${esc(r.p.name)}</b><span class="rv">${fmtNum(shown(r.p, r.v), 3)} ${shownUnit(r.p)}</span></div>
           <div class="rs">${r.lvl === 'ok' ? '' : `<em>${esc(r.dir)}</em> · `}${r.rg.r ? `norma ${rangeText(r.p, r.rg.r)}${r.rg.lab ? ' (z wydruku)' : ''}` : 'zakres z wydruku niepełny – sprawdzono tylko próg alarmowy'}</div>
           ${r.lvl === 'ok' ? '' : `<p>${esc(r.txt)}</p>`}
         </div>

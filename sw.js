@@ -1,7 +1,10 @@
-// Działanie bez internetu: przy pierwszej wizycie zapisuje wszystkie pliki strony w pamięci przeglądarki.
-// Z internetem zawsze pobiera najnowsze pliki z serwera (i odświeża ich kopię) – nowa wersja strony jest od razu widoczna.
-// Bez internetu podaje zapisane kopie. Nowy plik strony: dopisać go do FILES (inaczej trafi do kopii dopiero po pierwszym użyciu).
-const CACHE = 'analiza-krwi-v1';
+// Działanie bez internetu: przy instalacji zapisuje wszystkie pliki strony (FILES) i potem podaje je z tej kopii –
+// bez ponownego pobierania przy każdej wizycie (szybciej, bez zbędnego ruchu i wpisów „Fetch finished loading”).
+// VERSION wpisuje GitHub Actions przy publikacji (skrót commitu): każda publikacja zmienia sw.js, więc przeglądarka
+// instaluje nową wersję z nową kopią plików, a starą usuwa. Lokalnie (VERSION = 'dev') nic nie jest zapisywane
+// ani podmieniane – zmiany w plikach widać od razu. Nowy plik strony: dopisać do FILES (test offline tego pilnuje).
+const VERSION = 'dev';
+const CACHE = 'analiza-krwi-' + VERSION;
 const FILES = [
 "./",
 "LICENSE",
@@ -39,6 +42,7 @@ const FILES = [
 "index.html",
 "js/data/grupy.js",
 "js/data/normy.js",
+"js/data/ocena.js",
 "js/data/struktury.js",
 "js/data/wyniki.js",
 "js/main.js",
@@ -49,12 +53,15 @@ const FILES = [
 "js/scene/flow.js",
 "js/scene/glossary-thumbs.js",
 "js/scene/plasma.js",
+"js/scene/protein-shapes.js",
 "js/scene/proteins.js",
 "js/scene/random.js",
+"js/scene/results-scene.js",
 "js/scene/ribbons.js",
+"js/scene/switcher.js",
 "js/scene/textures.js",
+"js/scene/variants.js",
 "js/scene/zoom.js",
-"js/ui/ocena.js",
 "js/ui/panels.js",
 "js/ui/results.js",
 "js/ui/tooltips.js",
@@ -77,23 +84,27 @@ const FILES = [
 "vendor/three/build/three.module.js"
 ];
 
+const DEV = VERSION === 'dev';
+const LISTED = new Set(FILES);
+
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
+  // cache: 'reload' – świeże pliki z serwera, nie z pamięci podręcznej HTTP przeglądarki
+  e.waitUntil((DEV ? Promise.resolve() : caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))))
+    .then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
   // Usuwa tylko poprzednie wersje własnej kopii – inne aplikacje pod tą samą domeną (np. *.github.io) zostają nietknięte
-  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('analiza-krwi-') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('analiza-krwi-') && k !== CACHE).map((k) => caches.delete(k))))
+    .then(() => self.clients.claim()));
 });
-// Najpierw sieć, kopia tylko przy braku połączenia
+// Plik z listy → kopia (gdyby jej zabrakło – sieć). Pozostałe zapytania i tryb lokalny – zwykłe pobieranie przez przeglądarkę.
 self.addEventListener('fetch', (e) => {
   const req = e.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
-  e.respondWith(fetch(req).then((res) => {
-    if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
-    return res;
-  }).catch(() => caches.open(CACHE).then((c) => c.match(req, { ignoreSearch: true }).then((r) => {
-    if (r) return r;
-    // Strona startowa tylko dla otwierania strony; brakujący plik (obraz, skrypt, styl) – zwykły błąd sieci, bez podmiany na HTML
-    return req.mode === 'navigate' ? c.match('./') : Response.error();
-  }))));
+  if (DEV || req.method !== 'GET' || !req.url.startsWith(self.registration.scope)) return;
+  let rel = req.url.slice(self.registration.scope.length).split(/[?#]/)[0];
+  if (rel === '' || rel === 'index.html') rel = './';
+  if (!LISTED.has(rel)) return;
+  const got = caches.open(CACHE).then((c) => c.match(rel === './' ? './' : req, { ignoreSearch: true })).then((r) => r || fetch(req));
+  // LICENSE nie ma rozszerzenia – serwer może go podać jako plik do pobrania; jako tekst UTF-8 otwiera się w karcie (z polskimi znakami)
+  e.respondWith(rel !== 'LICENSE' ? got : got.then((r) => r.ok ? r.blob().then((b) => new Response(b, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } })) : r));
 });

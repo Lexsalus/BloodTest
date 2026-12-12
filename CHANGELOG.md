@@ -1,5 +1,15 @@
 # Historia zmian
 
+## 2026-12-13 (38) – porządki w strukturze, offline bez zbędnych pobrań, podziałka przy osoczu
+- Podział na pliki: z `main.js` wydzielone `scene/switcher.js` (przełącznik pod ramką) i `scene/results-scene.js` (scena według wyników); z `cells.js` – `scene/variants.js` (retikulocyt, limfocyt, monocyt, granulocyty); z `proteins.js` – `scene/protein-shapes.js` (kształty białek z kulek); `ocena.js` przeniesione do `js/data/` (reguły bez strony). Geometria sceny identyczna (sprawdzone sumą kontrolną).
+- Bez powieleń: fałdy monocytu liczone wspólnymi `foldsOf`/`foldHeight`; jedna funkcja formatowania liczb (`fmtNum(v, miejsca)`); środki norm dla sceny według wyników liczone z `normy.js` (`sceneDensity`, z testem); usunięty martwy parametr falowania leukocytów.
+- Service worker: pliki strony podawane z kopii zamiast ponownego pobierania przy każdej wizycie (koniec setek wpisów „Fetch finished loading” w konsoli); kopia odnawiana przy każdej publikacji – GitHub Actions wpisuje do `sw.js` wersję (skrót commitu); lokalnie (`dev`) nic nie jest zapisywane.
+- Podziałka przy przybliżonym osoczu i białkach zostaje i się dostosowuje (do nanometrów, z powiększeniem widoku), z dopiskiem „białka nie w skali”.
+- Podtytuły ramek opisów zawsze w jednym wierszu.
+- Licencja: pod angielskim tekstem tłumaczenie na język polski.
+- Link „Licencja” otwiera plik w nowej karcie: z internetem na GitHubie, bez internetu z kopii offline (jako tekst UTF-8, nie do pobrania).
+- Dokumentacja (README, ARCHITEKTURA) uporządkowana według nowego podziału.
+
 ## 2026-12-13 (37) – testy automatyczne
 - Logika oceny wydzielona do `js/ui/ocena.js` (bez zmian w działaniu); `results.js` obsługuje formularz i wyświetlanie.
 - Testy `npm test` (`node:test`, bez pakietów): wczytywanie wartości, progi alarmowe (pod/na/nad progiem), granice zakresów, wzorce i podsumowanie, grupy krwi, lista plików offline.
