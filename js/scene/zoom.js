@@ -1,23 +1,39 @@
-// Kliknięcie jednej z trzech opisanych komórek (erytrocyt, leukocyt, trombocyt): kamera płynnie podjeżdża do niej,
-// ostrość (DOF) przechodzi na nią. Komórki w tle nie reagują i nie blokują kliknięcia.
-// Powrót: przycisk „Wróć” lub Esc. Po przybliżeniu kliknięcia w scenę są zablokowane.
+// Przybliżanie opisanych elementów: erytrocyt, leukocyt, trombocyt i osocze (świecące skupisko).
+// - kliknięcie elementu w scenie albo jego podpisu: kamera płynnie podjeżdża, ostrość (DOF) przechodzi na niego;
+// - w trakcie przybliżenia kliknięcie innego elementu (lub jego podpisu) płynnie przenosi kamerę na niego,
+//   a kliknięcie w scenę obok – cofa do widoku ogólnego (tak jak przycisk „Wróć” i Esc; przy osoczu – każde kliknięcie);
+// - komórki tła nie reagują i nie blokują kliknięcia; w trakcie powrotu kliknięcia w scenę są ignorowane.
 import * as THREE from 'three';
 
 export const DEFAULT_FOCUS = 31; // ostrość (odległość) bez przybliżenia
+const RADIUS = { c1: 4.2, c2: 5.6, c3: 2.6, c4: 3 }; // rozmiar celu – kamera staje w odległości 3,2 × promień
 
 export function createZoom({ canvas, camera, featured, onChange = () => {} }) {
   let zoom = null, last = null, t = 0;
   const ray = new THREE.Raycaster(), pn = new THREE.Vector2();
+  ray.params.Points.threshold = 1.2; // skupisko osocza to chmura punktów
   const zd = new THREE.Vector3(), zc = new THREE.Vector3();
-  const targets = featured.slice(0, 3); // opisane komórki z siatką (osocze nie)
-  const pick = targets.map((o) => o.mesh);
-  const RADIUS = { c1: 4.2, c2: 5.6, c3: 2.6 }; // do wyliczenia odległości kamery
+  const targets = featured.filter((o) => RADIUS[o.id] && o.mesh);
+  // Wygładzony cel kamery – przejście między elementami bez powrotu do widoku ogólnego
+  const sm = { pos: new THREE.Vector3(), d: 0, ready: false };
 
-  // z: opisana komórka { pos, id } albo null
   function set(z) {
     zoom = z;
     if (z) last = z;
     onChange(!!z);
+  }
+  function pickAt(e) {
+    const r = canvas.getBoundingClientRect();
+    pn.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+    ray.setFromCamera(pn, camera);
+    const h = ray.intersectObjects(targets.map((o) => o.mesh), false)[0];
+    return h ? targets.find((o) => o.mesh === h.object) : null;
+  }
+  // Wybór elementu: przybliż, przenieś kamerę na inny albo (gdy null w trakcie przybliżenia) cofnij
+  function choose(o) {
+    if (!zoom && t > 0) return;          // trwa powrót do widoku ogólnego
+    if (!o) { if (zoom) set(null); return; }
+    if (o !== zoom) set(o);
   }
 
   let down = null;
@@ -25,34 +41,30 @@ export function createZoom({ canvas, camera, featured, onChange = () => {} }) {
   canvas.addEventListener('pointerup', (e) => {
     if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return; // to było przeciągnięcie
     down = null;
-    if (zoom || t > 0) return; // w trakcie przybliżenia (i powrotu) kliknięcia w scenę są zablokowane
-    const r = canvas.getBoundingClientRect();
-    pn.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
-    ray.setFromCamera(pn, camera);
-    const h = ray.intersectObjects(pick, false)[0];
-    const o = h && targets.find((f) => f.mesh === h.object);
-    if (o) set(o);
+    const o = pickAt(e);
+    // osocze nie ma wyraźnej granicy – po przybliżeniu wypełnia widok, więc każde kliknięcie w scenę cofa
+    choose(o === zoom && o && o.id === 'c4' ? null : o);
   });
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && !document.querySelector('dialog[open]')) set(null); }); // Esc w oknie zamyka okno
 
   // Modyfikuje bazową pozycję kamery (pos) i punkt patrzenia (look); zwraca ostrość DOF.
   function apply(dt, pos, look) {
     t = Math.min(1, Math.max(0, t + (zoom ? 1 : -1) * dt * .8));
-    if (!zoom && t === 0) last = null;
+    if (!zoom && t === 0) { last = null; sm.ready = false; }
     if (!last) return DEFAULT_FOCUS;
-    const e = t * t * (3 - 2 * t), tp = last.pos, d = RADIUS[last.id] * 3.2;
-    zd.subVectors(tp, pos).normalize();
-    zc.copy(tp).addScaledVector(zd, -d);
-    pos.lerp(zc, e); look.lerp(tp, e);
-    return DEFAULT_FOCUS + (d - DEFAULT_FOCUS) * e;
+    const d = RADIUS[last.id] * 3.2;
+    if (!sm.ready) { sm.pos.copy(last.pos); sm.d = d; sm.ready = true; }
+    const k = 1 - Math.exp(-dt * 2.5);   // przejście do innego elementu ≈ 1 s
+    sm.pos.lerp(last.pos, k); sm.d += (d - sm.d) * k;
+    const e = t * t * (3 - 2 * t);
+    zd.subVectors(sm.pos, pos).normalize();
+    zc.copy(sm.pos).addScaledVector(zd, -sm.d);
+    pos.lerp(zc, e); look.lerp(sm.pos, e);
+    return DEFAULT_FOCUS + (sm.d - DEFAULT_FOCUS) * e;
   }
 
-  // Przybliżenie z podpisu komórki (klik lub klawiatura); te same blokady co przy kliknięciu w scenę
-  function zoomTo(id) {
-    if (zoom || t > 0) return;
-    const o = targets.find((f) => f.id === id);
-    if (o) set(o);
-  }
+  // Z podpisu elementu (klik lub klawiatura)
+  const zoomTo = (id) => choose(targets.find((o) => o.id === id) || null);
 
   return { apply, reset: () => set(null), zoomTo };
 }

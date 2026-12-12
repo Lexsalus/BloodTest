@@ -64,7 +64,7 @@
    <div class="sp-st"><span id="spl">Wczytywanie strony…</span><b id="spp">5%</b></div>
    <noscript><div class="sp-st"><span>Animacja 3D wymaga włączonej obsługi JavaScript.</span></div></noscript>
   </div>
-  <p class="sp-hint"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5M11 8v6M8 11h6"/></svg><span id="sph">Kliknij opisaną komórkę (erytrocyt, leukocyt, trombocyt), by ją przybliżyć. Przycisk „Wróć” lub Esc przywraca widok.</span></p>
+  <p class="sp-hint"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5M11 8v6M8 11h6"/></svg><span id="sph">Kliknij opisany element – erytrocyt, leukocyt, trombocyt lub osocze – albo jego ramkę, by go przybliżyć. Kliknięcie obok, „Wróć” lub Esc przywraca widok.</span></p>
  </div>
 </div>
 <script>
@@ -75,7 +75,7 @@ splashProgress(8,'Wczytywanie biblioteki 3D…');
 window.hideSplash=function(){var sp=document.getElementById('splash');if(!sp)return;sp.classList.add('done');setTimeout(function(){sp.remove()},900)};
 // Scena 3D się nie uruchomiła: komunikat w widoku, ekran startowy znika, reszta strony działa
 window.sceneFailed=function(msg){splashProgress(100,msg,true);var v=document.getElementById('view');if(v&&!v.querySelector('.vfail')){var d=document.createElement('div');d.className='vfail';d.setAttribute('role','alert');d.textContent=msg+' Pozostałe części strony – wyniki badań, grupa krwi, słowniczek – działają.';v.append(d)}setTimeout(hideSplash,2500)};
-if(matchMedia('(pointer:coarse)').matches)document.getElementById('sph').textContent='Dotknij opisanej komórki, by ją przybliżyć. Przycisk „Wróć” przywraca widok.';
+if(matchMedia('(pointer:coarse)').matches)document.getElementById('sph').textContent='Dotknij opisanego elementu albo jego ramki, by go przybliżyć. Dotknięcie obok lub „Wróć” przywraca widok.';
 </script>
 <div class="app">
 <section class="view" id="view" aria-label="Widok mikroskopowy krwi">
@@ -100,10 +100,10 @@ if(matchMedia('(pointer:coarse)').matches)document.getElementById('sph').textCon
   <button class="fsb" id="fsPage" aria-label="Pełny ekran – cała strona" data-tip="Pełny ekran – cała strona (jak F11)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#e8f4f8" stroke-width="2"><rect x="2.5" y="4" width="19" height="16" rx="1"/><path d="M2.5 8h19"/><path d="M8 16v-4h4M16 12v4h-4" stroke="#36dcea"/></svg></button>
  </div>
 
- <div class="co" id="c1" data-tip="Kliknij, by przybliżyć tę komórkę"><div class="th"><svg width="44" height="44"><use href="#i-rbc"/></svg></div><div><b class="r">ERYTROCYT</b><i>(czerwona krwinka)</i><span>Transport tlenu (O<sub>2</sub>)<br>i dwutlenku węgla (CO<sub>2</sub>)</span></div></div>
- <div class="co" id="c2" data-tip="Kliknij, by przybliżyć tę komórkę"><div class="th"><svg width="44" height="44"><use href="#i-wbc"/></svg></div><div><b class="r">LEUKOCYT</b><i>(biała krwinka)</i><span>Obrona immunologiczna<br>(zwalczanie infekcji)</span></div></div>
- <div class="co" id="c3" data-tip="Kliknij, by przybliżyć tę komórkę"><div class="th"><svg width="44" height="44"><use href="#i-plt"/></svg></div><div><b class="r">TROMBOCYT</b><i>(płytka krwi)</i><span>Krzepnięcie krwi<br>(hemostaza)</span></div></div>
- <div class="co" id="c4" data-tip="Osocze – płynna część krwi, w której płyną komórki"><div class="th"><svg class="glow-g" width="40" height="44"><use href="#i-plasma"/></svg></div><div><b class="r">OSOCZE</b><i>(plazma)</i><span>Płynna część krwi<br>(≈ 55% objętości)<br>Transport składników<br>odżywczych, hormonów,<br>białek i elektrolitów</span></div></div>
+ <div class="co" id="c1" data-tip="Kliknij, by przybliżyć tę komórkę (w trakcie przybliżenia – przenieść na nią kamerę)"><div class="th"><svg width="44" height="44"><use href="#i-rbc"/></svg></div><div><b class="r">ERYTROCYT</b><i>(czerwona krwinka)</i><span>Transport tlenu (O<sub>2</sub>)<br>i dwutlenku węgla (CO<sub>2</sub>)</span></div></div>
+ <div class="co" id="c2" data-tip="Kliknij, by przybliżyć tę komórkę (w trakcie przybliżenia – przenieść na nią kamerę)"><div class="th"><svg width="44" height="44"><use href="#i-wbc"/></svg></div><div><b class="r">LEUKOCYT</b><i>(biała krwinka)</i><span>Obrona immunologiczna<br>(zwalczanie infekcji)</span></div></div>
+ <div class="co" id="c3" data-tip="Kliknij, by przybliżyć tę komórkę (w trakcie przybliżenia – przenieść na nią kamerę)"><div class="th"><svg width="44" height="44"><use href="#i-plt"/></svg></div><div><b class="r">TROMBOCYT</b><i>(płytka krwi)</i><span>Krzepnięcie krwi<br>(hemostaza)</span></div></div>
+ <div class="co" id="c4" data-tip="Kliknij, by przybliżyć osocze"><div class="th"><svg class="glow-g" width="40" height="44"><use href="#i-plasma"/></svg></div><div><b class="r">OSOCZE</b><i>(plazma)</i><span>Płynna część krwi<br>(≈ 55% objętości)<br>Transport składników<br>odżywczych, hormonów,<br>białek i elektrolitów</span></div></div>
 
  <div class="scale">
   <div class="zoom" data-tip="Orientacyjne powiększenie widoku">Zbliżenie: 5 000×</div>

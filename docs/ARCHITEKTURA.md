@@ -61,7 +61,7 @@ Uwaga przy ponownym sprawdzaniu: katalog `vendor/three/addons` w GameLaboratory 
 | Dane w panelach (wiersze, podpowiedzi, skład krwi) | `js/data/wyniki.js`; zakresy – `js/data/normy.js` |
 | Grupy krwi (antygeny, przeciwciała, zgodność) | `js/data/grupy.js` – reguły; widok – `panels.js` |
 | Podziałka µm | `main.js` – `layout()` |
-| Przybliżanie (odległość, szybkość, przycisk „Wróć”) | `zoom.js` – zwraca `{ apply, reset, zoomTo }` i woła `onChange(czyPrzybliżone)`; podpisy komórek wołają `zoomTo` |
+| Przybliżanie (odległość, szybkość, przycisk „Wróć”) | `zoom.js` – `RADIUS` (odległość kamery = 3,2 × promień), wygładzony cel `sm` (przejście między elementami); zwraca `{ apply, reset, zoomTo }` i woła `onChange(czyPrzybliżone)`; podpisy elementów wołają `zoomTo` |
 | Treść słowniczka i opisów | `index.html` (liczebność w słowniczku – z `normy.js`) |
 
 ## Ocena wpisanych wyników (`js/ui/results.js`, `js/data/normy.js`)

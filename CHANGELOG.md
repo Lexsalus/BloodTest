@@ -1,5 +1,10 @@
 # Historia zmian
 
+## 2026-12-12 (25)
+- Przybliżanie: kliknięcie obok przybliżonego elementu cofa widok; w trakcie przybliżenia kliknięcie innego elementu lub jego ramki płynnie przenosi kamerę na niego (bez powrotu do widoku ogólnego).
+- Osocze też można przybliżyć (ramka „Osocze” albo świecące skupisko w scenie); przy przybliżonym osoczu każde kliknięcie w scenę cofa.
+- Wskazówka na ekranie startowym i podpowiedzi zaktualizowane.
+
 ## 2026-12-12 (24)
 - Kolejność zgodna między menu a panelami: menu – Widok mikroskopowy, Wprowadź wyniki badań, Grupa krwi, Skład krwi, Parametry, Wyniki, Słowniczek; prawa kolumna – Grupa krwi, Skład krwi, Parametry kluczowe, Liczebność.
 

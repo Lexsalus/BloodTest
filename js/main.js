@@ -131,8 +131,8 @@ addEventListener('blur', () => mouseTarget.set(0, 0));
 const drawCallouts = createCallouts(view, linesEl, featured);
 const backBtn = document.getElementById('back');
 const zoom = createZoom({ canvas: renderer.domElement, camera, featured, onChange: (on) => { backBtn.hidden = !on; view.classList.toggle('zoomed', on); } });
-// Podpisy erytrocytu, leukocytu i trombocytu przybliżają swoją komórkę (mysz i klawiatura)
-for (const o of featured.slice(0, 3)) {
+// Podpisy erytrocytu, leukocytu, trombocytu i osocza przybliżają swój element (mysz i klawiatura)
+for (const o of featured) {
   const el = document.getElementById(o.id);
   el.tabIndex = 0; el.setAttribute('role', 'button');
   el.setAttribute('aria-label', 'Przybliż: ' + el.querySelector('b').textContent.toLowerCase());
