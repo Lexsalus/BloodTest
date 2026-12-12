@@ -1,5 +1,9 @@
 # Historia zmian
 
+## 2026-12-12 (23)
+- Pełny ekran samej sceny bez nagłówka „Analiza krwi / Skład i parametry”; słowniczek przesunięty do góry.
+- Ekran startowy: tytuł „Analiza krwi” (bez „3D”), podpis „Środowisko krwi w 3D”.
+
 ## 2026-12-12 (22) – druga runda poprawek z przeglądu
 - Niepełny zakres z wydruku nie ukrywa alarmu: stały próg sprawdzany dla każdej poprawnie odczytanej wartości (wynik z dopiskiem „zakres z wydruku niepełny – sprawdzono tylko próg alarmowy”).
 - Podsumowanie mówi o ocenionych pozycjach („Ocenione wyniki…” przy ocenie częściowej) i o zastosowanych zakresach (typowe / z wydruku).

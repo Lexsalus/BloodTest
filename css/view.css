@@ -35,6 +35,8 @@
 .fsg [hidden]{display:none}
 /* Pełny ekran samej sceny: z menu zostaje tylko słowniczek */
 .view:fullscreen .nav button:not([data-t=slownik]){display:none}
+.view:fullscreen .head{display:none}
+.view:fullscreen .nav{top:16px}
 .view:fullscreen{border:0}
 .lic{position:absolute;right:12px;bottom:8px;z-index:3;margin:0;font-size:11px;color:rgba(232,244,248,.38);text-shadow:0 0 4px #000}
 .lic a{color:inherit}
