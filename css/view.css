@@ -7,8 +7,11 @@
 .head .ic{width:62px;height:62px;display:grid;place-items:center;border:1px solid var(--cy2);background:rgba(255,40,60,.06)}
 .head h1{margin:0;font-size:clamp(24px,2.6vw,36px);line-height:1}
 .head p{margin:6px 0 0;color:var(--cy);font-family:Rajdhani;font-weight:600;font-size:18px;letter-spacing:.04em}
-.nav{position:absolute;left:10px;top:120px;z-index:4;display:flex;flex-direction:column;gap:8px;width:148px}
-.nav button{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 10px;background:var(--pan);border:1px solid var(--cy2);font:600 13px Rajdhani,sans-serif;letter-spacing:.03em;color:var(--ink);text-transform:uppercase}
+.nav{position:absolute;left:6px;top:116px;bottom:72px;z-index:4;display:flex;flex-direction:column;gap:8px;width:156px;padding:4px;overflow-y:auto;pointer-events:none;overscroll-behavior:contain;scrollbar-width:none;
+ -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 var(--ft,0px),#000 calc(100% - var(--fb,0px)),transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 var(--ft,0px),#000 calc(100% - var(--fb,0px)),transparent 100%)}
+.nav::-webkit-scrollbar{display:none}
+.nav.ft{--ft:40px}.nav.fb{--fb:40px}
+.nav button{all:unset;flex:none;pointer-events:auto;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 10px;background:var(--pan);border:1px solid var(--cy2);font:600 13px Rajdhani,sans-serif;letter-spacing:.03em;color:var(--ink);text-transform:uppercase}
 .nav button:focus-visible{outline:2px solid var(--cy)}
 .nav button.on{flex-direction:column;justify-content:center;text-align:center;min-height:96px;background:linear-gradient(180deg,rgba(54,220,234,.22),rgba(54,220,234,.08));border-color:var(--cy);box-shadow:0 0 16px rgba(54,220,234,.35)}
 .nav svg{flex:none}
@@ -46,8 +49,8 @@
 .head{gap:10px;padding:8px 22px 8px 8px}
 .head .ic{width:44px;height:44px}
 .head h1{font-size:22px}.head p{font-size:13px;margin-top:4px}
-.nav{top:auto;bottom:8px;left:8px;right:8px;width:auto;flex-direction:row;gap:6px}
-.nav button,.nav button.on{flex:1;flex-direction:row;justify-content:center;min-height:44px;padding:6px}
+.nav{top:auto;bottom:8px;left:8px;right:8px;width:auto;flex-direction:row;gap:6px;padding:0;overflow:visible;-webkit-mask-image:none;mask-image:none}
+.nav button,.nav button.on{flex:1 1 0;flex-direction:row;justify-content:center;min-height:44px;padding:6px}
 .nav button span{display:none}
 .nav button.on svg{width:26px;height:26px}
 .co{padding:6px 10px 6px 6px;gap:8px}

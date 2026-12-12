@@ -1,5 +1,10 @@
 # Historia zmian
 
+## 2026-12-12 (11)
+- Paski przewijania w stylu HUD (ciemny tor, cyjanowy suwak) na całej stronie; w Firefoksie przez `scrollbar-color`.
+- Słowniczek wg orientacji ekranu: poziomo karty w rzędzie i przewijanie tylko w bok (także kółkiem myszy), pionowo karty jedna pod drugą i przewijanie tylko w dół. Na niskich ekranach poziomych karta szersza, miniatura obok opisu – treść mieści się bez ucinania (sprawdzone od 667×375 do 1600×900).
+- Lewe menu na niskich ekranach przewija się; przyciski płynnie znikają w gradiencie u góry i na dole, tylko po stronie, gdzie są schowane przyciski. Puste miejsce menu nie blokuje kliknięć w scenę.
+
 ## 2026-12-12 (10)
 - Paralaksa: kamera śledzi mysz w całym oknie (nie tylko nad sceną) i zawsze dochodzi do celu płynnie; po wyjściu kursora z okna (lub zdjęciu palca) wraca powoli na środek zamiast skakać.
 

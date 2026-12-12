@@ -35,18 +35,35 @@ function glClose() {
   gl.classList.remove('open'); setActive(active); glBtn.blur();
 }
 $('glx').onclick = glClose;
+// W układzie poziomym kółko myszy przewija rząd kart w bok
+const glRow = gl.querySelector('.gg');
+glRow.addEventListener('wheel', (e) => {
+  if (glRow.scrollWidth <= glRow.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+  glRow.scrollLeft += e.deltaY; e.preventDefault();
+}, { passive: false });
 gl.addEventListener('click', (e) => { if (e.target === gl) glClose(); });
 addEventListener('keydown', (e) => { if (e.key === 'Escape') glClose(); });
 
 buttons.forEach((b) => b.addEventListener('click', () => {
   if (b === glBtn) { glOpen(); return; }
   active = b; setActive(b);
+  b.scrollIntoView({ block: 'nearest' });
   const el = $(b.dataset.t);
   if (!el || b.dataset.t === 'view') return;
   el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   el.classList.add('pulse');
   setTimeout(() => el.classList.remove('pulse'), 1400);
 }));
+
+// Lewe menu na niskich ekranach przewija się; gradient u góry/dołu tylko tam, gdzie są schowane przyciski
+const nav = $('nav');
+const navFade = () => {
+  nav.classList.toggle('ft', nav.scrollTop > 2);
+  nav.classList.toggle('fb', nav.scrollTop + nav.clientHeight < nav.scrollHeight - 2);
+};
+nav.addEventListener('scroll', navFade, { passive: true });
+new ResizeObserver(navFade).observe(nav);
+buttons.forEach((b) => new ResizeObserver(navFade).observe(b)); // zaznaczony przycisk jest wyższy
 
 // Pełny ekran widoku mikroskopowego
 const fullscreen = () => {
