@@ -45,7 +45,9 @@ export function createGlossaryThumbs(modal, cells, variants, proteins) {
       { obj: new THREE.Mesh(variants.c2[1].geo, variants.c2[1].mat), d: 20, spin: (o, T) => o.rotation.set(.3, T * .5, 0) },
       { obj: new THREE.Mesh(variants.c2[2].geo, variants.c2[2].mat), d: 31, spin: (o, T) => o.rotation.set(.3, T * .5, 0) },
       // Albumina, globulina, fibrynogen – modele z przybliżonego osocza
+      // 7–9: białka, 10–12: granulocyty (neutrofil, eozynofil, bazofil)
       ...proteins.map((p, i) => ({ obj: new THREE.Mesh(p.geo, p.mat), balls: p.geo, ribbon: p.ribbon, d: [2.7, 3, 4.8][i], spin: (o, T) => o.rotation.set(.35, T * .5, i === 2 ? .3 : 0) })),
+      ...[3, 4, 5].map((j, n) => ({ obj: new THREE.Mesh(variants.c2[j].geo, variants.c2[j].mat), d: [27, 30, 27][n], spin: (o, T) => o.rotation.set(.3, T * .5, 0) })),
     ];
     items.forEach((it) => sc.add(it.obj));
     const cam = new THREE.PerspectiveCamera(30, 1, .5, 200);

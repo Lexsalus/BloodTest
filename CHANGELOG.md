@@ -1,5 +1,15 @@
 # Historia zmian
 
+## 2026-12-12 (33)
+- Wyniki: „Co może oznaczać taki układ wyników” – połączenia parametrów (niedokrwistość mikro-, makro- i normocytowa, małe/duże krwinki bez niedokrwistości, nadkrwistość, leukocytoza, leukopenia, mało- i nadpłytkowość, pancytopenia) z najczęstszymi przyczynami i dalszymi badaniami, bez procentów; źródła mp.pl i zalecenia dot. małopłytkowości rzekomej.
+- Wyniki: wydruk / zapis jako PDF (nagłówek z datą, ocena, interpretacja, źródła).
+- Scena według wyników: liczba erytrocytów, leukocytów i płytek tła proporcjonalna do wpisanych wartości; przycisk w prawym górnym rogu przywraca normę.
+- Granulocyty: neutrofil, eozynofil, bazofil w przełączniku leukocytu i w słowniczku (z widokiem SEM z modelu).
+- Krzepnięcie przy przybliżonym trombocycie: aktywacja płytki, sieć fibryny, erytrocyty w skrzepie.
+- Działanie bez internetu po pierwszej wizycie (service worker: najpierw sieć, kopia przy braku połączenia).
+- Przybliżenie: ostrość na przedniej powierzchni komórki; komórki tła omijają drogę kamery do celu.
+- Leukocyty bez regularnego falowania powierzchni (było widoczne jako kratka przy bliskim przybliżeniu). Ramka trombocytu/fibrynogenu niżej.
+
 ## 2026-12-12 (32)
 - Słowniczek, widok SEM: prawdziwe zdjęcia ze skaningowego mikroskopu elektronowego (wycinki, domena publiczna) dla erytrocytu, leukocytu, limfocytu i trombocytu (płytka aktywowana); retikulocyt i monocyt – obraz w stylu SEM z modelu 3D.
 - Styl SEM: ziarno bez wzoru pasów.

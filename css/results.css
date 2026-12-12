@@ -54,3 +54,33 @@
 .rsrc summary{cursor:pointer;min-height:32px;display:flex;align-items:center}
 .rsrc a{color:var(--cy)}
 @media(max-width:640px){.rf{grid-template-columns:minmax(0,1fr)}.rw{padding:14px}.res{padding:10px}.act{width:100%}}
+
+/* Co może oznaczać taki układ wyników */
+.rpat{margin-top:14px;padding-top:12px;border-top:1px solid rgba(54,220,234,.25)}
+.rpat h3{margin:0 0 4px;font:700 19px/1.1 Rajdhani,sans-serif;letter-spacing:.02em}
+.rpat .rpi{margin:0 0 10px;font-size:13px;color:var(--mut)}
+.rpat article{border:1px solid rgba(54,220,234,.22);background:rgba(0,0,0,.22);padding:10px 12px;margin-bottom:8px}
+.rpat article.urg{border-color:#ff4d5a;background:rgba(255,43,59,.1)}
+.rpat h4{margin:0 0 4px;font:700 16px/1.2 Rajdhani,sans-serif;display:flex;align-items:center;gap:6px}
+.rpat h4 svg{color:#ff4d5a;flex:none}
+.rpat p{margin:3px 0;font-size:14px;line-height:1.4}
+.rscene{margin:10px 0 0;padding:8px 10px;border-left:3px solid var(--cy);background:rgba(54,220,234,.08);font-size:13px}
+
+/* Wydruk / PDF oceny wyników: przed drukiem treść oceny jest kopiowana do #printArea (poza oknem – okno modalne
+   nie dzieli się na strony); drukuje się tylko ten blok */
+#printArea{display:none}
+@media print{
+html.print-res body>*:not(#printArea){display:none !important}
+html.print-res,html.print-res body{background:#fff !important;height:auto !important;overflow:visible !important}
+html.print-res #printArea{display:block;color:#000;font:12px/1.4 "Exo 2",system-ui,sans-serif}
+#printArea h1{font:700 20px/1.1 Rajdhani,sans-serif;margin:0 0 2px}
+#printArea .rph{margin:0 0 10px;color:#333}
+#printArea *{color:#000 !important;background:transparent !important;border-color:#999 !important;box-shadow:none !important}
+#printArea .rprt,#printArea .rscene{display:none !important}
+#printArea .ri,#printArea .rpat h4 svg{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+#printArea .lv-ok .ri{color:#1a8f4a !important}#printArea .lv-warn .ri{color:#c99700 !important}#printArea .lv-bad .ri,#printArea .rpat h4 svg{color:#d01e2e !important}
+#printArea li,#printArea article,#printArea .rsum{break-inside:avoid}
+#printArea a{text-decoration:none}
+#printArea a::after{content:" (" attr(href) ")";font-size:9px;word-break:break-all}
+#printArea h3{font:700 16px Rajdhani,sans-serif;margin:12px 0 4px}
+}

@@ -16,7 +16,7 @@ export function createZoom({ canvas, camera, featured, extra = [], onChange = ()
   const zd = new THREE.Vector3(), zc = new THREE.Vector3();
   const targets = [...featured, ...extra].filter((o) => RADIUS[o.id] && o.mesh); // extra: białka (o.parent – osocze)
   // Wygładzony cel kamery – przejście między elementami bez powrotu do widoku ogólnego
-  const sm = { pos: new THREE.Vector3(), d: 0, ready: false };
+  const sm = { pos: new THREE.Vector3(), d: 0, r: 0, ready: false };
 
   function set(z) {
     zoom = z;
@@ -54,15 +54,16 @@ export function createZoom({ canvas, camera, featured, extra = [], onChange = ()
     t = Math.min(1, Math.max(0, t + (zoom ? 1 : -1) * dt * .8));
     if (!zoom && t === 0) { last = null; sm.ready = false; }
     if (!last) return DEFAULT_FOCUS;
-    const d = (last.zr || RADIUS[last.id]) * 3.2; // zr – rozmiar bieżącego wariantu wyglądu
-    if (!sm.ready) { sm.pos.copy(last.pos); sm.d = d; sm.ready = true; }
+    const r = last.zr || RADIUS[last.id], d = r * 3.2; // zr – rozmiar bieżącego wariantu wyglądu
+    if (!sm.ready) { sm.pos.copy(last.pos); sm.d = d; sm.r = r; sm.ready = true; }
     const k = 1 - Math.exp(-dt * 2.5);   // przejście do innego elementu ≈ 1 s
-    sm.pos.lerp(last.pos, k); sm.d += (d - sm.d) * k;
+    sm.pos.lerp(last.pos, k); sm.d += (d - sm.d) * k; sm.r += (r - sm.r) * k;
     const e = t * t * (3 - 2 * t);
     zd.subVectors(sm.pos, pos).normalize();
     zc.copy(sm.pos).addScaledVector(zd, -sm.d);
     pos.lerp(zc, e); look.lerp(sm.pos, e);
-    return DEFAULT_FOCUS + (sm.d - DEFAULT_FOCUS) * e;
+    // ostrość na przedniej powierzchni elementu (widocznej), nie na jego środku
+    return DEFAULT_FOCUS + (sm.d - sm.r * .85 - DEFAULT_FOCUS) * e;
   }
 
   // Z podpisu elementu (klik lub klawiatura)

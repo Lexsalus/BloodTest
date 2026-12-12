@@ -34,6 +34,7 @@ export function createCallouts(view, svg, featured) {
   measure();
 
   return function draw(camera, fish = 0) {
+    if (!W || !H) return; // widok ukryty (np. wydruk) – brak wymiarów
     for (const it of items) {
       v3.copy(it.o.pos).project(camera);
       [v3.x, v3.y] = fisheyeNdc(v3.x, v3.y, fish, W / H); // przy „rybim oku” linie wskazują zniekształcone położenie

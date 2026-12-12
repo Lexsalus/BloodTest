@@ -1,6 +1,6 @@
 // Okno „Wprowadź wyniki badań”: formularz, ocena wartości względem zakresów (js/data/normy.js) i opis.
 // Wyniki nie są nigdzie wysyłane ani zapisywane – wszystko dzieje się w przeglądarce.
-import { PARAMS, SOURCES, HGB_MMOL_TO_GDL, fmtNum as fmt, fmtRange } from '../data/normy.js';
+import { PARAMS, PATTERNS, SOURCES, HGB_MMOL_TO_GDL, fmtNum as fmt, fmtRange } from '../data/normy.js';
 
 const $ = (id) => document.getElementById(id);
 const dlg = $('res'), form = $('resForm'), out = $('resOut');
@@ -70,15 +70,33 @@ function rangeFor(p) {
 function severe(p, v) {
   if (!p.severe || (v >= p.severe[0] && v <= p.severe[1])) return null;
   const low = v < p.severe[0];
-  return { lvl: 'bad', dir: low ? 'Znacznie obniżone' : 'Znacznie podwyższone', txt: `${low ? p.severeLow : p.severeHigh} ${low ? p.low : p.high}` };
+  return { side: low ? 'low' : 'high', lvl: 'bad', dir: low ? 'Znacznie obniżone' : 'Znacznie podwyższone', txt: `${low ? p.severeLow : p.severeHigh} ${low ? p.low : p.high}` };
 }
 function assess(p, v, [a, b]) {
   const sev = severe(p, v);
   if (sev) return sev;
-  if (v >= a && v <= b) return { lvl: 'ok', txt: 'W zakresie referencyjnym.' };
+  if (v >= a && v <= b) return { side: 'ok', lvl: 'ok', txt: 'W zakresie referencyjnym.' };
   const low = v < a;
-  return { lvl: 'warn', dir: low ? 'Poniżej normy' : 'Powyżej normy', txt: low ? p.low : p.high };
+  return { side: low ? 'low' : 'high', lvl: 'warn', dir: low ? 'Poniżej normy' : 'Powyżej normy', txt: low ? p.low : p.high };
 }
+
+// Wzorce z połączeń parametrów (normy.js – PATTERNS); z każdej grupy pierwszy pasujący, pancytopenia wyklucza
+// osobne opisy leukocytów i płytek
+function patterns(rows) {
+  const st = {}; for (const r of rows) if (r.side) st[r.p.id] = r.side;
+  const used = new Set(), out = [];
+  for (const P of PATTERNS) {
+    if (used.has(P.group) || !P.when(st)) continue;
+    used.add(P.group); if (P.group === 'pan') used.add('wbc').add('plt');
+    out.push({ ...P, causes: typeof P.causes === 'function' ? P.causes(st) : P.causes });
+  }
+  return out;
+}
+const patternHtml = (list) => !list.length ? '' : `
+  <section class="rpat"><h3>Co może oznaczać taki układ wyników</h3>
+  <p class="rpi">Na podstawie połączenia wpisanych parametrów. To możliwe przyczyny, od najczęstszych, a nie diagnoza – rozpoznanie wymaga lekarza, wywiadu i często dalszych badań.</p>
+  ${list.map((P) => `<article class="${P.urgent ? 'urg' : ''}"><h4>${P.urgent ? ICON.bad : ''}${esc(P.title)}</h4><p>${esc(P.text)}</p><p><b>Najczęstsze przyczyny:</b> ${esc(P.causes)}</p><p><b>Dalsze badania:</b> ${esc(P.next)}</p></article>`).join('')}
+  </section>`;
 
 const markInvalid = (el, on) => (on ? el.setAttribute('aria-invalid', 'true') : el.removeAttribute('aria-invalid'));
 
@@ -127,12 +145,30 @@ function evaluate(scroll = true) {
           ${r.lvl === 'ok' ? '' : `<p>${esc(r.txt)}</p>`}
         </div>
       </li>`).join('')}</ul>
+    ${patternHtml(patterns(rows))}
+    ${['rbc', 'wbc', 'plt'].some((id) => rows.some((r) => r.p.id === id)) ? '<p class="rscene">Scena w tle pokazuje teraz liczbę krwinek z Twoich wyników (erytrocyty, leukocyty i płytki – proporcjonalnie do normy). Przycisk ze strzałką w prawym górnym rogu sceny przywraca normę.</p>' : ''}
+    <div class="rbtn rprt"><button type="button" class="act ghost" id="resPrint">Drukuj / zapisz jako PDF</button></div>
     <p class="rdis">To narzędzie poglądowe, a nie diagnoza. ${rows.some((r) => r.rg.lab) ? 'Tam, gdzie wpisano zakres z wydruku, ocena opiera się na nim; progi znacznego odchylenia są stałe i obowiązują także wtedy.' : 'Zakresy referencyjne różnią się między laboratoriami – możesz wpisać zakresy ze swojego wydruku.'} Ocena dotyczy dorosłych; u dzieci i w ciąży obowiązują inne normy.</p>`;
+  // Scena w tle pokazuje liczebność krwinek z wyników (main.js – zdarzenie „wyniki”)
+  const val = (id) => { const r = rows.find((x) => x.p.id === id); return r ? r.v : null; };
+  const det = { rbc: val('rbc'), wbc: val('wbc'), plt: val('plt'), sex: sex() };
+  document.dispatchEvent(new CustomEvent('wyniki', { detail: det.rbc || det.wbc || det.plt ? det : null }));
   if (scroll) out.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
+// Wydruk (lub zapis do PDF w oknie drukowania): tylko ocena – nagłówek z datą, wyniki, interpretacja, źródła
+out.addEventListener('click', (e) => { if (e.target.id === 'resPrint') window.print(); });
+const printArea = document.createElement('div'); printArea.id = 'printArea'; document.body.append(printArea);
+addEventListener('beforeprint', () => {
+  if (!dlg.open || !out.innerHTML) return;
+  const when = new Date().toLocaleString('pl-PL', { dateStyle: 'long', timeStyle: 'short' });
+  printArea.innerHTML = `<h1>Analiza krwi – ocena wyników morfologii</h1><p class="rph">${esc(when)} · płeć: ${sex() === 'k' ? 'kobieta' : 'mężczyzna'}</p>${out.innerHTML}<h3>Źródła zakresów i opisów</h3><ul>${$('resSrc').innerHTML}</ul>`;
+  document.documentElement.classList.add('print-res');
+});
+addEventListener('afterprint', () => { document.documentElement.classList.remove('print-res'); printArea.innerHTML = ''; });
+
 form.addEventListener('submit', (e) => { e.preventDefault(); evaluate(); });
-form.addEventListener('reset', () => { clearTimeout(liveTimer); out.innerHTML = ''; setTimeout(() => { showRanges(); form.querySelectorAll('[aria-invalid]').forEach((e) => e.removeAttribute('aria-invalid')); }); });
+form.addEventListener('reset', () => { clearTimeout(liveTimer); out.innerHTML = ''; document.dispatchEvent(new CustomEvent('wyniki', { detail: null })); setTimeout(() => { showRanges(); form.querySelectorAll('[aria-invalid]').forEach((e) => e.removeAttribute('aria-invalid')); }); });
 
 // Okno modalne (<dialog>): fokus zostaje w oknie, Esc zamyka, po zamknięciu fokus wraca na przycisk menu
 $('resOpen').addEventListener('click', () => { dlg.showModal(); form.elements[PARAMS[0].id].focus(); });

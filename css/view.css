@@ -22,10 +22,12 @@
 .co b{display:block;font:700 22px/1 Rajdhani,sans-serif;letter-spacing:.02em}
 .co i{display:block;font-style:normal;color:var(--ink);font-size:15px;margin-top:2px}
 .co span{display:block;margin-top:8px;padding-top:6px;border-top:1px solid rgba(54,220,234,.2);color:#d5e3e8;font-size:14px;line-height:1.3}
-#c1,#c5{left:18%;top:max(12%,100px)}#c2,#c6{right:2.5%;top:max(15%,72px)}#c3,#c7{right:2.5%;top:46%}#c4{left:max(10%,172px);bottom:76px}
+#c1,#c5{left:18%;top:max(12%,100px)}#c2,#c6{right:2.5%;top:max(15%,72px)}#c3,#c7{right:2.5%;top:53%}#c4{left:max(10%,172px);bottom:76px}
 .scale{position:absolute;left:22px;bottom:18px;z-index:3;display:flex;align-items:flex-end;gap:22px}
 .fsb{all:unset;cursor:pointer;width:44px;height:44px;display:grid;place-items:center;background:var(--pan);border:1px solid var(--cy2)}
 .fsb:focus-visible{outline:2px solid var(--cy)}
+.fsb.on{border-color:var(--cy);box-shadow:0 0 12px rgba(54,220,234,.45)}
+.view.res-on .back{right:232px}
 .zoom{font-size:15px;padding-bottom:6px;border-bottom:1px solid var(--mut)}
 #bar{position:relative;height:30px;font-size:14px}
 #bar i{position:absolute;bottom:0;width:2px;height:10px;background:var(--ink)}
@@ -47,7 +49,7 @@
 .back:focus-visible{outline:2px solid var(--cy)}
 .back svg{color:var(--cy)}
 /* Przełącznik wyglądu przybliżonej komórki – pod przyciskiem „Wróć” */
-.vsw{position:absolute;left:0;top:0;z-index:4;display:flex;gap:6px;animation:bkin .3s ease}
+.vsw{position:absolute;left:0;top:0;z-index:4;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:calc(100% - 16px);animation:bkin .3s ease}
 .vsw[hidden]{display:none}
 .vsw button{all:unset;box-sizing:border-box;cursor:pointer;height:36px;padding:0 12px;display:flex;align-items:center;background:var(--pan);border:1px solid rgba(var(--seuaskbx),.45);font:600 15px Rajdhani,sans-serif;letter-spacing:.03em;color:var(--ink);text-transform:uppercase}
 .vsw button:hover{background:linear-gradient(rgba(54,220,234,.18),rgba(54,220,234,.18)),var(--pan)}
@@ -71,10 +73,10 @@
 .co{padding:6px 10px 6px 6px;gap:8px}
 .co span,.co i{display:none}.co b{font-size:16px}
 .co .th{width:38px;height:38px}.co .th svg{width:28px;height:28px}
-#c1,#c5{left:3%;top:max(17%,74px)}#c2,#c6{right:3%;top:max(24%,74px)}#c3,#c7{right:3%;top:54%}#c4{left:3%;bottom:108px}
+#c1,#c5{left:3%;top:max(17%,74px)}#c2,#c6{right:3%;top:max(24%,74px)}#c3,#c7{right:3%;top:59%}#c4{left:3%;bottom:108px}
 .scale{bottom:64px;left:12px}.zoom{display:none}
 .lic{bottom:66px}
-.back{top:auto;bottom:64px;right:12px}
+.back,.view.res-on .back{top:auto;bottom:64px;right:12px}
 }
 /* Pauza animacji */
 #pause .i-play,#pause[aria-pressed=true] .i-pause{display:none}
@@ -94,4 +96,4 @@
 /* Komunikat, gdy scena 3D się nie uruchomiła */
 .vfail{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;width:min(460px,calc(100% - 32px));padding:16px 18px;background:var(--pan);border:1px solid #ff3b47;box-shadow:0 0 18px rgba(255,59,71,.3);text-align:center;font-size:15px}
 @media(max-width:360px){.nav{gap:3px;left:6px;right:6px}.nav button,.nav button.on{padding:4px}.nav button svg,.nav button.on svg{width:20px;height:20px}}
-@media(max-width:480px){.fsg{gap:6px;right:10px;top:10px}.fsb{width:36px;height:36px}.fsb svg{width:19px;height:19px}.head{gap:8px;padding:8px 14px 8px 8px;max-width:calc(100% - 140px)}.head .ic{width:36px;height:36px;flex:none}.head h1{font-size:clamp(14px,4.4vw,20px);overflow-wrap:anywhere}.head p{font-size:11px;letter-spacing:.02em}.back{right:10px}.vsw button{height:34px;padding:0 9px;font-size:13px}}
+@media(max-width:480px){.fsg{gap:6px;right:10px;top:10px}.fsb{width:36px;height:36px}.fsb svg{width:19px;height:19px}.head{gap:8px;padding:8px 14px 8px 8px;max-width:calc(100% - 140px)}.head .ic{width:36px;height:36px;flex:none}.head h1{font-size:clamp(14px,4.4vw,20px);overflow-wrap:anywhere}.head p{font-size:11px;letter-spacing:.02em}.back{right:10px}.view.res-on .head{max-width:calc(100% - 182px)}.vsw button{height:34px;padding:0 9px;font-size:13px}}

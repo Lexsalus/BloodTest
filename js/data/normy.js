@@ -65,12 +65,87 @@ export const PARAMS = [
   },
 ];
 
+// „Co może oznaczać taki układ wyników” – połączenia parametrów (nie pojedyncze wartości). Przyczyny opisowo,
+// od najczęstszych, bez procentów: z samej morfologii nie da się policzyć prawdopodobieństwa choroby.
+// Podstawy: mp.pl (Interna – podział niedokrwistości wg MCV i retikulocytów; artykuły o MCV, niedokrwistości
+// aplastycznej, czerwienicy prawdziwej), zalecenia dot. rzekomej małopłytkowości zależnej od EDTA (PMC11493459).
+// s – stan parametru: 'low' | 'high' | 'ok' | undefined (nie wpisano). Pierwszy pasujący wzorzec z grupy wyklucza kolejne z tej grupy.
+const anemic = (s) => s.hgb === 'low' || (!s.hgb && (s.hct === 'low' || (!s.hct && s.rbc === 'low')));
+export const PATTERNS = [
+  { id: 'pan', group: 'pan', urgent: true, when: (s) => anemic(s) && s.wbc === 'low' && s.plt === 'low',
+    title: 'Obniżone wszystkie trzy linie krwinek (pancytopenia)',
+    text: 'Jednoczesny niedobór krwinek czerwonych, białych i płytek wymaga pilnej konsultacji lekarskiej.',
+    causes: 'Przyczyny bywają różne: znaczny niedobór witaminy B12 lub kwasu foliowego, działanie niektórych leków, infekcje wirusowe, powiększona śledziona, a także choroby szpiku.',
+    next: 'Lekarz zwykle zleca rozmaz krwi, retikulocyty, witaminę B12 i kwas foliowy, badania wątroby; czasem konsultację hematologiczną.' },
+  { id: 'micro', group: 'rbc', when: (s) => anemic(s) && s.mcv === 'low',
+    title: 'Niedokrwistość z małymi krwinkami (mikrocytowa)',
+    text: 'Niska hemoglobina razem z niskim MCV.',
+    causes: 'Najczęściej niedobór żelaza (np. przy obfitych miesiączkach, utracie krwi z przewodu pokarmowego, diecie ubogiej w żelazo). Rzadziej talasemia lub niedokrwistość chorób przewlekłych.',
+    next: 'Zwykle: ferrytyna, żelazo i TIBC, retikulocyty; zależnie od sytuacji szukanie źródła utraty krwi.' },
+  { id: 'macro', group: 'rbc', when: (s) => anemic(s) && s.mcv === 'high',
+    title: 'Niedokrwistość z dużymi krwinkami (makrocytowa)',
+    text: 'Niska hemoglobina razem z wysokim MCV.',
+    causes: 'Między innymi niedobór witaminy B12 lub kwasu foliowego, nadużywanie alkoholu, choroby wątroby, niedoczynność tarczycy, niektóre leki.',
+    next: 'Zwykle: witamina B12, kwas foliowy, TSH, badania wątroby, retikulocyty.' },
+  { id: 'normo', group: 'rbc', when: (s) => anemic(s) && s.mcv === 'ok',
+    title: 'Niedokrwistość z krwinkami prawidłowej wielkości (normocytowa)',
+    text: 'Niska hemoglobina przy prawidłowym MCV.',
+    causes: 'Między innymi świeża utrata krwi, choroby przewlekłe (np. zapalne, choroba nerek), nadmierny rozpad krwinek (hemoliza), wczesna faza niedoboru żelaza lub niedobory mieszane.',
+    next: 'Zwykle: retikulocyty, ferrytyna, kreatynina, bilirubina i LDH.' },
+  { id: 'anemia', group: 'rbc', when: (s) => anemic(s) && !s.mcv,
+    title: 'Cechy niedokrwistości',
+    text: 'Obniżone parametry krwinek czerwonych. Wpisz MCV, by zobaczyć, z jakim typem niedokrwistości wynik może się wiązać.',
+    causes: 'Najczęściej niedobór żelaza, witaminy B12 lub kwasu foliowego, utrata krwi albo choroby przewlekłe.',
+    next: 'Lekarz oceni pełną morfologię i zwykle zleci dalsze badania zależnie od typu niedokrwistości.' },
+  { id: 'microOnly', group: 'rbc', when: (s) => s.mcv === 'low' && s.hgb === 'ok',
+    title: 'Małe krwinki bez niedokrwistości',
+    text: 'Niskie MCV przy prawidłowej hemoglobinie.',
+    causes: 'Może to być wczesny niedobór żelaza (zapasy już maleją, hemoglobina jeszcze w normie) albo nosicielstwo talasemii.',
+    next: 'Zwykle: ferrytyna; przy prawidłowych zapasach żelaza – czasem badanie w kierunku talasemii.' },
+  { id: 'macroOnly', group: 'rbc', when: (s) => s.mcv === 'high' && s.hgb === 'ok',
+    title: 'Duże krwinki bez niedokrwistości',
+    text: 'Wysokie MCV przy prawidłowej hemoglobinie.',
+    causes: 'Między innymi alkohol, niektóre leki, początkowy niedobór witaminy B12 lub kwasu foliowego, choroby wątroby, niedoczynność tarczycy.',
+    next: 'Zwykle: witamina B12, kwas foliowy, TSH, badania wątroby.' },
+  { id: 'ery', group: 'rbcHigh', when: (s) => s.hgb === 'high' || s.hct === 'high',
+    title: 'Podwyższona hemoglobina lub hematokryt (nadkrwistość)',
+    text: 'Za dużo krwinek czerwonych w stosunku do objętości krwi.',
+    causes: (s) => 'Najczęściej odwodnienie (wtedy wynik wraca do normy po nawodnieniu). Także palenie papierosów, pobyt wysoko w górach, choroby płuc lub serca, bezdech senny. Rzadko choroba szpiku (czerwienica prawdziwa)'
+      + (s.wbc === 'high' && s.plt === 'high' ? ' – na nią może wskazywać zwłaszcza jednoczesne podwyższenie leukocytów i płytek, jak w tym wyniku.' : '.'),
+    next: 'Często najpierw powtórzenie badania po dobrym nawodnieniu; dalej m.in. pomiar wysycenia krwi tlenem, czasem erytropoetyna.' },
+  { id: 'wbcHigh', group: 'wbc', when: (s) => s.wbc === 'high',
+    title: 'Podwyższone leukocyty (leukocytoza)',
+    text: 'Więcej krwinek białych niż zwykle.',
+    causes: 'Najczęściej infekcja (zwłaszcza bakteryjna) lub stan zapalny. Także stres, duży wysiłek, palenie papierosów, ciąża, leki sterydowe. Rzadko choroby krwi – częściej przy bardzo wysokich wartościach.',
+    next: 'Zwykle rozmaz krwi (które krwinki białe przeważają) i CRP; ocena objawów.' },
+  { id: 'wbcLow', group: 'wbc', when: (s) => s.wbc === 'low',
+    title: 'Obniżone leukocyty (leukopenia)',
+    text: 'Mniej krwinek białych niż zwykle.',
+    causes: 'Często przejściowo po infekcji wirusowej. Także niektóre leki, choroby autoimmunologiczne, niedobory (np. witaminy B12), rzadziej choroby szpiku.',
+    next: 'Zwykle rozmaz krwi i powtórzenie morfologii po kilku tygodniach.' },
+  { id: 'pltLow', group: 'plt', when: (s) => s.plt === 'low',
+    title: 'Obniżone płytki (małopłytkowość)',
+    text: 'Mniej płytek krwi niż zwykle.',
+    causes: 'Między innymi infekcje wirusowe, leki, małopłytkowość immunologiczna, choroby wątroby. Bywa też fałszywie niski wynik: płytki zlepiają się w probówce z antykoagulantem EDTA (małopłytkowość rzekoma).',
+    next: 'Zwykle powtórzenie badania – przy podejrzeniu zlepiania na innym antykoagulancie (cytrynian) – i rozmaz krwi.' },
+  { id: 'pltHigh', group: 'plt', when: (s) => s.plt === 'high',
+    title: 'Podwyższone płytki (nadpłytkowość)',
+    text: 'Więcej płytek krwi niż zwykle.',
+    causes: (s) => 'Najczęściej odczynowo: stan zapalny lub infekcja, niedobór żelaza' + (s.mcv === 'low' ? ' (na który może wskazywać też niskie MCV w tym wyniku)' : '') + ', po krwawieniu lub usunięciu śledziony. Rzadko choroby szpiku.',
+    next: 'Zwykle CRP, ferrytyna i powtórzenie morfologii.' },
+];
+
 export const HGB_MMOL_TO_GDL = 1.611; // 1 mmol/l hemoglobiny (monomer) ≈ 1,611 g/dl
 
 export const SOURCES = [
   ['Morfologia krwi – mp.pl (Medycyna Praktyczna)', 'https://www.mp.pl/pacjent/badania_zabiegi/99884,morfologia-krwi'],
   ['Wartość diagnostyczna badania laboratoryjnego krwi – zpe.gov.pl', 'https://zpe.gov.pl/a/przeczytaj/DKHdk0im9'],
   ['Kryteria przeglądu morfologii (ISLH) – PMC', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5693276/table/tbl0010'],
+  ['Podział niedokrwistości wg MCV – Interna mp.pl', 'https://www.mp.pl/interna/table/B16.15.1-1.'],
+  ['MCV – co oznacza wynik – mp.pl', 'https://www.mp.pl/pacjent/badania_zabiegi/341391,mcv-badanie-krwi-co-to-normy-przyczyny-podwyzszonego-mcv-i-ponizej-normy'],
+  ['Niedokrwistość aplastyczna (pancytopenia) – mp.pl', 'https://www.mp.pl/pacjent/hematologia/choroby/302676,niedokrwistosc-aplastyczna'],
+  ['Czerwienica prawdziwa – mp.pl', 'https://www.mp.pl/pacjent/hematologia/choroby/170462,czerwienica-prawdziwa'],
+  ['Małopłytkowość rzekoma zależna od EDTA – zalecenia (PMC)', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC11493459/'],
   ['Wartości krytyczne w hematologii – przykład listy laboratoryjnej (Avera)', 'https://www.avera.org/app/files/public/cf2d4c33-2a35-412b-b0f8-6650ba3460a4/A_Comprehensive%20Avera%20Critical%20Values%20List_072823-final.pdf'],
 ];
 

@@ -6,12 +6,13 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { createCells, createVariants } from './scene/cells.js';
+import { createCells, createVariants, createGranulocytes } from './scene/cells.js';
 import { createFlow } from './scene/flow.js';
 import { createPlasma } from './scene/plasma.js';
 import { createProteins, createPlasmaModels } from './scene/proteins.js';
 import { createFisheyePass } from './scene/fisheye.js';
 import { createCuller } from './scene/cull.js';
+import { createClot } from './scene/clot.js';
 import { createCallouts } from './scene/callouts.js';
 import { createZoom, DEFAULT_FOCUS } from './scene/zoom.js';
 import { createGlossaryThumbs } from './scene/glossary-thumbs.js';
@@ -82,6 +83,8 @@ const proteins = createProteins(scene, LOW ? { alb: 90, glob: 60, fib: 16 } : un
 const variants = createVariants(cells);
 const plasmaModels = createPlasmaModels(scene, proteins.kinds);
 plasmaModels.items.forEach((o) => { o.hide = true; o.parent = featured[3]; });
+variants.c2.push(...createGranulocytes(cells)); // po modelach białek – ich kształt bez zmian
+const clot = createClot(scene, cells, featured[2]); // krzepnięcie przy przybliżonym trombocycie
 progress(75, 'Przygotowywanie oświetlenia i efektów…');
 await tick();
 
@@ -157,6 +160,12 @@ const STYLES = [{ k: 'kulki', name: 'Kulki', tip: 'Model poglądowy z kulek' },
 let style = 0;
 // Leukocyt: bez przycisku „ogólny” – ponowne kliknięcie wybranego wariantu wraca do modelu ogólnego.
 function showVariants(z) {
+  if (!z || z.id !== 'c3') clot.stop();
+  if (z && z.id === 'c3') { // trombocyt: przycisk animacji krzepnięcia
+    vsw.hidden = false; vsw.dataset.id = 'c3';
+    vsw.innerHTML = `<button type="button" data-i="clot" data-tip="Animacja krzepnięcia: aktywacja płytki, nici fibryny i erytrocyty wyłapane w skrzep">${clot.active() ? 'Powtórz krzepnięcie' : 'Pokaż krzepnięcie'}</button>`;
+    placeVariants(); return;
+  }
   const plasma = z && PLASMA.includes(z.id), list = plasma ? STYLES : z && variants[z.id], cur = plasma ? style : z && chosen[z.id];
   vsw.hidden = !list;
   if (!list) return;
@@ -176,6 +185,7 @@ function placeVariants() {
 new ResizeObserver(placeVariants).observe(view);
 vsw.addEventListener('click', (e) => {
   const b = e.target.closest('button[data-i]'); if (!b) return;
+  if (b.dataset.i === 'clot') { clot.stop(); clot.start(); b.textContent = 'Powtórz krzepnięcie'; dirty = true; placeVariants(); return; }
   if (vsw.dataset.id === 'c4') { // styl modeli białek
     style = +b.dataset.i; plasmaModels.setStyle(STYLES[style].k); dirty = true;
     vsw.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b));
@@ -201,6 +211,22 @@ backBtn.addEventListener('click', () => zoom.reset());
 const renderThumbs = createGlossaryThumbs(document.getElementById('gl'), cells, variants,
   plasmaModels.items.map((o, i) => ({ geo: o.mesh.geometry, mat: proteins.kinds[i].mat, ribbon: () => plasmaModels.ribbon(i) }))); // jaśniejszy materiał z tła – miniatury nie mają złotego światła osocza
 
+// Scena wg wpisanych wyników: liczba erytrocytów, leukocytów i płytek tła proporcjonalna do wyniku / środka normy
+const resBtn = document.getElementById('resScene');
+const MID = { rbc: { k: 4.35, m: 4.8 }, wbc: 7, plt: 275 }; // środki zakresów z normy.js
+const clampK = (x) => Math.max(.15, Math.min(3, x));
+document.addEventListener('wyniki', (e) => {
+  const d = e.detail, k = {};
+  if (d) {
+    if (d.rbc) k.rbc = clampK(d.rbc / MID.rbc[d.sex]);
+    if (d.wbc) k.wbc = clampK(d.wbc / MID.wbc);
+    if (d.plt) k.plt = clampK(d.plt / MID.plt);
+  }
+  flow.setDensity(k); dirty = true;
+  resBtn.hidden = !d; view.classList.toggle('res-on', !!d);
+});
+resBtn.addEventListener('click', () => { flow.setDensity({}); resBtn.hidden = true; view.classList.remove('res-on'); dirty = true; });
+
 // Pauza: przycisk w prawym górnym rogu; przy systemowym „ogranicz ruch” animacja startuje wstrzymana
 const pauseBtn = document.getElementById('pause');
 let paused = reduceMotion.matches;
@@ -218,6 +244,8 @@ pauseBtn.hidden = false; // przycisk pokazywany dopiero, gdy scena działa
 // Pętla
 const clock = new THREE.Clock(), camPos = new THREE.Vector3(), look = new THREE.Vector3();
 let T = 0, lastKey = '', plasmaF = 0;
+// Przy przybliżeniu komórki tła i białka omijają też korytarz kamera → cel (kula na środku odcinka), żeby nic nie zasłoniło celu
+const corridor = { pos: new THREE.Vector3(), rad: 0 }, avoid = [...featured, corridor];
 const FISH = .5; // siła „rybiego oka” (środek kadru powiększony 2×)
 function frame() {
   const raw = Math.min(clock.getDelta(), .05), dt = paused ? 0 : raw; // w pauzie czas sceny stoi
@@ -240,9 +268,13 @@ function frame() {
     o.pos.x += Math.sin(T * .5 + o.ph) * .45; o.pos.y += Math.sin(T * .37 + o.ph * 2) * .35; o.pos.z += Math.cos(T * .3 + o.ph) * .4;
     if (o.mesh) { o.mesh.position.copy(o.pos); o.mesh.rotation.set(o.rot[0] + Math.sin(T * .3 + o.ph) * .12, o.rot[1] + T * o.spin, o.rot[2] + Math.cos(T * .25) * .08); }
   }
-  flow.update(dt, T, featured, culler.sees);
+  const zc = zoom.info();
+  corridor.pos.copy(camera.position).lerp(look, .5);
+  corridor.rad = zc.id && zc.e > 0 ? camera.position.distanceTo(look) * .5 * zc.e - 3 : -999;
+  flow.update(dt, T, avoid, culler.sees);
   plasma.update(T);
-  proteins.update(dt, T, featured, culler.sees);
+  proteins.update(dt, T, avoid, culler.sees);
+  clot.update(dt);
   plasmaModels.update(T, featured[3].pos, plasmaF);
   // Przybliżone osocze: ramki erytrocytu, leukocytu i trombocytu zastępują ramki albuminy, globulin i fibrynogenu
   const pz = plasmaF > .5;
