@@ -32,3 +32,7 @@
 .gsw{all:unset;box-sizing:border-box;cursor:pointer;flex:none;width:40px;height:100%;display:grid;place-items:center;font:700 34px/1 Rajdhani,sans-serif;color:#ff8a92;text-shadow:0 0 10px rgba(255,43,59,.7)}
 .gsw:hover{color:#fff}
 .gsw:focus-visible{outline:2px solid #fff;outline-offset:-4px}
+.unk{color:#ffc531;font-weight:700}
+.cnote{margin:2px 0 0;font-size:12px;line-height:1.4;color:var(--mut)}
+.bg .val{white-space:nowrap}
+@media(max-width:400px){.bg .val{font-size:30px}.bg .ic{width:54px}.gsw{width:30px}}

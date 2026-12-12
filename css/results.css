@@ -4,8 +4,11 @@
 .act:hover{background:rgba(54,220,234,.25)}
 .act:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .act.ghost{background:transparent;border-color:var(--cy2);box-shadow:none}
-.res{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:20px;background:rgba(2,6,9,.55)}
-.res[hidden]{display:none}
+.res{position:fixed;inset:0;width:auto;height:auto;max-width:none;max-height:none;margin:0;border:0;color:var(--ink);font:inherit;place-items:center;padding:20px;background:rgba(2,6,9,.55)}
+.res[open]{display:grid}
+.res::backdrop{background:transparent}
+.rfv input[aria-invalid],.rfl input[aria-invalid]{border-color:#ffc531;box-shadow:0 0 0 1px #ffc531}
+.rpart{margin:8px 0 0;font-size:13px;color:var(--mut)}
 .rw{width:min(880px,100%);max-height:calc(100dvh - 40px);display:flex;flex-direction:column;background:rgba(5,15,21,.94);padding:18px 22px 20px}
 .rw header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
 .rw h2{margin:0;font:700 26px/1 Rajdhani,sans-serif;letter-spacing:.03em}

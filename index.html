@@ -71,6 +71,10 @@
 // Pasek postępu ekranu startowego; main.js zgłasza kolejne etapy przez window.splashProgress
 window.splashProgress=function(p,label,err){var b=document.getElementById('spb');if(!b)return;b.style.transform='scaleX('+p/100+')';document.getElementById('spp').textContent=Math.round(p)+'%';if(label)document.getElementById('spl').textContent=label;if(err)document.getElementById('splash').classList.add('err')};
 splashProgress(8,'Wczytywanie biblioteki 3D…');
+// Chowa ekran startowy (bez polegania na transitionend – przy ograniczeniu ruchu przejścia są wyłączone)
+window.hideSplash=function(){var sp=document.getElementById('splash');if(!sp)return;sp.classList.add('done');setTimeout(function(){sp.remove()},900)};
+// Scena 3D się nie uruchomiła: komunikat w widoku, ekran startowy znika, reszta strony działa
+window.sceneFailed=function(msg){splashProgress(100,msg,true);var v=document.getElementById('view');if(v&&!v.querySelector('.vfail')){var d=document.createElement('div');d.className='vfail';d.setAttribute('role','alert');d.textContent=msg+' Pozostałe części strony – wyniki badań, grupa krwi, słowniczek – działają.';v.append(d)}setTimeout(hideSplash,2500)};
 if(matchMedia('(pointer:coarse)').matches)document.getElementById('sph').textContent='Dotknij opisanej komórki, by ją przybliżyć. Przycisk „Wróć” przywraca widok.';
 </script>
 <div class="app">
@@ -91,13 +95,14 @@ if(matchMedia('(pointer:coarse)').matches)document.getElementById('sph').textCon
  </nav>
  <button class="back" id="back" hidden data-tip="Wróć do widoku ogólnego (Esc)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10 6l-6 6 6 6M4 12h16"/></svg>Wróć</button>
  <div class="fsg">
+  <button class="fsb" id="pause" aria-pressed="false" aria-label="Wstrzymaj animację" data-tip="Wstrzymaj animację"><svg class="i-pause" width="22" height="22" viewBox="0 0 24 24" fill="#e8f4f8"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg><svg class="i-play" width="22" height="22" viewBox="0 0 24 24" fill="#36dcea"><path d="M7 4l13 8-13 8z"/></svg></button>
   <button class="fsb" id="fsScene" aria-label="Pełny ekran – tylko scena" data-tip="Pełny ekran – tylko scena (bez prawej kolumny i menu)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#e8f4f8" stroke-width="2"><path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5"/><circle cx="12" cy="12" r="3.2" fill="#36dcea" stroke="none"/></svg></button>
   <button class="fsb" id="fsPage" aria-label="Pełny ekran – cała strona" data-tip="Pełny ekran – cała strona (jak F11)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#e8f4f8" stroke-width="2"><rect x="2.5" y="4" width="19" height="16" rx="1"/><path d="M2.5 8h19"/><path d="M8 16v-4h4M16 12v4h-4" stroke="#36dcea"/></svg></button>
  </div>
 
- <div class="co" id="c1" data-tip="Kliknij tę komórkę w scenie, by ją przybliżyć"><div class="th"><svg width="44" height="44"><use href="#i-rbc"/></svg></div><div><b class="r">ERYTROCYT</b><i>(czerwona krwinka)</i><span>Transport tlenu (O<sub>2</sub>)<br>i dwutlenku węgla (CO<sub>2</sub>)</span></div></div>
- <div class="co" id="c2" data-tip="Kliknij tę komórkę w scenie, by ją przybliżyć"><div class="th"><svg width="44" height="44"><use href="#i-wbc"/></svg></div><div><b class="r">LEUKOCYT</b><i>(biała krwinka)</i><span>Obrona immunologiczna<br>(zwalczanie infekcji)</span></div></div>
- <div class="co" id="c3" data-tip="Kliknij tę komórkę w scenie, by ją przybliżyć"><div class="th"><svg width="44" height="44"><use href="#i-plt"/></svg></div><div><b class="r">TROMBOCYT</b><i>(płytka krwi)</i><span>Krzepnięcie krwi<br>(hemostaza)</span></div></div>
+ <div class="co" id="c1" data-tip="Kliknij, by przybliżyć tę komórkę"><div class="th"><svg width="44" height="44"><use href="#i-rbc"/></svg></div><div><b class="r">ERYTROCYT</b><i>(czerwona krwinka)</i><span>Transport tlenu (O<sub>2</sub>)<br>i dwutlenku węgla (CO<sub>2</sub>)</span></div></div>
+ <div class="co" id="c2" data-tip="Kliknij, by przybliżyć tę komórkę"><div class="th"><svg width="44" height="44"><use href="#i-wbc"/></svg></div><div><b class="r">LEUKOCYT</b><i>(biała krwinka)</i><span>Obrona immunologiczna<br>(zwalczanie infekcji)</span></div></div>
+ <div class="co" id="c3" data-tip="Kliknij, by przybliżyć tę komórkę"><div class="th"><svg width="44" height="44"><use href="#i-plt"/></svg></div><div><b class="r">TROMBOCYT</b><i>(płytka krwi)</i><span>Krzepnięcie krwi<br>(hemostaza)</span></div></div>
  <div class="co" id="c4" data-tip="Osocze – płynna część krwi, w której płyną komórki"><div class="th"><svg class="glow-g" width="40" height="44"><use href="#i-plasma"/></svg></div><div><b class="r">OSOCZE</b><i>(plazma)</i><span>Płynna część krwi<br>(≈ 55% objętości)<br>Transport składników<br>odżywczych, hormonów,<br>białek i elektrolitów</span></div></div>
 
  <div class="scale">
@@ -105,17 +110,17 @@ if(matchMedia('(pointer:coarse)').matches)document.getElementById('sph').textCon
   <div id="bar" data-tip="Podziałka 10 µm – liczona dla odległości opisanego erytrocytu"></div>
  </div>
  <p class="lic">© 2026 Lexsalus · <a href="LICENSE">Licencja</a></p>
-<div class="gl" id="gl" role="dialog" aria-modal="true" aria-labelledby="glt">
+<dialog class="gl" id="gl" aria-labelledby="glt">
  <div class="gw hud">
   <header><h2 class="r" id="glt">SŁOWNICZEK</h2><button class="gx" id="glx" aria-label="Zamknij" data-tip="Zamknij słowniczek (Esc)">✕</button></header>
   <div class="gg">
-   <div class="gc"><canvas id="gt0" width="400" height="400"></canvas><p class="note">Wizualizacja poglądowa (model 3D), nie zdjęcie mikroskopowe.</p><div><b>ERYTROCYT</b><i>czerwona krwinka</i><ul><li>Dwuwklęsły krążek o średnicy ok. 7–8 µm, bez jądra.</li><li>Zawiera hemoglobinę, która wiąże tlen.</li><li>Transportuje tlen (O<sub>2</sub>) i dwutlenek węgla (CO<sub>2</sub>).</li><li>Liczebność: 4,2 – 5,9 mln/µl.</li></ul></div></div>
-   <div class="gc"><canvas id="gt1" width="400" height="400"></canvas><p class="note">Wizualizacja poglądowa (model 3D), nie zdjęcie mikroskopowe.</p><div><b>LEUKOCYT</b><i>biała krwinka</i><ul><li>Komórka z jądrem, ok. 7–20 µm, zależnie od rodzaju.</li><li>Ma pofałdowaną powierzchnię błony.</li><li>Odpowiada za obronę immunologiczną (zwalczanie infekcji).</li><li>Liczebność: 4 – 10 tys./µl.</li></ul></div></div>
-   <div class="gc"><canvas id="gt2" width="400" height="400"></canvas><p class="note">Wizualizacja poglądowa (model 3D), nie zdjęcie mikroskopowe.</p><div><b>TROMBOCYT</b><i>płytka krwi</i><ul><li>Fragment komórki (megakariocytu) bez jądra, ok. 2–3 µm.</li><li>Po aktywacji wypuszcza wypustki.</li><li>Bierze udział w krzepnięciu krwi (hemostaza).</li><li>Liczebność: 150 – 400 tys./µl.</li></ul></div></div>
+   <div class="gc"><canvas id="gt0" width="400" height="400"></canvas><p class="note">Wizualizacja poglądowa (model 3D), nie zdjęcie mikroskopowe.</p><div><b>ERYTROCYT</b><i>czerwona krwinka</i><ul><li>Dwuwklęsły krążek o średnicy ok. 7–8 µm, bez jądra.</li><li>Zawiera hemoglobinę, która wiąże tlen.</li><li>Transportuje tlen (O<sub>2</sub>) i dwutlenek węgla (CO<sub>2</sub>).</li><li data-norm="rbc"></li></ul></div></div>
+   <div class="gc"><canvas id="gt1" width="400" height="400"></canvas><p class="note">Wizualizacja poglądowa (model 3D), nie zdjęcie mikroskopowe.</p><div><b>LEUKOCYT</b><i>biała krwinka</i><ul><li>Komórka z jądrem, ok. 7–20 µm, zależnie od rodzaju.</li><li>Ma pofałdowaną powierzchnię błony.</li><li>Odpowiada za obronę immunologiczną (zwalczanie infekcji).</li><li data-norm="wbc"></li></ul></div></div>
+   <div class="gc"><canvas id="gt2" width="400" height="400"></canvas><p class="note">Wizualizacja poglądowa (model 3D), nie zdjęcie mikroskopowe.</p><div><b>TROMBOCYT</b><i>płytka krwi</i><ul><li>Fragment komórki (megakariocytu) bez jądra, ok. 2–3 µm.</li><li>Po aktywacji wypuszcza wypustki.</li><li>Bierze udział w krzepnięciu krwi (hemostaza).</li><li data-norm="plt"></li></ul></div></div>
    <div class="gc"><canvas id="gt3" width="400" height="400"></canvas><p class="note">Wizualizacja poglądowa, nie zdjęcie mikroskopowe. W rzeczywistości osocze to przejrzysty, jasnożółty płyn.</p><div><b>OSOCZE</b><i>plazma</i><ul><li>Płynna część krwi, ok. 55% jej objętości.</li><li>W ok. 90% to woda; reszta to białka (albuminy, globuliny, fibrynogen), elektrolity, glukoza i hormony.</li><li>Transportuje składniki odżywcze, hormony, białka i elektrolity oraz produkty przemiany materii.</li><li>Zawiera fibrynogen (krzepnięcie) i przeciwciała (odporność).</li></ul></div></div>
   </div>
  </div>
-</div>
+</dialog>
 </section>
 
 <aside class="side">
@@ -136,6 +141,7 @@ if(matchMedia('(pointer:coarse)').matches)document.getElementById('sph').textCon
   <div class="cmp" data-tip="Zgodność krwinek w układach AB0 i Rh. Przed każdym przetoczeniem wykonuje się próbę zgodności">
    <div><span>Może przyjąć krwinki od:</span><ul id="gFrom"></ul></div>
    <div><span>Może oddać krwinki:</span><ul id="gTo"></ul></div>
+   <p class="cnote">Uproszczenie: tylko układy AB0 i RhD, dla krwinek czerwonych. Przed każdym przetoczeniem wykonuje się próbę zgodności.<span id="gAntiD"></span></p>
   </div>
  </div>
  <div class="card hud" id="p-sklad">
@@ -154,7 +160,7 @@ if(matchMedia('(pointer:coarse)').matches)document.getElementById('sph').textCon
 </div>
 
 
-<div class="res" id="res" role="dialog" aria-modal="true" aria-labelledby="rest" hidden>
+<dialog class="res" id="res" aria-labelledby="rest">
  <div class="rw hud">
   <header><h2 class="r" id="rest">WYNIKI BADAŃ</h2><button class="gx" id="resClose" aria-label="Zamknij" data-tip="Zamknij (Esc)">✕</button></header>
   <div class="rb">
@@ -172,10 +178,10 @@ if(matchMedia('(pointer:coarse)').matches)document.getElementById('sph').textCon
    <details class="rsrc"><summary>Źródła zakresów i opisów</summary><ul id="resSrc"></ul></details>
   </div>
  </div>
-</div>
+</dialog>
 <script type="module" src="js/ui/panels.js"></script>
 <script type="module" src="js/ui/tooltips.js"></script>
 <script type="module" src="js/ui/results.js"></script>
-<script type="module" src="js/main.js" onerror="splashProgress(100,'Nie udało się wczytać animacji 3D. Odśwież stronę.',true)"></script>
+<script type="module" src="js/main.js" onerror="sceneFailed('Nie udało się wczytać animacji 3D. Odśwież stronę.')"></script>
 </body>
 </html>

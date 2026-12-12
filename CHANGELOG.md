@@ -1,5 +1,20 @@
 # Historia zmian
 
+## 2026-12-12 (20) – poprawki z zewnętrznego przeglądu kodu
+- Ocena wyników: stałe progi znacznego odchylenia sprawdzane przed zakresem – zakres z wydruku nie może już „zazielenić” np. hemoglobiny 5,5 g/dl.
+- Błędne pole nie ukrywa ocen pozostałych wyników: pole zaznaczone, komunikat i „ocena częściowa”.
+- Podpowiedź zakresu w jednostce wyniku (HGB w mmol/l przeliczona); ocena odświeża się sama po każdej zmianie w formularzu.
+- Hematokryt powyżej 100 % (także w zakresie z wydruku) odrzucany.
+- Grupa krwi: anty-D przy Rh− jako „?*” z widocznym wyjaśnieniem; widoczna informacja, że zgodność to uproszczenie AB0/RhD dla krwinek czerwonych.
+- Okna słowniczka i wyników jako natywne `<dialog>` (fokus zostaje w oknie, tło nieaktywne, po zamknięciu fokus wraca na przycisk); podpowiedzi widoczne w oknach.
+- Przycisk pauzy animacji; przy systemowym „ogranicz ruch” scena startuje wstrzymana. W pauzie klatki rysowane tylko przy zmianie.
+- Podziałka: długość 10/5/2/1 µm dobierana do miejsca (etykiety zawsze zgodne), ukryta w trybie zbliżenia.
+- Podpisy erytrocytu, leukocytu i trombocytu przybliżają swoją komórkę (mysz i klawiatura: Tab + Enter).
+- Gdy biblioteka 3D się nie wczyta lub brak WebGL: komunikat w widoku, ekran startowy znika, reszta strony działa. Ekran startowy usuwany także przy ograniczeniu ruchu.
+- Telefony do 320 px: menu i nagłówek mieszczą się, nazwa grupy krwi w jednej linii.
+- Shader osocza: `smoothstep` z rosnącymi granicami (przenośność GLSL ES).
+- Słowniczek: liczebność krwinek z tych samych norm co panel i formularz.
+
 ## 2026-12-12 (19)
 - Ramka „Erytrocyt” zawsze pod nagłówkiem, a „Leukocyt” pod przyciskami pełnego ekranu (minimalny odstęp od góry na niskich ekranach i przy powiększeniu strony).
 - Ramka „Osocze” przypięta od dołu – zawsze nad podziałką µm.

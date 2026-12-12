@@ -27,7 +27,7 @@ const LOW = matchMedia('(max-width:700px), (pointer:coarse)').matches;
 // Renderer
 let renderer;
 try { renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); }
-catch (e) { progress(100, 'Ta przeglądarka nie obsługuje WebGL – animacja 3D jest niedostępna.', true); throw e; }
+catch (e) { window.sceneFailed('Ta przeglądarka nie obsługuje WebGL – animacja 3D jest niedostępna.'); throw e; }
 renderer.setPixelRatio(Math.min(devicePixelRatio, LOW ? 1.25 : 1.5));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.0;
@@ -85,6 +85,7 @@ composer.addPass(new OutputPass());
 
 // Rozmiar widoku, pozycje opisanych komórek, podziałka µm
 const camBase = new THREE.Vector3(0, 0, 0);
+let dirty = true; // wymuszenie narysowania klatki (np. po zmianie rozmiaru) – ważne w pauzie
 const SMALL = matchMedia('(max-width:700px)'); // na wąskim ekranie część celów odnośników leży gdzie indziej
 const linesEl = document.getElementById('lines');
 function layout() {
@@ -100,10 +101,13 @@ function layout() {
   }
   plasma.resize(renderer.getPixelRatio(), h);
   // 1 jednostka sceny = 1 µm; podziałka liczona dla odległości opisanego erytrocytu
+  // Długość belki: największa z 10 / 5 / 2 / 1 µm, która mieści się w 35% szerokości – etykiety zawsze zgodne z długością
   const pxPerUm = h / (2 * featured[0].dist * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
-  const L = Math.min(10 * pxPerUm, w * .35), k = L / 10, bar = document.getElementById('bar');
-  bar.style.width = L + 'px';
-  bar.innerHTML = `<s></s>${[0, 5, 10].map((u) => `<i style="left:${u * k - 1}px"></i><em style="left:${u * k}px">${u === 0 ? '0' : u + ' µm'}</em>`).join('')}`;
+  const len = [10, 5, 2, 1].find((u) => u * pxPerUm <= w * .35) || 1, k = pxPerUm, bar = document.getElementById('bar');
+  bar.style.width = len * k + 'px';
+  bar.dataset.tip = `Podziałka ${len} µm – liczona dla odległości opisanego erytrocytu`;
+  bar.innerHTML = `<s></s>${[0, len / 2, len].map((u) => `<i style="left:${u * k - 1}px"></i><em style="left:${u * k}px">${u === 0 ? '0' : String(u).replace('.', ',') + ' µm'}</em>`).join('')}`;
+  dirty = true;
   linesEl.setAttribute('viewBox', `0 0 ${w} ${h}`);
 }
 new ResizeObserver(layout).observe(view);
@@ -123,20 +127,42 @@ addEventListener('blur', () => mouseTarget.set(0, 0));
 
 const drawCallouts = createCallouts(view, linesEl, featured);
 const backBtn = document.getElementById('back');
-const zoom = createZoom({ canvas: renderer.domElement, camera, featured, onChange: (on) => { backBtn.hidden = !on; } });
+const zoom = createZoom({ canvas: renderer.domElement, camera, featured, onChange: (on) => { backBtn.hidden = !on; view.classList.toggle('zoomed', on); } });
+// Podpisy erytrocytu, leukocytu i trombocytu przybliżają swoją komórkę (mysz i klawiatura)
+for (const o of featured.slice(0, 3)) {
+  const el = document.getElementById(o.id);
+  el.tabIndex = 0; el.setAttribute('role', 'button');
+  el.setAttribute('aria-label', 'Przybliż: ' + el.querySelector('b').textContent.toLowerCase());
+  el.addEventListener('click', () => zoom.zoomTo(o.id));
+  el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); zoom.zoomTo(o.id); } });
+}
 backBtn.addEventListener('click', () => zoom.reset());
 const renderThumbs = createGlossaryThumbs(document.getElementById('gl'), cells);
 
+// Pauza: przycisk w prawym górnym rogu; przy systemowym „ogranicz ruch” animacja startuje wstrzymana
+const pauseBtn = document.getElementById('pause'), reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let paused = reduceMotion.matches;
+function setPaused(on) {
+  paused = on; dirty = true;
+  pauseBtn.setAttribute('aria-pressed', on);
+  pauseBtn.dataset.tip = on ? 'Wznów animację' : 'Wstrzymaj animację';
+  pauseBtn.setAttribute('aria-label', pauseBtn.dataset.tip);
+}
+pauseBtn.addEventListener('click', () => setPaused(!paused));
+reduceMotion.addEventListener('change', () => setPaused(reduceMotion.matches));
+setPaused(paused);
+
 // Pętla
 const clock = new THREE.Clock(), camPos = new THREE.Vector3(), look = new THREE.Vector3();
-let T = 0;
+let T = 0, lastKey = '';
 function frame() {
-  const dt = Math.min(clock.getDelta(), .05); T += dt;
+  const raw = Math.min(clock.getDelta(), .05), dt = paused ? 0 : raw; // w pauzie czas sceny stoi
+  T += dt;
 
-  mouse.lerp(mouseTarget, 1 - Math.exp(-dt * 2.5)); // płynne dochodzenie (≈ 0,4 s), niezależne od liczby klatek
+  mouse.lerp(mouseTarget, 1 - Math.exp(-raw * 2.5)); // płynne dochodzenie (≈ 0,4 s), niezależne od liczby klatek
   camPos.set(camBase.x + Math.sin(T * .13) * .8 + mouse.x * 1.2, camBase.y + Math.sin(T * .17) * .5 - mouse.y * .8, camBase.z);
   look.set(mouse.x * 1.5, -mouse.y, -40);
-  bokeh.uniforms.focus.value = zoom.apply(dt, camPos, look);
+  bokeh.uniforms.focus.value = zoom.apply(raw, camPos, look); // przybliżanie działa także w pauzie
   camera.position.copy(camPos); camera.lookAt(look);
 
   for (const o of featured) {
@@ -148,8 +174,13 @@ function frame() {
   plasma.update(T);
   gold.intensity = 900 + Math.sin(T * 1.3) * 120;
 
-  composer.render();
-  drawCallouts(camera);
+  // W pauzie klatka jest rysowana tylko, gdy coś się zmieniło (kamera, ostrość, rozmiar)
+  const key = paused ? [camPos.x, camPos.y, look.x, look.y, camPos.z, bokeh.uniforms.focus.value].map((v) => v.toFixed(4)).join() : '';
+  if (!paused || dirty || key !== lastKey) {
+    composer.render();
+    drawCallouts(camera);
+    lastKey = key; dirty = false;
+  }
   renderThumbs(T);
   requestAnimationFrame(frame);
 }
@@ -161,8 +192,4 @@ progress(97, 'Pierwsza klatka…');
 await tick();
 frame();
 progress(100, 'Gotowe');
-setTimeout(() => {
-  const sp = document.getElementById('splash');
-  sp.classList.add('done');
-  sp.addEventListener('transitionend', () => sp.remove(), { once: true });
-}, Math.max(350, 2500 - performance.now())); // ekran widoczny min. ~2,5 s od wejścia, żeby dało się przeczytać wskazówkę
+setTimeout(window.hideSplash, Math.max(350, 2500 - performance.now())); // ekran widoczny min. ~2,5 s od wejścia, żeby dało się przeczytać wskazówkę

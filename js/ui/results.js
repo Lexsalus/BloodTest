@@ -25,13 +25,25 @@ $('resSrc').innerHTML = SOURCES.map(([t, u]) => `<li><a href="${u}" target="_bla
 
 const sex = () => form.querySelector('input[name=sex]:checked').value;
 const labMode = () => form.elements.lab.checked;
+// Wyświetlanie w jednostce, w której wpisano wynik (HGB w mmol/l pokazywana w mmol/l)
+const mmol = (p) => p.id === 'hgb' && form.elements['hgb-unit'].value === 'mmol/l';
+const shownUnit = (p) => (mmol(p) ? 'mmol/l' : p.unit);
+const shown = (p, v) => (mmol(p) ? v / HGB_MMOL_TO_GDL : v);
+const rangeText = (p, r) => `${fmtRange(r.map((x) => shown(p, x)))} ${shownUnit(p)}`;
+
 function showRanges() {
-  for (const p of PARAMS) form.querySelector(`[data-r=${p.id}]`).textContent = `${labMode() ? 'typowo' : 'norma'} ${fmtRange(p.range[sex()])}`;
+  for (const p of PARAMS) form.querySelector(`[data-r=${p.id}]`).textContent = `${labMode() ? 'typowo' : 'norma'} ${rangeText(p, p.range[sex()])}`;
   $('resFields').classList.toggle('lab', labMode());
 }
-form.addEventListener('change', (e) => {
-  if (e.target.name === 'sex' || e.target.name === 'lab') { showRanges(); if (out.innerHTML) evaluate(); }
-});
+// Po każdej zmianie w formularzu: podpowiedzi zakresów, a jeśli ocena jest już widoczna – od razu ją przelicz
+let liveTimer = 0;
+const onEdit = () => {
+  showRanges();
+  if (!out.innerHTML) return;
+  clearTimeout(liveTimer); liveTimer = setTimeout(() => evaluate(false), 250);
+};
+form.addEventListener('change', onEdit);
+form.addEventListener('input', onEdit);
 showRanges();
 
 // Liczba z pola (przecinek lub kropka) w jednostce oceny: HGB w mmol/l → g/dl, HCT jako ułamek (0,42) → %
@@ -42,6 +54,7 @@ function readNum(p, name) {
   if (!Number.isFinite(v) || v <= 0) return NaN;
   if (p.id === 'hgb' && form.elements['hgb-unit'].value === 'mmol/l') v *= HGB_MMOL_TO_GDL;
   if (p.id === 'hct' && v < 1) v *= 100;
+  if (p.max && v > p.max) return NaN; // np. hematokryt nie może przekraczać 100 %
   return v;
 }
 // Zakres do oceny: z wydruku (gdy włączony i wpisany w całości), inaczej typowy; NaN – zakres wpisany błędnie
@@ -53,36 +66,34 @@ function rangeFor(p) {
   return { r: p.range[sex()], lab: false };
 }
 
-// Wyświetlanie w jednostce, w której wpisano wynik (HGB w mmol/l pokazywana w mmol/l)
-const mmol = (p) => p.id === 'hgb' && form.elements['hgb-unit'].value === 'mmol/l';
-const shownUnit = (p) => (mmol(p) ? 'mmol/l' : p.unit);
-const shown = (p, v) => (mmol(p) ? v / HGB_MMOL_TO_GDL : v);
-
+// Najpierw stałe progi znacznego odchylenia (niezależne od zakresu, także z wydruku), potem zakres referencyjny
 function assess(p, v, [a, b]) {
+  if (p.severe && (v < p.severe[0] || v > p.severe[1])) {
+    const low = v < p.severe[0];
+    return { lvl: 'bad', dir: low ? 'Znacznie obniżone' : 'Znacznie podwyższone', txt: `${low ? p.severeLow : p.severeHigh} ${low ? p.low : p.high}` };
+  }
   if (v >= a && v <= b) return { lvl: 'ok', txt: 'W zakresie referencyjnym.' };
-  const low = v < a, sev = p.severe && (low ? v < p.severe[0] : v > p.severe[1]);
-  const base = low ? p.low : p.high;
-  return sev
-    ? { lvl: 'bad', dir: low ? 'Znacznie obniżone' : 'Znacznie podwyższone', txt: `${low ? p.severeLow : p.severeHigh} ${base}` }
-    : { lvl: 'warn', dir: low ? 'Poniżej normy' : 'Powyżej normy', txt: base };
+  const low = v < a;
+  return { lvl: 'warn', dir: low ? 'Poniżej normy' : 'Powyżej normy', txt: low ? p.low : p.high };
 }
 
-function evaluate() {
+const markInvalid = (el, on) => (on ? el.setAttribute('aria-invalid', 'true') : el.removeAttribute('aria-invalid'));
+
+function evaluate(scroll = true) {
   const rows = [], bad = [], badRange = [];
   for (const p of PARAMS) {
-    const v = readNum(p, p.id);
+    const fv = form.elements[p.id], v = readNum(p, p.id);
+    const rg = v === null || Number.isNaN(v) ? null : rangeFor(p);
+    markInvalid(fv, Number.isNaN(v));
+    for (const k of ['-lo', '-hi']) markInvalid(form.elements[p.id + k], Number.isNaN(rg));
     if (v === null) continue;
-    if (Number.isNaN(v)) { bad.push(p.name); continue; }
-    const rg = rangeFor(p);
-    if (Number.isNaN(rg)) { badRange.push(p.name); continue; }
+    if (Number.isNaN(v)) { bad.push(p); continue; }
+    if (Number.isNaN(rg)) { badRange.push(p); continue; }
     rows.push({ p, v, rg, ...assess(p, v, rg.r) });
   }
-  if (bad.length || badRange.length) {
-    out.innerHTML = (bad.length ? `<p class="rerr">Nie rozpoznano wartości: ${bad.map(esc).join(', ')}. Wpisz dodatnią liczbę (np. 13,8).</p>` : '')
-      + (badRange.length ? `<p class="rerr">Niepełny lub błędny zakres z wydruku: ${badRange.map(esc).join(', ')}. Wpisz obie granice (dolna mniejsza od górnej) albo zostaw oba pola puste.</p>` : '');
-    return;
-  }
-  if (!rows.length) { out.innerHTML = '<p class="rerr">Wpisz co najmniej jedną wartość.</p>'; return; }
+  const errs = (bad.length ? `<p class="rerr">Nie rozpoznano wartości: ${bad.map((p) => esc(p.name) + (p.max ? ` (dopuszczalnie do ${p.max} ${p.unit})` : '')).join(', ')}. Wpisz dodatnią liczbę (np. 13,8).</p>` : '')
+    + (badRange.length ? `<p class="rerr">Niepełny lub błędny zakres z wydruku: ${badRange.map((p) => esc(p.name)).join(', ')}. Wpisz obie granice (dolna mniejsza od górnej) albo zostaw oba pola puste.</p>` : '');
+  if (!rows.length) { out.innerHTML = errs || '<p class="rerr">Wpisz co najmniej jedną wartość.</p>'; return; }
 
   const worst = rows.some((r) => r.lvl === 'bad') ? 'bad' : rows.some((r) => r.lvl === 'warn') ? 'warn' : 'ok';
   const SUM = {
@@ -94,28 +105,26 @@ function evaluate() {
       'Skontaktuj się z lekarzem jak najszybciej. Jeśli masz nasilone objawy – np. duszność, omdlenia, krwawienia, wysoką gorączkę – zadzwoń pod numer alarmowy 112.'],
   }[worst];
 
-  out.innerHTML = `
+  out.innerHTML = `${errs ? errs + '<p class="rpart">Ocena częściowa – poniżej wyniki z poprawnie wpisanych pól.</p>' : ''}
     <div class="rsum lv-${worst}"><span class="ri">${ICON[worst]}</span><div><b>${SUM[0]}</b><p>${SUM[1]}</p></div></div>
     <ul class="rlist">${rows.map((r) => `
       <li class="lv-${r.lvl}">
         <span class="ri" title="${r.lvl === 'ok' ? 'W normie' : esc(r.dir)}">${ICON[r.lvl]}</span>
         <div class="rt">
           <div class="rh"><b>${esc(r.p.name)}</b><span class="rv">${fmt(shown(r.p, r.v))} ${shownUnit(r.p)}</span></div>
-          <div class="rs">${r.lvl === 'ok' ? '' : `<em>${esc(r.dir)}</em> · `}norma ${fmtRange(r.rg.r.map((x) => shown(r.p, x)))} ${shownUnit(r.p)}${r.rg.lab ? ' (z wydruku)' : ''}</div>
+          <div class="rs">${r.lvl === 'ok' ? '' : `<em>${esc(r.dir)}</em> · `}norma ${rangeText(r.p, r.rg.r)}${r.rg.lab ? ' (z wydruku)' : ''}</div>
           ${r.lvl === 'ok' ? '' : `<p>${esc(r.txt)}</p>`}
         </div>
       </li>`).join('')}</ul>
-    <p class="rdis">To narzędzie poglądowe, a nie diagnoza. ${rows.some((r) => r.rg.lab) ? 'Tam, gdzie wpisano zakres z wydruku, ocena opiera się na nim; progi znacznego odchylenia są stałe.' : 'Zakresy referencyjne różnią się między laboratoriami – możesz wpisać zakresy ze swojego wydruku.'} Ocena dotyczy dorosłych; u dzieci i w ciąży obowiązują inne normy.</p>`;
-  out.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    <p class="rdis">To narzędzie poglądowe, a nie diagnoza. ${rows.some((r) => r.rg.lab) ? 'Tam, gdzie wpisano zakres z wydruku, ocena opiera się na nim; progi znacznego odchylenia są stałe i obowiązują także wtedy.' : 'Zakresy referencyjne różnią się między laboratoriami – możesz wpisać zakresy ze swojego wydruku.'} Ocena dotyczy dorosłych; u dzieci i w ciąży obowiązują inne normy.</p>`;
+  if (scroll) out.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 form.addEventListener('submit', (e) => { e.preventDefault(); evaluate(); });
-form.addEventListener('reset', () => { out.innerHTML = ''; setTimeout(showRanges); });
+form.addEventListener('reset', () => { out.innerHTML = ''; setTimeout(() => { showRanges(); form.querySelectorAll('[aria-invalid]').forEach((e) => e.removeAttribute('aria-invalid')); }); });
 
-// Otwieranie i zamykanie okna
-const open = () => { dlg.hidden = false; form.elements[PARAMS[0].id].focus(); };
-const close = () => { dlg.hidden = true; document.dispatchEvent(new Event('res-close')); $('resOpen').blur(); };
-$('resOpen').addEventListener('click', open);
-$('resClose').addEventListener('click', close);
-dlg.addEventListener('click', (e) => { if (e.target === dlg) close(); });
-addEventListener('keydown', (e) => { if (e.key === 'Escape' && !dlg.hidden) close(); });
+// Okno modalne (<dialog>): fokus zostaje w oknie, Esc zamyka, po zamknięciu fokus wraca na przycisk menu
+$('resOpen').addEventListener('click', () => { dlg.showModal(); form.elements[PARAMS[0].id].focus(); });
+$('resClose').addEventListener('click', () => dlg.close());
+dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+dlg.addEventListener('close', () => { document.dispatchEvent(new Event('res-close')); $('resOpen').focus(); });

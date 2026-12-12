@@ -29,13 +29,21 @@ $('par').innerHTML = PARAMETRY.map(([id, sym, label, tip]) =>
     const g = GROUPS[gi], d = describe(g);
     $('gVal').textContent = g.label; $('gVal').dataset.tip = d.tip;
     $('gAg').innerHTML = `<li>A ${mark(g.a)}</li><li>B ${mark(g.b)}</li><li>Rh (D) ${mark(g.rh)}</li>`;
-    $('gAb').innerHTML = `<li>anty-B ${mark(!g.b)}</li><li>anty-A ${mark(!g.a)}</li><li data-tip="${d.antiDTip}">anty-D ${mark(false)}</li>`;
+    // anty-D: przy Rh+ nie powstają; przy Rh− nie da się ich ustalić na podstawie grupy (mogą powstać po kontakcie z krwinkami Rh+)
+    $('gAb').innerHTML = `<li>anty-B ${mark(!g.b)}</li><li>anty-A ${mark(!g.a)}</li><li data-tip="${d.antiDTip}">anty-D ${g.rh ? mark(false) : '<b class="unk">?*</b>'}</li>`;
+    $('gAntiD').textContent = g.rh ? '' : ' * Anty-D: obecności nie da się ustalić na podstawie grupy – mogą powstać po kontakcie z krwinkami Rh+ (przetoczenie, ciąża).';
     $('gFrom').innerHTML = chips(d.receiveFrom); $('gTo').innerHTML = chips(d.giveTo);
   };
   const step = (k) => { gi = (gi + k + GROUPS.length) % GROUPS.length; showGroup(); };
   $('gPrev').onclick = () => step(-1); $('gNext').onclick = () => step(1);
   showGroup();
 }
+
+// Słowniczek: liczebność z tych samych norm co panel i formularz
+document.querySelectorAll('#gl [data-norm]').forEach((li) => {
+  const p = PARAM[li.dataset.norm];
+  li.textContent = `Liczebność: ${bySex(p) ? `K ${fmtRange(p.range.k)}, M ${fmtRange(p.range.m)}` : fmtRange(p.range.k)} ${p.unit}.`;
+});
 
 // Legenda i wykres kołowy składu
 $('leg').innerHTML = SKLAD.map((s) =>
@@ -57,20 +65,19 @@ const gl = $('gl'), glBtn = buttons.find((b) => b.dataset.t === 'slownik');
 let active = buttons.find((b) => b.classList.contains('on'));
 const setActive = (b) => buttons.forEach((x) => x.classList.toggle('on', x === b));
 
-function glOpen() { setActive(glBtn); gl.classList.add('open'); $('glx').focus(); }
-function glClose() {
-  if (!gl.classList.contains('open')) return;
-  gl.classList.remove('open'); setActive(active); glBtn.blur();
-}
+// Słowniczek jako okno modalne <dialog>: fokus zostaje w oknie, Esc zamyka, po zamknięciu fokus wraca na przycisk
+function glOpen() { setActive(glBtn); gl.showModal(); $('glx').focus(); }
+const glClose = () => gl.close();
+gl.addEventListener('close', () => { setActive(active); glBtn.focus(); });
 $('glx').onclick = glClose;
+gl.addEventListener('click', (e) => { if (e.target === gl) glClose(); });
+
 // W układzie poziomym kółko myszy przewija rząd kart w bok
 const glRow = gl.querySelector('.gg');
 glRow.addEventListener('wheel', (e) => {
   if (glRow.scrollWidth <= glRow.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
   glRow.scrollLeft += e.deltaY; e.preventDefault();
 }, { passive: false });
-gl.addEventListener('click', (e) => { if (e.target === gl) glClose(); });
-addEventListener('keydown', (e) => { if (e.key === 'Escape') glClose(); });
 
 // Okno wyników (js/ui/results.js) otwiera się tym samym przyciskiem; po zamknięciu zaznaczenie wraca
 const resBtn = buttons.find((b) => b.dataset.t === 'res');
@@ -100,7 +107,7 @@ buttons.forEach((b) => new ResizeObserver(navFade).observe(b)); // zaznaczony pr
 
 // Pełny ekran: cała strona (jak F11) albo tylko scena; ponowne kliknięcie wychodzi
 const fsPage = $('fsPage'), fsScene = $('fsScene'), view = $('view');
-if (!document.fullscreenEnabled) $('fsPage').parentElement.hidden = true; // np. iPhone – brak API pełnego ekranu
+if (!document.fullscreenEnabled) fsPage.hidden = fsScene.hidden = true; // np. iPhone – brak API pełnego ekranu
 function toggleFullscreen(target) {
   const cur = document.fullscreenElement;
   const go = () => target.requestFullscreen().catch(() => {});

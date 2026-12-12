@@ -33,7 +33,7 @@ export function createZoom({ canvas, camera, featured, onChange = () => {} }) {
     const o = h && targets.find((f) => f.mesh === h.object);
     if (o) set(o);
   });
-  addEventListener('keydown', (e) => { if (e.key === 'Escape') set(null); });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !document.querySelector('dialog[open]')) set(null); }); // Esc w oknie zamyka okno
 
   // Modyfikuje bazową pozycję kamery (pos) i punkt patrzenia (look); zwraca ostrość DOF.
   function apply(dt, pos, look) {
@@ -47,5 +47,12 @@ export function createZoom({ canvas, camera, featured, onChange = () => {} }) {
     return DEFAULT_FOCUS + (d - DEFAULT_FOCUS) * e;
   }
 
-  return { apply, reset: () => set(null) };
+  // Przybliżenie z podpisu komórki (klik lub klawiatura); te same blokady co przy kliknięciu w scenę
+  function zoomTo(id) {
+    if (zoom || t > 0) return;
+    const o = targets.find((f) => f.id === id);
+    if (o) set(o);
+  }
+
+  return { apply, reset: () => set(null), zoomTo };
 }

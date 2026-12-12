@@ -32,14 +32,14 @@
 #bar s{position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--ink)}
 #bar em{position:absolute;top:0;font-style:normal;transform:translateX(-50%);white-space:nowrap}
 .fsg{position:absolute;right:16px;top:16px;z-index:4;display:flex;gap:10px}
-.fsg[hidden]{display:none}
+.fsg [hidden]{display:none}
 /* Pełny ekran samej sceny: z menu zostaje tylko słowniczek */
 .view:fullscreen .nav button:not([data-t=slownik]){display:none}
 .view:fullscreen{border:0}
 .lic{position:absolute;right:12px;bottom:8px;z-index:3;margin:0;font-size:11px;color:rgba(232,244,248,.38);text-shadow:0 0 4px #000}
 .lic a{color:inherit}
 .lic a:hover,.lic a:focus-visible{color:rgba(232,244,248,.8)}
-.back{all:unset;box-sizing:border-box;cursor:pointer;position:absolute;right:126px;top:16px;z-index:4;height:44px;display:flex;align-items:center;gap:8px;padding:0 16px;background:var(--pan);border:1px solid var(--cy);box-shadow:0 0 14px rgba(54,220,234,.35);font:700 17px Rajdhani,sans-serif;letter-spacing:.03em;color:var(--ink);text-transform:uppercase;animation:bkin .3s ease}
+.back{all:unset;box-sizing:border-box;cursor:pointer;position:absolute;right:180px;top:16px;z-index:4;height:44px;display:flex;align-items:center;gap:8px;padding:0 16px;background:var(--pan);border:1px solid var(--cy);box-shadow:0 0 14px rgba(54,220,234,.35);font:700 17px Rajdhani,sans-serif;letter-spacing:.03em;color:var(--ink);text-transform:uppercase;animation:bkin .3s ease}
 .back[hidden]{display:none}
 .back:hover{background:rgba(54,220,234,.18)}
 .back:focus-visible{outline:2px solid var(--cy)}
@@ -55,8 +55,8 @@
 .head{gap:10px;padding:8px 22px 8px 8px}
 .head .ic{width:44px;height:44px}
 .head h1{font-size:22px}.head p{font-size:13px;margin-top:4px}
-.nav{top:auto;bottom:8px;left:8px;right:8px;width:auto;max-height:none;flex-direction:row;gap:6px;padding:0;overflow:visible;direction:ltr;scrollbar-gutter:auto;-webkit-mask-image:none;mask-image:none}
-.nav button,.nav button.on{flex:1 1 0;flex-direction:row;justify-content:center;min-height:44px;padding:6px}
+.nav{top:auto;bottom:8px;left:8px;right:8px;width:auto;max-height:none;flex-direction:row;gap:5px;padding:0;overflow:visible;direction:ltr;scrollbar-gutter:auto;-webkit-mask-image:none;mask-image:none}
+.nav button,.nav button.on{flex:1 1 0;min-width:0;flex-direction:row;justify-content:center;min-height:44px;padding:6px}
 .nav button span{display:none}
 .nav button.on svg{width:26px;height:26px}
 .co{padding:6px 10px 6px 6px;gap:8px}
@@ -67,3 +67,17 @@
 .lic{bottom:66px}
 .back{top:auto;bottom:64px;right:12px}
 }
+/* Pauza animacji */
+#pause .i-play,#pause[aria-pressed=true] .i-pause{display:none}
+#pause[aria-pressed=true] .i-play{display:block}
+/* Podpisy komórek – kliknięcie przybliża */
+.co[tabindex]{cursor:pointer}
+.co[tabindex]:hover{border-color:var(--cy)}
+.co[tabindex]:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+/* Podziałka chowa się w trybie zbliżenia (nie odpowiada wtedy rzeczywistej skali) */
+.scale{transition:opacity .4s}
+.view.zoomed .scale{opacity:0;visibility:hidden}
+/* Komunikat, gdy scena 3D się nie uruchomiła */
+.vfail{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;width:min(460px,calc(100% - 32px));padding:16px 18px;background:var(--pan);border:1px solid #ff3b47;box-shadow:0 0 18px rgba(255,59,71,.3);text-align:center;font-size:15px}
+@media(max-width:360px){.nav{gap:3px;left:6px;right:6px}.nav button,.nav button.on{padding:4px}.nav button svg,.nav button.on svg{width:20px;height:20px}}
+@media(max-width:480px){.fsg{gap:6px;right:10px;top:10px}.fsb{width:36px;height:36px}.fsb svg{width:19px;height:19px}.head{gap:8px;padding:8px 14px 8px 8px;max-width:calc(100% - 140px)}.head .ic{width:36px;height:36px;flex:none}.head h1{font-size:clamp(14px,4.4vw,20px);overflow-wrap:anywhere}.head p{font-size:11px;letter-spacing:.02em}.back{right:10px}}

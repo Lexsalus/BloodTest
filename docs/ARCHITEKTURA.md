@@ -37,6 +37,12 @@ Modele komórek sprawdzono doktorem modeli z GameLaboratory (`tools/doctor/model
 
 Uwaga przy ponownym sprawdzaniu: katalog `vendor/three/addons` w GameLaboratory nie ma `utils/BufferGeometryUtils.js`, którego używa `cells.js` – trzeba go podpiąć z pakietu `three`.
 
+## Okna, pauza, awaria sceny
+
+- Słowniczek i wyniki to natywne `<dialog>` otwierane `showModal()` (górna warstwa: tło nieaktywne, Esc zamyka, fokus wraca na przycisk menu). Podpowiedzi (`tooltips.js`) dołączane są do otwartego okna albo elementu pełnego ekranu, żeby były widoczne.
+- Pauza (`#pause` w `main.js`): czas sceny `T` stoi, a klatka jest rysowana tylko przy zmianie kamery, ostrości lub rozmiaru. Start wstrzymany przy `prefers-reduced-motion: reduce`.
+- Gdy moduł sceny się nie wczyta (`onerror`) albo brak WebGL: `window.sceneFailed(komunikat)` z `index.html` – komunikat w widoku, ekran startowy znika (`window.hideSplash`), reszta strony działa.
+
 ## Telefony
 
 `main.js` wykrywa `(max-width:700px), (pointer:coarse)` i wtedy zmniejsza: pixel ratio (1.25), liczbę komórek (170/70/4 zamiast 300/110/6) i drobinek osocza (1300 zamiast 2200). Układ na telefon jest w `css/view.css` (sekcja „Telefon”).
@@ -58,7 +64,8 @@ Uwaga przy ponownym sprawdzaniu: katalog `vendor/three/addons` w GameLaboratory 
 ## Ocena wpisanych wyników (`js/ui/results.js`, `js/data/normy.js`)
 
 - Każdy parametr w `PARAMS`: zakres dla kobiet i mężczyzn (`range.k`, `range.m`), opcjonalnie próg znacznego odchylenia (`severe: [dół, góra]` – tylko HGB, HCT, WBC, PLT), opisy `low`/`high` i `severeLow`/`severeHigh`.
-- Poziomy: w zakresie → ✓; poza zakresem → żółty; poza progiem `severe` → czerwony. Podsumowanie bierze najgorszy poziom.
+- Poziomy: najpierw stały próg `severe` (czerwony – niezależnie od zakresu, także z wydruku), potem zakres: w zakresie → ✓, poza → żółty. Podsumowanie bierze najgorszy poziom. Błędne pola są oznaczane (`aria-invalid`), a poprawne nadal oceniane („ocena częściowa”). `max` w parametrze (HCT: 100) odrzuca wartości niemożliwe.
+- Po wyświetleniu oceny każda zmiana w formularzu przelicza ją od razu.
 - Przeliczenia: HGB w mmol/l × 1,611 → g/dl; HCT < 1 traktowany jako ułamek (× 100).
 - Zakres z wydruku (przełącznik „Mam zakresy z wydruku laboratorium”): gdy obie granice wpisane, zastępuje zakres typowy; w tej samej jednostce co wynik (te same przeliczenia). Progi `severe` pozostają stałe.
 - Prawy panel („Liczebność”, „Parametry kluczowe”) generuje `panels.js` z `normy.js` – panel i ocena zawsze zgodne.

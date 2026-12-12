@@ -1,6 +1,7 @@
 /* Okno słowniczka */
-.gl{position:fixed;inset:0;z-index:20;display:none;place-items:center;padding:20px;background:rgba(2,6,9,.45)}
-.gl.open{display:grid}
+.gl{position:fixed;inset:0;width:auto;height:auto;max-width:none;max-height:none;margin:0;border:0;color:var(--ink);font:inherit;place-items:center;padding:20px;background:rgba(2,6,9,.45)}
+.gl[open]{display:grid}
+.gl::backdrop{background:transparent}
 .gw{width:min(1240px,100%);max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);display:flex;flex-direction:column;overflow:hidden;padding:20px 22px 22px;background:rgba(5,15,21,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .gw header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
 .gw h2{margin:0;font:700 26px/1 Rajdhani,sans-serif;letter-spacing:.03em}

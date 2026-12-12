@@ -16,7 +16,7 @@ void main(){vU=uv;vec3 p=position;
 const RIBBON_FS = NOISE + `uniform float t;varying vec2 vU;varying float vD;
 void main(){float s=fbm(vec2(vU.x*7.-t*.12,vU.y*4.+fbm(vec2(vU.x*3.,t*.05))*2.));
  float st=pow(smoothstep(.35,.95,s),1.6);
- float e=sin(3.1416*vU.y)*smoothstep(0.,.15,vU.x)*smoothstep(1.,.85,vU.x);
+ float e=sin(3.1416*vU.y)*smoothstep(0.,.15,vU.x)*(1.-smoothstep(.85,1.,vU.x));
  vec3 c=mix(vec3(1.,.42,.02),vec3(1.,.82,.3),st);float f=exp(-vD*.008);
  gl_FragColor=vec4(c*(st*2.+.1)*e*f*.9,1.);}`;
 
@@ -29,7 +29,7 @@ void main(){vec3 p=position;
  vA=(.55+.45*sin(t*2.+ph*3.))*exp(mv.z*.007);gl_Position=projectionMatrix*mv;}`;
 const FLOW_SCENE = 'p.x=mod(p.x+t*(1.5+sz)+110.,220.)-110.;';
 
-const SPARK_FS = `varying float vA;void main(){float d=length(gl_PointCoord-.5);float a=smoothstep(.5,0.,d);gl_FragColor=vec4(vec3(1.,.78,.35)*a*a*vA*1.6,1.);}`;
+const SPARK_FS = `varying float vA;void main(){float d=length(gl_PointCoord-.5);float a=(1.-smoothstep(0.,.5,d));gl_FragColor=vec4(vec3(1.,.78,.35)*a*a*vA*1.6,1.);}`;
 
 // [x, y, z, obrót, szerokość, wysokość]
 const RIBBONS = [[0, -15, -34, .15, 90, 22], [-20, -20, -60, -.1, 120, 26], [15, -8, -80, .25, 130, 30], [-10, -28, -46, 0, 100, 18], [30, -24, -110, -.2, 150, 34], [-35, -4, -120, .1, 140, 26], [-30, -18, -28, .05, 60, 14]];

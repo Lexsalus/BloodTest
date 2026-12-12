@@ -32,7 +32,7 @@ export function createGlossaryThumbs(modal, cells) {
   }
 
   return function render(T) {
-    if (!modal.classList.contains('open')) return;
+    if (!modal.open) return;
     if (!st) init();
     st.items.forEach((it) => {
       st.items.forEach((x) => x.obj.visible = x === it);

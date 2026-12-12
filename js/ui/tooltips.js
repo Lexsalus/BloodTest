@@ -18,7 +18,8 @@ function place(el) {
 }
 function show(el) {
   owner = el;
-  (document.fullscreenElement || document.body).append(tip); // w trybie pełnego ekranu musi być w jego wnętrzu
+  // otwarte okno modalne i pełny ekran są w „górnej warstwie” – podpowiedź musi być w ich wnętrzu, by była widoczna
+  (el.closest('dialog[open]') || document.fullscreenElement || document.body).append(tip);
   tip.textContent = el.dataset.tip; tip.hidden = false; tip.classList.remove('on');
   place(el); requestAnimationFrame(() => tip.classList.add('on'));
 }

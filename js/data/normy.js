@@ -23,7 +23,7 @@ export const PARAMS = [
   },
   {
     id: 'hct', name: 'Hematokryt (HCT)', unit: '%', step: '0.1',
-    range: { k: [37, 47], m: [40, 54] }, severe: [24, 60],
+    range: { k: [37, 47], m: [40, 54] }, severe: [24, 60], max: 100,
     low: 'Obniżony hematokryt zwykle idzie w parze z niską hemoglobiną i może wskazywać na niedokrwistość; rzadziej na przewodnienie organizmu.',
     high: 'Podwyższony hematokryt najczęściej wynika z odwodnienia (upał, wymioty, biegunka, mało płynów); może też towarzyszyć nadkrwistości.',
     severeLow: 'Znacznie obniżony hematokryt – zwykle towarzyszy ciężkiej niedokrwistości.',
