@@ -38,18 +38,21 @@ function finishBlobby(g, col) {
   return g;
 }
 
-// LEUKOCYT – kula z setkami drobnych wypustek; kolor wierzchołków przyciemnia zagłębienia
-function wbcGeometry(r, nb) {
+// LEUKOCYT – kula z setkami drobnych wypustek; kolor wierzchołków przyciemnia zagłębienia.
+// o: szerokość i wysokość wypustek, kolory, dodatkowa funkcja kształtu (extra) – używane przez warianty
+function wbcGeometry(r, nb, o = {}) {
+  const { w = [.05, .1], a = [.05, .11], max = .16, lo = 0x6a5d96, hi = 0xd8d2f0, extra = null } = o;
   const g = mergeVertices(new THREE.IcosahedronGeometry(1, 48));
   const p = g.attributes.position, v = new THREE.Vector3();
-  const B = randomBlobs(nb, .05, .1, .05, .11);
-  const col = new Float32Array(p.count * 3), lo = new THREE.Color(0x6a5d96), hi = new THREE.Color(0xd8d2f0), c = new THREE.Color();
+  const B = randomBlobs(nb, w[0], w[1], a[0], a[1]);
+  const col = new Float32Array(p.count * 3), cLo = new THREE.Color(lo), cHi = new THREE.Color(hi), c = new THREE.Color();
   for (let i = 0; i < p.count; i++) {
     v.fromBufferAttribute(p, i).normalize();
-    let h = Math.min(blobHeight(v, B, .9), .16);
+    let h = Math.min(blobHeight(v, B, .9), max);
     h += .012 * Math.sin(v.x * 41 + v.y * 13) * Math.sin(v.y * 37 - v.z * 19) * Math.sin(v.z * 29 + v.x * 7);
-    c.copy(lo).lerp(hi, .35 + .65 * Math.min(1, h / .13)); col.set([c.r, c.g, c.b], i * 3);
-    v.multiplyScalar(r * (1 + h)); p.setXYZ(i, v.x, v.y, v.z);
+    const e = extra ? extra(v) : 0;
+    c.copy(cLo).lerp(cHi, Math.max(0, Math.min(1, .35 + .65 * (h + e * .6) / .13))); col.set([c.r, c.g, c.b], i * 3);
+    v.multiplyScalar(r * (1 + h + e)); p.setXYZ(i, v.x, v.y, v.z);
   }
   return finishBlobby(g, col);
 }
@@ -96,13 +99,71 @@ function triplanarBump(mat) {
   return mat;
 }
 
+const rbcMaterial = (color, bump) => triplanarBump(new THREE.MeshPhysicalMaterial({ color, roughness: .4, metalness: 0, clearcoat: .5, clearcoatRoughness: .35, sheen: .7, sheenColor: new THREE.Color(0xff3020), sheenRoughness: .5, emissive: 0x1a0002, bumpMap: bump, bumpScale: 1.6 }));
+
 export function createCells() {
   const rbcBump = noiseTex(512, 2600, 14);
   const rbcGeo = rbcGeometry();
-  const rbcMat = triplanarBump(new THREE.MeshPhysicalMaterial({ color: 0x9c0a12, roughness: .4, metalness: 0, clearcoat: .5, clearcoatRoughness: .35, sheen: .7, sheenColor: new THREE.Color(0xff3020), sheenRoughness: .5, emissive: 0x1a0002, bumpMap: rbcBump, bumpScale: 1.6 }));
+  const rbcMat = rbcMaterial(0x9c0a12, rbcBump);
   const wbcMat = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: .55, clearcoat: .3, clearcoatRoughness: .6, sheen: 1, sheenColor: new THREE.Color(0x9a88e0), sheenRoughness: .5, emissive: 0x0c0a18 });
   const wbcG = [wbcGeometry(5.2, 650), wbcGeometry(5.2, 750)];
   const pltMat = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: .35, clearcoat: .6, sheen: 1, sheenColor: new THREE.Color(0xd090ff), emissive: 0x4a1470, emissiveIntensity: .9 });
   const pltG = pltGeometry();
-  return { rbcGeo, rbcMat, wbcG, wbcMat, pltG, pltMat };
+  return { rbcGeo, rbcMat, rbcBump, wbcG, wbcMat, pltG, pltMat };
+}
+
+// RETIKULOCYT – młoda krwinka czerwona: nieco większa, płytsze i mniej wyraźne wgłębienie, nieregularny, „grudkowaty” zarys
+function retGeometry() {
+  const Rr = 4.3, S = 2.25;
+  const f = (p) => Math.sqrt(Math.max(0, 1 - p * p)) * (0.5 + 1.2 * p * p - .85 * p ** 4) * S;
+  const pts = [];
+  for (let i = 0; i <= 40; i++) { const p = Math.sin(i / 40 * Math.PI / 2); pts.push(new THREE.Vector2(Math.max(p * Rr, 0.0001), f(p))); }
+  for (let i = 39; i >= 0; i--) { const p = Math.sin(i / 40 * Math.PI / 2); pts.push(new THREE.Vector2(Math.max(p * Rr, 0.0001), -f(p))); }
+  pts.reverse();
+  let g = new THREE.LatheGeometry(pts, 72);
+  g.deleteAttribute('normal'); g.deleteAttribute('uv');
+  g = mergeVertices(g, 1e-3); // szew obrotu zszyty – bez widocznej krawędzi po przeliczeniu normalnych
+  const p = g.attributes.position, v = new THREE.Vector3(), d = new THREE.Vector3();
+  const B = randomBlobs(12, .35, .6, -.12, .16);
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i); d.copy(v).normalize();
+    v.multiplyScalar(1 + blobHeight(d, B)); p.setXYZ(i, v.x, v.y, v.z);
+  }
+  g.computeVertexNormals();
+  g.userData.closed = true;
+  return g;
+}
+
+// Warianty wyglądu opisanych komórek (tworzone po całej scenie – nie zmieniają układu tła)
+export function createVariants(cells) {
+  // LIMFOCYT – mniejszy, okrągły, gęsto pokryty krótkimi mikrokosmkami
+  const lym = wbcGeometry(3.9, 1400, { w: [.03, .05], a: [.06, .11], max: .15, lo: 0x55569a, hi: 0xd6d8f6 });
+  // MONOCYT – największy, nieregularny zarys, falbaniaste fałdy błony i mniej wypustek
+  const lowB = randomBlobs(7, .6, 1, -.07, .07);
+  const folds = Array.from({ length: 16 }, () => {
+    const c = new THREE.Vector3(R(-1, 1), R(-1, 1), R(-1, 1)).normalize();
+    const n = new THREE.Vector3(R(-1, 1), R(-1, 1), R(-1, 1)).cross(c).normalize(); // fałd biegnie łukiem przez punkt c
+    return [c, n, R(.35, .7), R(.08, .14)];
+  });
+  const mon = wbcGeometry(6.3, 260, {
+    w: [.05, .09], a: [.04, .09], max: .12, lo: 0x645a92, hi: 0xddd6f2,
+    extra: (v) => {
+      let h = blobHeight(v, lowB);
+      for (const [c, n, L, a] of folds) {
+        const dc = v.dot(c); if (dc < .5) continue;
+        h += a * Math.exp(-((v.dot(n) / .06) ** 2)) * Math.exp(-((Math.acos(Math.min(1, dc)) / L) ** 2));
+      }
+      return h;
+    },
+  });
+  // Retikulocyt: lekko fioletowy odcień – umowny, nawiązuje do barwienia rozmazu (polichromazja)
+  const retMat = rbcMaterial(0x8e0c2c, cells.rbcBump);
+  retMat.bumpMap.anisotropy = cells.rbcMat.bumpMap.anisotropy;
+  return {
+    c1: [{ k: 'rbc', name: 'Dojrzały', tip: 'Dojrzały erytrocyt – dwuwklęsły krążek bez jądra, ok. 7,5 µm', geo: cells.rbcGeo, mat: cells.rbcMat },
+      { k: 'ret', name: 'Retikulocyt', tip: 'Retikulocyt – młoda krwinka czerwona (0,5–2,5% erytrocytów): nieco większa, z płytszym wgłębieniem i nieregularnym zarysem', geo: retGeometry(), mat: retMat, zr: 4.8 }],
+    c2: [{ k: 'wbc', name: 'Ogólny', hidden: true, geo: cells.wbcG[0], mat: cells.wbcMat },
+      { k: 'lym', name: 'Limfocyt', tip: 'Limfocyt (ponowne kliknięcie – model ogólny) – mały (ok. 7–10 µm), okrągły, gęsto pokryty krótkimi mikrokosmkami', geo: lym, mat: cells.wbcMat, zr: 4.4, rad: 6 },
+      { k: 'mon', name: 'Monocyt', tip: 'Monocyt (ponowne kliknięcie – model ogólny) – największy leukocyt (ok. 15–20 µm), o nieregularnym zarysie i fałdach błony', geo: mon, mat: cells.wbcMat, zr: 7.8, rad: 10 }],
+  };
 }

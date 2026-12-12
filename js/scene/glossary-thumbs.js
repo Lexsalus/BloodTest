@@ -5,7 +5,7 @@ import { createPlasmaSample } from './plasma.js';
 
 const SIZE = 400;
 
-export function createGlossaryThumbs(modal, cells) {
+export function createGlossaryThumbs(modal, cells, variants) {
   let st = null;
 
   function init() {
@@ -24,6 +24,10 @@ export function createGlossaryThumbs(modal, cells) {
       { obj: new THREE.Mesh(cells.wbcG[0], cells.wbcMat), d: 26, spin: (o, T) => o.rotation.set(.3, T * .5, 0) },
       { obj: new THREE.Mesh(cells.pltG, cells.pltMat), d: 9, spin: (o, T) => o.rotation.set(.3, T * .5, 0) },
       { obj: plasma.group, d: 14, spin: (o, T) => { o.rotation.y = Math.sin(T * .2) * .25; plasma.update(T, 1, SIZE); } },
+      // Retikulocyt, limfocyt, monocyt – warianty wyglądu ze sceny
+      { obj: new THREE.Mesh(variants.c1[1].geo, variants.c1[1].mat), d: 18, spin: (o, T) => o.rotation.set(1.0 + Math.sin(T * .5) * .25, T * .5, -.4) },
+      { obj: new THREE.Mesh(variants.c2[1].geo, variants.c2[1].mat), d: 20, spin: (o, T) => o.rotation.set(.3, T * .5, 0) },
+      { obj: new THREE.Mesh(variants.c2[2].geo, variants.c2[2].mat), d: 31, spin: (o, T) => o.rotation.set(.3, T * .5, 0) },
     ];
     items.forEach((it) => sc.add(it.obj));
     const cam = new THREE.PerspectiveCamera(30, 1, .5, 200);

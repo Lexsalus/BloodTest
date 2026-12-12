@@ -2,7 +2,7 @@
 
 ## Przepływ
 
-1. `index.html` wczytuje style, `importmap` z Three.js i moduły:
+1. `index.html` wczytuje style, `importmap` z Three.js (lokalnie z `vendor/three`; przy zmianie wersji podmienić `build/three.module.js` i pliki w `addons/` – tylko te, które importuje kod, wraz z zależnościami) i moduły:
    - `js/ui/panels.js` – część bez WebGL (panele, grupa krwi, menu, słowniczek, pełny ekran); rysuje się od razu,
    - `js/ui/tooltips.js` – podpowiedzi, `js/ui/results.js` – okno wyników badań,
    - `js/main.js` – scena 3D.
@@ -12,7 +12,8 @@
    - liczona jest pozycja kamery (lekkie kołysanie + paralaksa myszy) i ewentualne przybliżenie (`zoom.js`); w pauzie czas sceny stoi,
    - poruszają się opisane komórki i komórki tła (`flow.js`),
    - aktualizują się shadery osocza (`plasma.js`),
-   - renderuje się `EffectComposer` (RenderPass → BokehPass → UnrealBloomPass → OutputPass),
+   - poruszają się białka osocza (`proteins.js`), a przy przybliżonym osoczu – trzy duże modele,
+   - renderuje się `EffectComposer` (RenderPass → BokehPass → UnrealBloomPass → „rybie oko” (`fisheye.js`, włączane tylko przy osoczu) → OutputPass),
    - rysują się linie odnośników (`callouts.js`; elementy SVG tworzone raz, ramki mierzone tylko po zmianie rozmiaru) i – przy otwartym słowniczku – miniatury (`glossary-thumbs.js`).
 
 ## Jednostki i układ
@@ -31,6 +32,13 @@
 - **Erytrocyt** – `LatheGeometry` z profilu Evansa–Funga; materiał `MeshPhysicalMaterial` z sheen, clearcoat i proceduralnym bump mapem w rzucie trójpłaszczyznowym (`triplanarBump` – podmienia `dHdxy_fwd` w shaderze three.js; wzór z trzech osi bryły mieszany wg kierunku powierzchni, bez UV). Skala wzoru: `TRI_SCALE`. Uwaga: zależy od tekstu chunku `bumpmap_pars_fragment` w three.js 0.170 – przy zmianie wersji three.js sprawdzić, czy podmiana nadal trafia.
 - **Leukocyt** – ikosfera (szczegółowość 48) z kilkuset gaussowskimi wypustkami; kolor wierzchołków przyciemnia zagłębienia.
 - **Trombocyt** – spłaszczona ikosfera z kilkunastoma długimi wypustkami.
+- **Warianty** (`createVariants`, tworzone po całej scenie, więc nie zmieniają układu tła): retikulocyt (płytszy profil, grudkowate zniekształcenie, umowny fioletowy odcień), limfocyt (mniejszy, gęste krótkie wypustki), monocyt (większy, nieregularny, fałdy błony). Każdy wariant ma `zr` (rozmiar dla kamery) i opcjonalnie `rad` (strefa omijania przez tło); `hidden` – model ogólny bez własnego przycisku.
+
+## Białka osocza (`proteins.js`)
+
+- Każda cząsteczka to scalone kulki (`IcosahedronGeometry`) z kolorem wierzchołków. `shell()` losuje kulki tylko przy powierzchni bryły (wnętrze pomijane), z różnym rozmiarem i zachodzeniem.
+- Tło: `InstancedMesh` z prostszymi kulkami (`BG`); modele w osoczu: gęstsze i gładsze (`HI`), ciemniejszy materiał (złote światło osocza rozjaśniało kolory).
+- `createPlasmaModels` zwraca `update(T, środek, f)` i `items` (c5–c7) – cele przybliżania (z `parent` = osocze) i odnośników.
 
 ## Kontrola modeli
 
@@ -61,7 +69,9 @@ Uwaga przy ponownym sprawdzaniu: katalog `vendor/three/addons` w GameLaboratory 
 | Dane w panelach (wiersze, podpowiedzi, skład krwi) | `js/data/wyniki.js`; zakresy – `js/data/normy.js` |
 | Grupy krwi (antygeny, przeciwciała, zgodność) | `js/data/grupy.js` – reguły; widok – `panels.js` |
 | Podziałka µm | `main.js` – `layout()` |
-| Przybliżanie (odległość, szybkość, przycisk „Wróć”) | `zoom.js` – `RADIUS` (odległość kamery = 3,2 × promień), wygładzony cel `sm` (przejście między elementami); zwraca `{ apply, reset, zoomTo }` i woła `onChange(czyPrzybliżone)`; podpisy elementów wołają `zoomTo` |
+| Przybliżanie (odległość, szybkość, przycisk „Wróć”) | `zoom.js` – `RADIUS` (odległość kamery = 3,2 × promień, nadpisywana przez `zr` wariantu), wygładzony cel `sm`; cele dodatkowe `extra` (białka, z `parent` – powrót do rodzica); zwraca `{ apply, reset, zoomTo, info }` i woła `onChange(cel)`; podpisy elementów wołają `zoomTo` |
+| Siła „rybiego oka” | `main.js` – `FISH` |
+| Białka (liczba, kształt, kolory, położenie modeli w osoczu) | `proteins.js` – `counts`, funkcje `…Geo`, `spots` |
 | Treść słowniczka i opisów | `index.html` (liczebność w słowniczku – z `normy.js`) |
 
 ## Ocena wpisanych wyników (`js/ui/results.js`, `js/data/normy.js`)

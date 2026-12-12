@@ -6,9 +6,11 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { createCells } from './scene/cells.js';
+import { createCells, createVariants } from './scene/cells.js';
 import { createFlow } from './scene/flow.js';
 import { createPlasma } from './scene/plasma.js';
+import { createProteins, createPlasmaModels } from './scene/proteins.js';
+import { createFisheyePass } from './scene/fisheye.js';
 import { createCallouts } from './scene/callouts.js';
 import { createZoom, DEFAULT_FOCUS } from './scene/zoom.js';
 import { createGlossaryThumbs } from './scene/glossary-thumbs.js';
@@ -65,13 +67,19 @@ const featured = [
   { id: 'c4', mesh: null, ndc: [-.16, -.74], ndcSmall: [-.05, -.5], dist: 30, rad: 2, rot: [0, 0, 0], spin: 0 },
 ];
 featured.forEach((o, i) => {
-  o.home = new THREE.Vector3(); o.pos = new THREE.Vector3(); o.ph = i * 1.7;
+  o.home = new THREE.Vector3(); o.pos = new THREE.Vector3(); o.ph = i * 1.7; o.rad0 = o.rad;
   if (o.mesh) { if (o.s) o.mesh.scale.setScalar(o.s); scene.add(o.mesh); }
 });
 
 const flow = createFlow(scene, cells, LOW ? { rbc: 170, plt: 70, wbc: 4 } : undefined);
 const plasma = createPlasma(scene, LOW ? 1300 : 2200);
 featured[3].mesh = plasma.glow;
+// Białka osocza w tle (tworzone po reszcie sceny – układ komórek bez zmian)
+const proteins = createProteins(scene, LOW ? { alb: 90, glob: 60, fib: 16 } : undefined);
+// Warianty wyglądu (limfocyt, monocyt, retikulocyt) i trzy modele białek w przybliżonym osoczu
+const variants = createVariants(cells);
+const plasmaModels = createPlasmaModels(scene, proteins.kinds);
+plasmaModels.items.forEach((o) => { o.hide = true; o.parent = featured[3]; });
 progress(75, 'Przygotowywanie oświetlenia i efektów…');
 await tick();
 
@@ -81,6 +89,8 @@ composer.addPass(new RenderPass(scene, camera));
 const bokeh = new BokehPass(scene, camera, { focus: DEFAULT_FOCUS, aperture: .00011, maxblur: .009 });
 composer.addPass(bokeh);
 composer.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), .5, .6, .86));
+const fisheye = createFisheyePass(); // „rybie oko” przy przybliżeniu osocza
+composer.addPass(fisheye);
 composer.addPass(new OutputPass());
 
 // Rozmiar widoku, pozycje opisanych komórek, podziałka µm
@@ -92,6 +102,7 @@ function layout() {
   const w = view.clientWidth, h = view.clientHeight;
   renderer.setSize(w, h, false); composer.setSize(w, h);
   camera.aspect = w / h;
+  fisheye.uniforms.aspect.value = w / h;
   camera.position.copy(camBase); camera.lookAt(0, 0, -1);
   camera.updateMatrixWorld(); camera.updateProjectionMatrix();
   for (const o of featured) {
@@ -129,10 +140,43 @@ addEventListener('pointerup', (e) => { if (e.pointerType === 'touch') mouseTarge
 addEventListener('blur', () => mouseTarget.set(0, 0));
 
 const drawCallouts = createCallouts(view, linesEl, featured);
+const drawProteinCallouts = createCallouts(view, linesEl, plasmaModels.items);
 const backBtn = document.getElementById('back');
-const zoom = createZoom({ canvas: renderer.domElement, camera, featured, onChange: (on) => { backBtn.hidden = !on; view.classList.toggle('zoomed', on); } });
-// Podpisy erytrocytu, leukocytu, trombocytu i osocza przybliżają swój element (mysz i klawiatura)
-for (const o of featured) {
+const vsw = document.getElementById('vsw');
+const zoom = createZoom({ canvas: renderer.domElement, camera, featured, extra: plasmaModels.items, onChange: (z) => { backBtn.hidden = !z; view.classList.toggle('zoomed', !!z); showVariants(z); } });
+
+// Przełącznik wyglądu przybliżonej komórki (erytrocyt ↔ retikulocyt; leukocyt ogólny ↔ limfocyt ↔ monocyt).
+// Wybrany wygląd zostaje także po powrocie do widoku ogólnego.
+const chosen = { c1: 0, c2: 0 };
+// Leukocyt: bez przycisku „ogólny” – ponowne kliknięcie wybranego wariantu wraca do modelu ogólnego.
+function showVariants(z) {
+  const list = z && variants[z.id];
+  vsw.hidden = !list;
+  if (!list) return;
+  vsw.innerHTML = list.map((v, i) => v.hidden ? '' : `<button type="button" data-i="${i}" aria-pressed="${i === chosen[z.id]}" data-tip="${v.tip}">${v.name}</button>`).join('');
+  vsw.dataset.id = z.id;
+  placeVariants();
+}
+// Pod ramką opisu przybliżonej komórki, wyśrodkowany (w granicach widoku)
+function placeVariants() {
+  if (vsw.hidden) return;
+  const vr = view.getBoundingClientRect(), b = document.getElementById(vsw.dataset.id).getBoundingClientRect(), w = vsw.offsetWidth;
+  const x = Math.max(8, Math.min(b.left - vr.left + b.width / 2 - w / 2, vr.width - w - 8));
+  vsw.style.left = x + 'px'; vsw.style.top = (b.bottom - vr.top + 8) + 'px';
+}
+new ResizeObserver(placeVariants).observe(view);
+vsw.addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-i]'); if (!b) return;
+  const id = vsw.dataset.id, list = variants[id], def = list.findIndex((v) => v.hidden);
+  let i = +b.dataset.i;
+  if (i === chosen[id] && def >= 0) i = def; // odznaczenie – powrót do modelu ogólnego
+  const v = list[i], o = featured.find((f) => f.id === id);
+  chosen[id] = i; o.mesh.geometry = v.geo; o.mesh.material = v.mat; dirty = true;
+  o.zr = v.zr; o.rad = v.rad || o.rad0; // odległość kamery i strefa omijania przez tło zależą od rozmiaru wariantu
+  vsw.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', +x.dataset.i === i));
+});
+// Podpisy erytrocytu, leukocytu, trombocytu, osocza i białek przybliżają swój element (mysz i klawiatura)
+for (const o of [...featured, ...plasmaModels.items]) {
   const el = document.getElementById(o.id);
   el.tabIndex = 0; el.setAttribute('role', 'button');
   el.setAttribute('aria-label', 'Przybliż: ' + el.querySelector('b').textContent.toLowerCase());
@@ -140,7 +184,7 @@ for (const o of featured) {
   el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); zoom.zoomTo(o.id); } });
 }
 backBtn.addEventListener('click', () => zoom.reset());
-const renderThumbs = createGlossaryThumbs(document.getElementById('gl'), cells);
+const renderThumbs = createGlossaryThumbs(document.getElementById('gl'), cells, variants);
 
 // Pauza: przycisk w prawym górnym rogu; przy systemowym „ogranicz ruch” animacja startuje wstrzymana
 const pauseBtn = document.getElementById('pause');
@@ -158,7 +202,8 @@ pauseBtn.hidden = false; // przycisk pokazywany dopiero, gdy scena działa
 
 // Pętla
 const clock = new THREE.Clock(), camPos = new THREE.Vector3(), look = new THREE.Vector3();
-let T = 0, lastKey = '';
+let T = 0, lastKey = '', plasmaF = 0;
+const FISH = .5; // siła „rybiego oka” (środek kadru powiększony 2×)
 function frame() {
   const raw = Math.min(clock.getDelta(), .05), dt = paused ? 0 : raw; // w pauzie czas sceny stoi
   T += dt;
@@ -168,6 +213,11 @@ function frame() {
   look.set(mouse.x * 1.5, -mouse.y, -40);
   bokeh.uniforms.focus.value = zoom.apply(raw, camPos, look); // przybliżanie działa także w pauzie
   camera.position.copy(camPos); camera.lookAt(look);
+  // Osocze: „rybie oko” i trzy modele białek narastają razem z przybliżeniem (płynnie także przy przejściu do innego celu)
+  const zi = zoom.info();
+  plasmaF += ((['c4', 'c5', 'c6', 'c7'].includes(zi.id) ? zi.e : 0) - plasmaF) * (1 - Math.exp(-raw * 4));
+  if (plasmaF < .002) plasmaF = 0;
+  fisheye.uniforms.s.value = FISH * plasmaF; fisheye.enabled = plasmaF > 0;
 
   for (const o of featured) {
     o.pos.copy(o.home);
@@ -176,13 +226,22 @@ function frame() {
   }
   flow.update(dt, T, featured);
   plasma.update(T);
+  proteins.update(dt, T, featured);
+  plasmaModels.update(T, featured[3].pos, plasmaF);
+  // Przybliżone osocze: ramki erytrocytu, leukocytu i trombocytu zastępują ramki albuminy, globulin i fibrynogenu
+  const pz = plasmaF > .5;
+  if (pz !== view.classList.contains('pz')) {
+    view.classList.toggle('pz', pz); dirty = true;
+    for (let i = 0; i < 3; i++) { featured[i].hide = pz; plasmaModels.items[i].hide = !pz; }
+  }
   gold.intensity = 900 + Math.sin(T * 1.3) * 120;
 
   // W pauzie klatka jest rysowana tylko, gdy coś się zmieniło (kamera, ostrość, rozmiar)
-  const key = paused ? [camPos.x, camPos.y, look.x, look.y, camPos.z, bokeh.uniforms.focus.value].map((v) => v.toFixed(4)).join() : '';
+  const key = paused ? [camPos.x, camPos.y, look.x, look.y, camPos.z, bokeh.uniforms.focus.value, plasmaF].map((v) => v.toFixed(4)).join() : '';
   if (!paused || dirty || key !== lastKey) {
     composer.render();
-    drawCallouts(camera);
+    drawCallouts(camera, fisheye.uniforms.s.value);
+    drawProteinCallouts(camera, fisheye.uniforms.s.value);
     lastKey = key; dirty = false;
   }
   renderThumbs(T);

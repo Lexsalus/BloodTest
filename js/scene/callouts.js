@@ -2,6 +2,7 @@
 // Elementy SVG powstają raz; położenia ramek są mierzone tylko po zmianie rozmiaru,
 // a w każdej klatce zmieniają się wyłącznie atrybuty (bez przeliczania układu strony).
 import * as THREE from 'three';
+import { fisheyeNdc } from './fisheye.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const el = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
@@ -32,10 +33,11 @@ export function createCallouts(view, svg, featured) {
   ro.observe(view); items.forEach((it) => ro.observe(it.box));
   measure();
 
-  return function draw(camera) {
+  return function draw(camera, fish = 0) {
     for (const it of items) {
       v3.copy(it.o.pos).project(camera);
-      const off = v3.z > 1 || Math.abs(v3.x) > 1.05 || Math.abs(v3.y) > 1.05; // poza kadrem
+      [v3.x, v3.y] = fisheyeNdc(v3.x, v3.y, fish, W / H); // przy „rybim oku” linie wskazują zniekształcone położenie
+      const off = it.o.hide || v3.z > 1 || Math.abs(v3.x) > 1.05 || Math.abs(v3.y) > 1.05; // poza kadrem
       it.g.style.display = off ? 'none' : '';
       if (off) continue;
       const tx = (v3.x + 1) / 2 * W, ty = (1 - v3.y) / 2 * H, r = it.r;

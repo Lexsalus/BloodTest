@@ -1,5 +1,12 @@
 # Historia zmian
 
+## 2026-12-12 (26)
+- Białka osocza w scenie, zbudowane z kulek: albumina (nieregularne „serce”), globuliny („Y” z ziarnistą warstwą) i fibrynogen (trzy łańcuchy skręcone w spiralę, zgrubienia z kulek).
+- Przybliżony erytrocyt i leukocyt: przełącznik wyglądu pod ramką opisu – Dojrzały / Retikulocyt, Limfocyt / Monocyt (ponowne kliknięcie wraca do modelu ogólnego); odległość kamery dopasowana do wielkości wariantu.
+- Przybliżone osocze: efekt „rybie oko”, trzy duże modele białek i ramki albuminy, globulin i fibrynogenu w miejscu ramek krwinek; kliknięcie białka lub ramki przybliża cząsteczkę, powrót – do osocza.
+- Słowniczek: retikulocyt, limfocyt i monocyt.
+- Three.js w repozytorium (`vendor/three`) zamiast CDN.
+
 ## 2026-12-12 (25)
 - Przybliżanie: kliknięcie obok przybliżonego elementu cofa widok; w trakcie przybliżenia kliknięcie innego elementu lub jego ramki płynnie przenosi kamerę na niego (bez powrotu do widoku ogólnego).
 - Osocze też można przybliżyć (ramka „Osocze” albo świecące skupisko w scenie); przy przybliżonym osoczu każde kliknięcie w scenę cofa.
