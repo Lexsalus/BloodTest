@@ -2,6 +2,7 @@
 
 ## 2026-12-12 (19)
 - Ramka „Erytrocyt” zawsze pod nagłówkiem, a „Leukocyt” pod przyciskami pełnego ekranu (minimalny odstęp od góry na niskich ekranach i przy powiększeniu strony).
+- Ramka „Osocze” przypięta od dołu – zawsze nad podziałką µm.
 
 ## 2026-12-12 (18)
 - Karta „Grupa krwi”: strzałki ‹ › na nazwie grupy przełączają 8 grup (AB0 × RhD). Antygeny, przeciwciała (z wierszem anty-D), „Może przyjąć krwinki od” i „Może oddać krwinki” wyliczane regułami w `js/data/grupy.js`.
