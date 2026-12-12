@@ -1,5 +1,8 @@
 # Historia zmian
 
+## 2026-12-12 (12)
+- Prawa kolumna z wynikami przewija się tylko w pionie: zbędny poziomy pasek (pojawiał się przy klasycznych paskach przewijania, bo narożniki ramek kart wychodzą 1 px poza kartę) usunięty.
+
 ## 2026-12-12 (11)
 - Paski przewijania w stylu HUD (ciemny tor, cyjanowy suwak) na całej stronie; w Firefoksie przez `scrollbar-color`.
 - Słowniczek wg orientacji ekranu: poziomo karty w rzędzie i przewijanie tylko w bok (także kółkiem myszy), pionowo karty jedna pod drugą i przewijanie tylko w dół. Na niskich ekranach poziomych karta szersza, miniatura obok opisu – treść mieści się bez ucinania (sprawdzone od 667×375 do 1600×900).
