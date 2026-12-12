@@ -1,5 +1,9 @@
 # Historia zmian
 
+## 2026-12-12 (27)
+- Słowniczek: albumina, globuliny i fibrynogen (miniatury 3D i opisy).
+- Fonty Rajdhani i Exo 2 w repozytorium (`assets/fonts`, `css/fonts.css`) zamiast Google Fonts – strona nie pobiera niczego z zewnętrznych serwerów.
+
 ## 2026-12-12 (26)
 - Białka osocza w scenie, zbudowane z kulek: albumina (nieregularne „serce”), globuliny („Y” z ziarnistą warstwą) i fibrynogen (trzy łańcuchy skręcone w spiralę, zgrubienia z kulek).
 - Przybliżony erytrocyt i leukocyt: przełącznik wyglądu pod ramką opisu – Dojrzały / Retikulocyt, Limfocyt / Monocyt (ponowne kliknięcie wraca do modelu ogólnego); odległość kamery dopasowana do wielkości wariantu.

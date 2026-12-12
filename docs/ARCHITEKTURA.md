@@ -2,7 +2,7 @@
 
 ## Przepływ
 
-1. `index.html` wczytuje style, `importmap` z Three.js (lokalnie z `vendor/three`; przy zmianie wersji podmienić `build/three.module.js` i pliki w `addons/` – tylko te, które importuje kod, wraz z zależnościami) i moduły:
+1. `index.html` wczytuje style (fonty lokalnie: `css/fonts.css` → `assets/fonts`, tylko podzbiory latin i latin-ext), `importmap` z Three.js (lokalnie z `vendor/three`; przy zmianie wersji podmienić `build/three.module.js` i pliki w `addons/` – tylko te, które importuje kod, wraz z zależnościami) i moduły:
    - `js/ui/panels.js` – część bez WebGL (panele, grupa krwi, menu, słowniczek, pełny ekran); rysuje się od razu,
    - `js/ui/tooltips.js` – podpowiedzi, `js/ui/results.js` – okno wyników badań,
    - `js/main.js` – scena 3D.
@@ -72,7 +72,7 @@ Uwaga przy ponownym sprawdzaniu: katalog `vendor/three/addons` w GameLaboratory 
 | Przybliżanie (odległość, szybkość, przycisk „Wróć”) | `zoom.js` – `RADIUS` (odległość kamery = 3,2 × promień, nadpisywana przez `zr` wariantu), wygładzony cel `sm`; cele dodatkowe `extra` (białka, z `parent` – powrót do rodzica); zwraca `{ apply, reset, zoomTo, info }` i woła `onChange(cel)`; podpisy elementów wołają `zoomTo` |
 | Siła „rybiego oka” | `main.js` – `FISH` |
 | Białka (liczba, kształt, kolory, położenie modeli w osoczu) | `proteins.js` – `counts`, funkcje `…Geo`, `spots` |
-| Treść słowniczka i opisów | `index.html` (liczebność w słowniczku – z `normy.js`) |
+| Treść słowniczka i opisów | `index.html` (liczebność w słowniczku – z `normy.js`); miniatury i odległość kamery – `glossary-thumbs.js` (`items`, kolejność = numery `gt0…gt9`) |
 
 ## Ocena wpisanych wyników (`js/ui/results.js`, `js/data/normy.js`)
 

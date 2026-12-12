@@ -5,7 +5,7 @@ import { createPlasmaSample } from './plasma.js';
 
 const SIZE = 400;
 
-export function createGlossaryThumbs(modal, cells, variants) {
+export function createGlossaryThumbs(modal, cells, variants, proteins) {
   let st = null;
 
   function init() {
@@ -28,6 +28,8 @@ export function createGlossaryThumbs(modal, cells, variants) {
       { obj: new THREE.Mesh(variants.c1[1].geo, variants.c1[1].mat), d: 18, spin: (o, T) => o.rotation.set(1.0 + Math.sin(T * .5) * .25, T * .5, -.4) },
       { obj: new THREE.Mesh(variants.c2[1].geo, variants.c2[1].mat), d: 20, spin: (o, T) => o.rotation.set(.3, T * .5, 0) },
       { obj: new THREE.Mesh(variants.c2[2].geo, variants.c2[2].mat), d: 31, spin: (o, T) => o.rotation.set(.3, T * .5, 0) },
+      // Albumina, globulina, fibrynogen – modele z przybliżonego osocza
+      ...proteins.map((p, i) => ({ obj: new THREE.Mesh(p.geo, p.mat), d: [2.7, 3, 4.8][i], spin: (o, T) => o.rotation.set(.35, T * .5, i === 2 ? .3 : 0) })),
     ];
     items.forEach((it) => sc.add(it.obj));
     const cam = new THREE.PerspectiveCamera(30, 1, .5, 200);

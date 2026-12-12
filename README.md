@@ -13,7 +13,7 @@ Animowany panel analizy krwi w stylu futurystycznego HUD. Działa w przeglądarc
 - **Przybliżanie.** Kliknięcie (lub dotknięcie) opisanego elementu – erytrocytu, leukocytu, trombocytu albo osocza – lub jego ramki (także klawiaturą) płynnie podsuwa do niego kamerę. W trakcie przybliżenia kliknięcie innego elementu lub jego ramki przenosi kamerę na niego. Powrót: kliknięcie obok, przycisk „Wróć” albo `Esc`. Komórki tła nie reagują.
 - **Wygląd przybliżonej komórki.** Pod ramką przybliżonego erytrocytu: Dojrzały / Retikulocyt; leukocytu: Limfocyt / Monocyt (ponowne kliknięcie – model ogólny). Kamera dopasowuje odległość do wielkości wariantu.
 - **Przybliżone osocze.** Obraz „rybie oko” (środek powiększony), w osoczu unoszą się trzy duże modele białek, a ramki krwinek zastępują ramki albuminy, globulin i fibrynogenu. Kliknięcie białka lub jego ramki przybliża tę cząsteczkę; „Wróć”, `Esc` albo kliknięcie obok wracają do osocza.
-- **Słowniczek.** Okno z obracającymi się modelami erytrocytu, retikulocytu, leukocytu, limfocytu, monocytu, trombocytu i próbką osocza, z opisami. Układ zależy od orientacji ekranu (poziomo – przewijanie w bok, pionowo – w dół). Modele to wizualizacja poglądowa, nie zdjęcia mikroskopowe.
+- **Słowniczek.** Okno z obracającymi się modelami erytrocytu, retikulocytu, leukocytu, limfocytu, monocytu, trombocytu, próbką osocza oraz albuminy, globulin i fibrynogenu, z opisami. Układ zależy od orientacji ekranu (poziomo – przewijanie w bok, pionowo – w dół). Modele to wizualizacja poglądowa, nie zdjęcia mikroskopowe.
 - **Wprowadź wyniki badań.** Przycisk w lewym menu (pod „Widok mikroskopowy”) otwiera formularz: wpisane wartości morfologii są porównywane z typowymi zakresami dla dorosłych (zależnie od płci) albo z zakresami z wydruku laboratorium – ✓, żółty lub czerwony wykrzyknik z opisem możliwych przyczyn i zaleceniem konsultacji z lekarzem. Stałe progi alarmowe działają zawsze. Dane nie opuszczają przeglądarki. Narzędzie poglądowe, nie diagnoza.
 - **Grupa krwi.** Strzałki ‹ › na nazwie przełączają 8 grup (AB0 × RhD); kliknięcie grupy w wierszach zgodności też przełącza kartę. Antygeny, przeciwciała (z anty-D) i zgodność krwinek – od kogo przyjąć, komu oddać – wyliczają się z reguł (uproszczenie AB0/RhD).
 - **Panele wyników.** Skład krwi (objętościowo), liczebność krwinek i parametry kluczowe (HGB, HCT, MCV, MCH, MCHC) – zakresy z tych samych norm co formularz, osobno dla kobiet i mężczyzn tam, gdzie się różnią.
@@ -39,13 +39,14 @@ npx serve .
 
 Potem otwórz http://localhost:8000.
 
-Three.js (0.170.0) jest w repozytorium (`vendor/three` – tylko używane pliki) i ładuje się przez `importmap` w `index.html`, więc scena nie zależy od zewnętrznego CDN. Nie trzeba niczego instalować ani budować. Z sieci pobierane są tylko fonty Google (bez nich strona używa fontów zastępczych).
+Three.js (0.170.0) jest w repozytorium (`vendor/three` – tylko używane pliki) i ładuje się przez `importmap` w `index.html`, a fonty Rajdhani i Exo 2 są w `assets/fonts` (alfabet łaciński z polskimi znakami). Strona nie pobiera niczego z zewnętrznych serwerów. Nie trzeba niczego instalować ani budować.
 
 ## Struktura
 
 ```
 index.html              strona główna (HTML, meta SEO, importmap, ekran startowy)
 css/
+  fonts.css             fonty lokalne (@font-face)
   base.css              zmienne, typografia, ramki HUD
   view.css              widok mikroskopowy, menu, odnośniki, wersja na telefon
   panels.css            prawa kolumna z wynikami
@@ -76,6 +77,7 @@ assets/
   og-image.jpg          miniatura do udostępniania (1200×630)
   splash-scene.jpg      kadr sceny na ekranie startowym
   icons/                favicon i ikony aplikacji
+  fonts/                Rajdhani i Exo 2 (woff2, licencja SIL OFL 1.1)
 docs/ARCHITEKTURA.md    opis działania i miejsca do strojenia
 manifest.webmanifest, robots.txt, sitemap.xml
 ```
