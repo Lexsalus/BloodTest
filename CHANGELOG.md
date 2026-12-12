@@ -1,5 +1,8 @@
 # Historia zmian
 
+## 2026-12-12 (24)
+- Kolejność zgodna między menu a panelami: menu – Widok mikroskopowy, Wprowadź wyniki badań, Grupa krwi, Skład krwi, Parametry, Wyniki, Słowniczek; prawa kolumna – Grupa krwi, Skład krwi, Parametry kluczowe, Liczebność.
+
 ## 2026-12-12 (23)
 - Pełny ekran samej sceny bez nagłówka „Analiza krwi / Skład i parametry”; słowniczek przesunięty do góry.
 - Ekran startowy: tytuł „Analiza krwi” (bez „3D”), podpis „Środowisko krwi w 3D”.
