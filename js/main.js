@@ -115,9 +115,12 @@ layout();
 
 // Paralaksa myszy w całym oknie (położenie względem środka widoku, ograniczone do -1..1).
 // Kamera dąży do celu płynnie; po wyjściu kursora z okna cel wraca na środek.
+// Przy systemowym „ogranicz ruch” kamera nie reaguje na sam ruch kursora (zostaje celowe przybliżenie po kliknięciu).
 const mouse = new THREE.Vector2(), mouseTarget = new THREE.Vector2();
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const clamp1 = (x) => Math.max(-1, Math.min(1, x));
 addEventListener('pointermove', (e) => {
+  if (reduceMotion.matches) return;
   const r = view.getBoundingClientRect();
   mouseTarget.set(clamp1((e.clientX - r.left) / r.width * 2 - 1), clamp1((e.clientY - r.top) / r.height * 2 - 1));
 });
@@ -140,7 +143,7 @@ backBtn.addEventListener('click', () => zoom.reset());
 const renderThumbs = createGlossaryThumbs(document.getElementById('gl'), cells);
 
 // Pauza: przycisk w prawym górnym rogu; przy systemowym „ogranicz ruch” animacja startuje wstrzymana
-const pauseBtn = document.getElementById('pause'), reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const pauseBtn = document.getElementById('pause');
 let paused = reduceMotion.matches;
 function setPaused(on) {
   paused = on; dirty = true;
@@ -149,8 +152,9 @@ function setPaused(on) {
   pauseBtn.setAttribute('aria-label', pauseBtn.dataset.tip);
 }
 pauseBtn.addEventListener('click', () => setPaused(!paused));
-reduceMotion.addEventListener('change', () => setPaused(reduceMotion.matches));
+reduceMotion.addEventListener('change', () => { setPaused(reduceMotion.matches); if (reduceMotion.matches) mouseTarget.set(0, 0); });
 setPaused(paused);
+pauseBtn.hidden = false; // przycisk pokazywany dopiero, gdy scena działa
 
 // Pętla
 const clock = new THREE.Clock(), camPos = new THREE.Vector3(), look = new THREE.Vector3();

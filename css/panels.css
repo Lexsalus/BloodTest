@@ -41,3 +41,4 @@
 .cnote{margin:2px 0 0;font-size:12px;line-height:1.4;color:var(--mut)}
 .bg .val{white-space:nowrap}
 @media(max-width:400px){.bg .val{font-size:30px}.bg .ic{width:54px}.gsw{width:30px}}
+@media(max-width:360px){.sk{grid-template-columns:minmax(0,1fr);justify-items:center}.sk .lg{width:100%}}

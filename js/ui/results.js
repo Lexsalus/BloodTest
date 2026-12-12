@@ -67,11 +67,14 @@ function rangeFor(p) {
 }
 
 // Najpierw stałe progi znacznego odchylenia (niezależne od zakresu, także z wydruku), potem zakres referencyjny
+function severe(p, v) {
+  if (!p.severe || (v >= p.severe[0] && v <= p.severe[1])) return null;
+  const low = v < p.severe[0];
+  return { lvl: 'bad', dir: low ? 'Znacznie obniżone' : 'Znacznie podwyższone', txt: `${low ? p.severeLow : p.severeHigh} ${low ? p.low : p.high}` };
+}
 function assess(p, v, [a, b]) {
-  if (p.severe && (v < p.severe[0] || v > p.severe[1])) {
-    const low = v < p.severe[0];
-    return { lvl: 'bad', dir: low ? 'Znacznie obniżone' : 'Znacznie podwyższone', txt: `${low ? p.severeLow : p.severeHigh} ${low ? p.low : p.high}` };
-  }
+  const sev = severe(p, v);
+  if (sev) return sev;
   if (v >= a && v <= b) return { lvl: 'ok', txt: 'W zakresie referencyjnym.' };
   const low = v < a;
   return { lvl: 'warn', dir: low ? 'Poniżej normy' : 'Powyżej normy', txt: low ? p.low : p.high };
@@ -88,7 +91,13 @@ function evaluate(scroll = true) {
     for (const k of ['-lo', '-hi']) markInvalid(form.elements[p.id + k], Number.isNaN(rg));
     if (v === null) continue;
     if (Number.isNaN(v)) { bad.push(p); continue; }
-    if (Number.isNaN(rg)) { badRange.push(p); continue; }
+    if (Number.isNaN(rg)) {
+      // zakres z wydruku niepełny: bez oceny względem zakresu, ale stały próg alarmowy obowiązuje zawsze
+      badRange.push(p);
+      const sev = severe(p, v);
+      if (sev) rows.push({ p, v, rg: { r: null, lab: true }, ...sev });
+      continue;
+    }
     rows.push({ p, v, rg, ...assess(p, v, rg.r) });
   }
   const errs = (bad.length ? `<p class="rerr">Nie rozpoznano wartości: ${bad.map((p) => esc(p.name) + (p.max ? ` (dopuszczalnie do ${p.max} ${p.unit})` : '')).join(', ')}. Wpisz dodatnią liczbę (np. 13,8).</p>` : '')
@@ -96,10 +105,12 @@ function evaluate(scroll = true) {
   if (!rows.length) { out.innerHTML = errs || '<p class="rerr">Wpisz co najmniej jedną wartość.</p>'; return; }
 
   const worst = rows.some((r) => r.lvl === 'bad') ? 'bad' : rows.some((r) => r.lvl === 'warn') ? 'warn' : 'ok';
+  const labAll = rows.every((r) => r.rg.lab), labAny = rows.some((r) => r.rg.lab);
+  const scope = labAll ? 'w zakresach z wydruku' : labAny ? 'w zastosowanych zakresach (typowych i z wydruku)' : 'w typowych zakresach referencyjnych';
   const SUM = {
-    ok: ['Wszystkie wpisane wyniki mieszczą się w typowych zakresach referencyjnych.',
+    ok: [`${errs ? 'Ocenione wyniki mieszczą się' : 'Wszystkie wpisane wyniki mieszczą się'} ${scope}.`,
       'Mimo to wynik należy skonsultować z lekarzem – prawidłowa morfologia nie wyklucza choroby, a ocena zależy od objawów, wieku, przyjmowanych leków i historii zdrowia.'],
-    warn: ['Część wyników jest poza typowym zakresem.',
+    warn: [`Część ${errs ? 'ocenionych ' : ''}wyników jest poza zakresem referencyjnym.`,
       'Skonsultuj wyniki z lekarzem. Niewielkie odchylenia zdarzają się też u osób zdrowych, a błędy laboratoryjne nie są rzadkie – lekarz może zalecić powtórzenie badania.'],
     bad: ['Co najmniej jeden wynik znacznie odbiega od normy.',
       'Skontaktuj się z lekarzem jak najszybciej. Jeśli masz nasilone objawy – np. duszność, omdlenia, krwawienia, wysoką gorączkę – zadzwoń pod numer alarmowy 112.'],
@@ -112,7 +123,7 @@ function evaluate(scroll = true) {
         <span class="ri" title="${r.lvl === 'ok' ? 'W normie' : esc(r.dir)}">${ICON[r.lvl]}</span>
         <div class="rt">
           <div class="rh"><b>${esc(r.p.name)}</b><span class="rv">${fmt(shown(r.p, r.v))} ${shownUnit(r.p)}</span></div>
-          <div class="rs">${r.lvl === 'ok' ? '' : `<em>${esc(r.dir)}</em> · `}norma ${rangeText(r.p, r.rg.r)}${r.rg.lab ? ' (z wydruku)' : ''}</div>
+          <div class="rs">${r.lvl === 'ok' ? '' : `<em>${esc(r.dir)}</em> · `}${r.rg.r ? `norma ${rangeText(r.p, r.rg.r)}${r.rg.lab ? ' (z wydruku)' : ''}` : 'zakres z wydruku niepełny – sprawdzono tylko próg alarmowy'}</div>
           ${r.lvl === 'ok' ? '' : `<p>${esc(r.txt)}</p>`}
         </div>
       </li>`).join('')}</ul>
@@ -121,7 +132,7 @@ function evaluate(scroll = true) {
 }
 
 form.addEventListener('submit', (e) => { e.preventDefault(); evaluate(); });
-form.addEventListener('reset', () => { out.innerHTML = ''; setTimeout(() => { showRanges(); form.querySelectorAll('[aria-invalid]').forEach((e) => e.removeAttribute('aria-invalid')); }); });
+form.addEventListener('reset', () => { clearTimeout(liveTimer); out.innerHTML = ''; setTimeout(() => { showRanges(); form.querySelectorAll('[aria-invalid]').forEach((e) => e.removeAttribute('aria-invalid')); }); });
 
 // Okno modalne (<dialog>): fokus zostaje w oknie, Esc zamyka, po zamknięciu fokus wraca na przycisk menu
 $('resOpen').addEventListener('click', () => { dlg.showModal(); form.elements[PARAMS[0].id].focus(); });

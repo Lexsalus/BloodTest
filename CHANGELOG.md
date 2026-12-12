@@ -1,5 +1,13 @@
 # Historia zmian
 
+## 2026-12-12 (22) – druga runda poprawek z przeglądu
+- Niepełny zakres z wydruku nie ukrywa alarmu: stały próg sprawdzany dla każdej poprawnie odczytanej wartości (wynik z dopiskiem „zakres z wydruku niepełny – sprawdzono tylko próg alarmowy”).
+- Podsumowanie mówi o ocenionych pozycjach („Ocenione wyniki…” przy ocenie częściowej) i o zastosowanych zakresach (typowe / z wydruku).
+- Przy systemowym „ogranicz ruch” kamera nie reaguje na sam ruch kursora (przybliżenie po kliknięciu zostaje).
+- „Skład krwi” przy szerokości do 360 px: legenda pod wykresem – strona nie wystaje w bok przy 320 px.
+- „Wyczyść” anuluje zaplanowaną ocenę (nie wraca komunikat o pustym formularzu).
+- Przycisk pauzy pokazywany dopiero po uruchomieniu sceny (po awarii biblioteki 3D go nie ma).
+
 ## 2026-12-12 (21)
 - Grupa krwi: grupy w wierszach „Może przyjąć krwinki od” i „Może oddać krwinki” są przyciskami – kliknięcie (lub Enter) przełącza kartę na tę grupę; bieżąca grupa wyróżniona na czerwono.
 

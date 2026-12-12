@@ -40,7 +40,7 @@ Uwaga przy ponownym sprawdzaniu: katalog `vendor/three/addons` w GameLaboratory 
 ## Okna, pauza, awaria sceny
 
 - Słowniczek i wyniki to natywne `<dialog>` otwierane `showModal()` (górna warstwa: tło nieaktywne, Esc zamyka, fokus wraca na przycisk menu). Podpowiedzi (`tooltips.js`) dołączane są do otwartego okna albo elementu pełnego ekranu, żeby były widoczne.
-- Pauza (`#pause` w `main.js`): czas sceny `T` stoi, a klatka jest rysowana tylko przy zmianie kamery, ostrości lub rozmiaru. Start wstrzymany przy `prefers-reduced-motion: reduce`.
+- Pauza (`#pause` w `main.js`, widoczna dopiero po uruchomieniu sceny): czas sceny `T` stoi, a klatka jest rysowana tylko przy zmianie kamery, ostrości lub rozmiaru. Przy `prefers-reduced-motion: reduce` start wstrzymany i bez paralaksy kursora.
 - Gdy moduł sceny się nie wczyta (`onerror`) albo brak WebGL: `window.sceneFailed(komunikat)` z `index.html` – komunikat w widoku, ekran startowy znika (`window.hideSplash`), reszta strony działa.
 
 ## Telefony
