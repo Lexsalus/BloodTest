@@ -26,3 +26,6 @@
 .sp-t ul{margin-top:20px;gap:8px}.sp-t li{font-size:14px;padding:5px 10px}
 .sp-pr{margin-top:26px}
 }
+.sp-hint{display:flex;align-items:center;gap:10px;margin:22px 0 0;padding:10px 14px;border-left:2px solid var(--cy);background:rgba(54,220,234,.08);font:500 16px/1.35 "Exo 2",sans-serif;color:#d5e3e8}
+.sp-hint svg{flex:none;color:var(--cy)}
+@media(max-width:700px){.sp-hint{font-size:14px;margin-top:16px}}

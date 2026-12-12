@@ -46,3 +46,10 @@
 .lic{bottom:66px}
 }
 .app{padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+.back{all:unset;box-sizing:border-box;cursor:pointer;position:absolute;right:72px;top:16px;z-index:4;height:44px;display:flex;align-items:center;gap:8px;padding:0 16px;background:var(--pan);border:1px solid var(--cy);box-shadow:0 0 14px rgba(54,220,234,.35);font:700 17px Rajdhani,sans-serif;letter-spacing:.03em;color:var(--ink);text-transform:uppercase;animation:bkin .3s ease}
+.back[hidden]{display:none}
+.back:hover{background:rgba(54,220,234,.18)}
+.back:focus-visible{outline:2px solid var(--cy)}
+.back svg{color:var(--cy)}
+@keyframes bkin{from{opacity:0;transform:translateY(-6px)}}
+@media(max-width:700px){.back{top:auto;bottom:64px;right:12px}}

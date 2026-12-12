@@ -50,12 +50,14 @@
    <div class="sp-st"><span id="spl">Wczytywanie strony…</span><b id="spp">5%</b></div>
    <noscript><div class="sp-st"><span>Animacja 3D wymaga włączonej obsługi JavaScript.</span></div></noscript>
   </div>
+  <p class="sp-hint"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5M11 8v6M8 11h6"/></svg><span id="sph">Kliknij dowolną komórkę, by ją przybliżyć. Przycisk „Wróć” lub Esc przywraca widok.</span></p>
  </div>
 </div>
 <script>
 // Pasek postępu ekranu startowego; main.js zgłasza kolejne etapy przez window.splashProgress
 window.splashProgress=function(p,label,err){var b=document.getElementById('spb');if(!b)return;b.style.width=p+'%';document.getElementById('spp').textContent=Math.round(p)+'%';if(label)document.getElementById('spl').textContent=label;if(err)document.getElementById('splash').classList.add('err')};
 splashProgress(8,'Wczytywanie biblioteki 3D…');
+if(matchMedia('(pointer:coarse)').matches)document.getElementById('sph').textContent='Dotknij dowolnej komórki, by ją przybliżyć. Przycisk „Wróć” przywraca widok.';
 </script>
 <div class="app">
 <section class="view" id="view" aria-label="Widok mikroskopowy krwi">
@@ -72,6 +74,7 @@ splashProgress(8,'Wczytywanie biblioteki 3D…');
   <button data-t="p-licz"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#36dcea" stroke-width="2"><path d="M6 2h10l5 5v17H6z"/><path d="M10 11h8M10 15h8M10 19h6"/></svg><span>Wyniki</span></button>
   <button data-t="slownik"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#36dcea" stroke-width="2"><path d="M4 4h7a3 3 0 0 1 3 3v15a2 2 0 0 0-2-2H4z"/><path d="M22 4h-5a3 3 0 0 0-3 3v15a2 2 0 0 1 2-2h6z"/></svg><span>Słowniczek</span></button>
  </nav>
+ <button class="back" id="back" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10 6l-6 6 6 6M4 12h16"/></svg>Wróć</button>
  <button class="fsb" id="fs1" aria-label="Pełny ekran"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#e8f4f8" stroke-width="2"><path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5"/></svg></button>
 
  <div class="co" id="c1"><div class="th"><svg width="44" height="44" viewBox="0 0 44 44"><defs><radialGradient id="rg" cx=".5" cy=".5"><stop offset=".25" stop-color="#7a0610"/><stop offset=".6" stop-color="#e0202a"/><stop offset=".95" stop-color="#ff6a5e"/></radialGradient></defs><ellipse cx="22" cy="22" rx="19" ry="12" fill="url(#rg)" transform="rotate(-35 22 22)"/><ellipse cx="22" cy="22" rx="8" ry="4.5" fill="#8a0812" transform="rotate(-35 22 22)"/></svg></div><div><b class="r">ERYTROCYT</b><i>(czerwona krwinka)</i><span>Transport tlenu (O<sub>2</sub>)<br>i dwutlenku węgla (CO<sub>2</sub>)</span></div></div>

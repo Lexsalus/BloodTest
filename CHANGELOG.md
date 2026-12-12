@@ -1,5 +1,9 @@
 # Historia zmian
 
+## 2026-12-12 (3)
+- Wskazówka na ekranie startowym: kliknij (na telefonie: dotknij) komórkę, by ją przybliżyć; ekran widoczny min. ok. 2,5 s.
+- Przycisk „Wróć” widoczny po przybliżeniu komórki (obok pełnego ekranu; na telefonie nad menu).
+
 ## 2026-12-12 (2)
 - Ekran startowy na cały ekran (kadr sceny, napis, frazy) z paskiem postępu etapów ładowania; zastępuje napis „Ładowanie sceny 3D…”.
 - Usunięty drugi przycisk pełnego ekranu (dolny lewy); został przycisk w prawym górnym rogu.

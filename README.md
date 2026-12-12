@@ -10,11 +10,11 @@ Animowany panel analizy krwi w stylu futurystycznego HUD. Działa w przeglądarc
 
 - **Widok mikroskopowy 3D.** Płyną w nim erytrocyty (dwuwklęsłe krążki), leukocyty z wypustkami, kolczaste trombocyty i złote osocze. Materiały są PBR, do tego bloom, głębia ostrości i mgła.
 - **Odnośniki.** Ramki opisów są połączone liniami z poruszającymi się komórkami.
-- **Przybliżanie.** Kliknięcie (lub dotknięcie) komórki płynnie podsuwa do niej kamerę. Powrót: `Esc` albo kliknięcie w puste miejsce.
+- **Przybliżanie.** Kliknięcie (lub dotknięcie) komórki płynnie podsuwa do niej kamerę. Powrót: przycisk „Wróć” (pojawia się obok pełnego ekranu), `Esc` albo kliknięcie w puste miejsce.
 - **Słowniczek.** Okno z obracającymi się modelami trzech rodzajów komórek i ich opisami. Modele to wizualizacja poglądowa, nie zdjęcia mikroskopowe.
 - **Panele wyników.** Grupa krwi (A Rh+), skład krwi (objętościowo), liczebność krwinek i parametry kluczowe (HGB, HCT, MCV, MCH, MCHC).
 - **Podziałka µm.** Jest liczona z kamery: 1 jednostka sceny = 1 µm.
-- **Ekran startowy.** Pełnoekranowy, z paskiem postępu pokazującym kolejne etapy ładowania. Znika płynnie po pierwszej klatce animacji.
+- **Ekran startowy.** Pełnoekranowy, z paskiem postępu pokazującym kolejne etapy ładowania. Pokazuje wskazówkę, jak przybliżać komórki. Znika płynnie po pierwszej klatce animacji (najwcześniej ok. 2,5 s od wejścia).
 - **Wersja na telefony.** Menu jest u dołu widoku, scena ma mniej komórek i niższą rozdzielczość renderu.
 
 > Wartości w panelach to przykładowy wynik / typowe zakresy referencyjne do celów poglądowych. Strona nie jest narzędziem diagnostycznym.

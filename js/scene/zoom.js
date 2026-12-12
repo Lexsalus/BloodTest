@@ -1,10 +1,10 @@
 // Kliknięcie komórki: kamera płynnie podjeżdża do niej, ostrość (DOF) przechodzi na nią.
-// Esc lub kliknięcie w puste miejsce – powrót.
+// Powrót: przycisk „Wróć”, Esc lub kliknięcie w puste miejsce.
 import * as THREE from 'three';
 
 const DEFAULT_FOCUS = 31;
 
-export function createZoom({ canvas, camera, featured, flow }) {
+export function createZoom({ canvas, camera, featured, flow, onChange = () => {} }) {
   let zoom = null, last = null, t = 0;
   const ray = new THREE.Raycaster(), pn = new THREE.Vector2();
   const zd = new THREE.Vector3(), zc = new THREE.Vector3();
@@ -14,6 +14,7 @@ export function createZoom({ canvas, camera, featured, flow }) {
     if (zoom && zoom.s) zoom.s.hold = false;
     zoom = z;
     if (z) { if (z.s) z.s.hold = true; last = z; }
+    onChange(!!z);
   }
 
   // z: { s?: stan komórki tła, p(): pozycja, r: promień do wyliczenia odległości kamery }
@@ -39,7 +40,7 @@ export function createZoom({ canvas, camera, featured, flow }) {
   addEventListener('keydown', (e) => { if (e.key === 'Escape') set(null); });
 
   // Modyfikuje bazową pozycję kamery (pos) i punkt patrzenia (look); zwraca ostrość DOF.
-  return function apply(dt, pos, look) {
+  function apply(dt, pos, look) {
     t = Math.min(1, Math.max(0, t + (zoom ? 1 : -1) * dt * .8));
     if (!zoom && t === 0) last = null;
     if (!last) return DEFAULT_FOCUS;
@@ -48,5 +49,7 @@ export function createZoom({ canvas, camera, featured, flow }) {
     zc.copy(tp).addScaledVector(zd, -d);
     pos.lerp(zc, e); look.lerp(tp, e);
     return DEFAULT_FOCUS + (d - DEFAULT_FOCUS) * e;
-  };
+  }
+
+  return { apply, reset: () => set(null) };
 }

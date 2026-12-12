@@ -113,7 +113,9 @@ view.addEventListener('pointermove', (e) => { const r = view.getBoundingClientRe
 view.addEventListener('pointerleave', () => mouse.set(0, 0));
 
 const drawCallouts = createCallouts(view, linesEl);
-const applyZoom = createZoom({ canvas: renderer.domElement, camera, featured, flow });
+const backBtn = document.getElementById('back');
+const zoom = createZoom({ canvas: renderer.domElement, camera, featured, flow, onChange: (on) => { backBtn.hidden = !on; } });
+backBtn.addEventListener('click', () => zoom.reset());
 const renderThumbs = createGlossaryThumbs(document.getElementById('gl'), cells);
 
 // Pętla
@@ -124,7 +126,7 @@ function frame() {
 
   camPos.set(camBase.x + Math.sin(T * .13) * .8 + mouse.x * 1.2, camBase.y + Math.sin(T * .17) * .5 - mouse.y * .8, camBase.z);
   look.set(mouse.x * 1.5, -mouse.y, -40);
-  bokeh.uniforms.focus.value = applyZoom(dt, camPos, look);
+  bokeh.uniforms.focus.value = zoom.apply(dt, camPos, look);
   camera.position.copy(camPos); camera.lookAt(look);
 
   for (const o of featured) {
@@ -153,4 +155,4 @@ setTimeout(() => {
   const sp = document.getElementById('splash');
   sp.classList.add('done');
   sp.addEventListener('transitionend', () => sp.remove(), { once: true });
-}, 350);
+}, Math.max(350, 2500 - performance.now())); // ekran widoczny min. ~2,5 s od wejścia, żeby dało się przeczytać wskazówkę

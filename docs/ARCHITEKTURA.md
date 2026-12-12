@@ -6,7 +6,7 @@
    - `js/ui/panels.js` – część bez WebGL (panele, menu, słowniczek, pełny ekran); rysuje się od razu,
    - `js/main.js` – scena 3D.
 2. `main.js` tworzy renderer, scenę, światła, komórki, osocze i post-processing, kompiluje shadery (`renderer.compile`), a potem uruchamia pętlę `frame()`.
-   Między etapami zgłasza postęp przez `window.splashProgress(procent, opis)` (funkcja z `index.html`) i oddaje klatkę (`await tick()`), żeby pasek na ekranie startowym się odświeżał. Po pierwszej klatce ekran startowy znika. Jeśli WebGL jest niedostępny albo moduły się nie wczytają, pasek zmienia kolor na czerwony i pokazuje komunikat.
+   Między etapami zgłasza postęp przez `window.splashProgress(procent, opis)` (funkcja z `index.html`) i oddaje klatkę (`await tick()`), żeby pasek na ekranie startowym się odświeżał. Po pierwszej klatce ekran startowy znika (najwcześniej ok. 2,5 s od wejścia, żeby dało się przeczytać wskazówkę). Jeśli WebGL jest niedostępny albo moduły się nie wczytają, pasek zmienia kolor na czerwony i pokazuje komunikat.
 3. W każdej klatce:
    - liczona jest pozycja kamery (lekkie kołysanie + paralaksa myszy) i ewentualne przybliżenie (`zoom.js`),
    - poruszają się opisane komórki i komórki tła (`flow.js`),
@@ -46,6 +46,7 @@
 | Liczba komórek tła | `flow.js` – `counts`, `main.js` – wariant dla telefonów |
 | Wstęgi osocza | `plasma.js` – `RIBBONS` |
 | Dane w panelach | `js/data/wyniki.js` |
+| Przybliżanie (odległość, szybkość, przycisk „Wróć”) | `zoom.js` – zwraca `{ apply, reset }` i woła `onChange(czyPrzybliżone)` |
 | Treść słowniczka i opisów | `index.html` |
 
 ## SEO i udostępnianie
