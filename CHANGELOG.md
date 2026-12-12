@@ -1,5 +1,8 @@
 # Historia zmian
 
+## 2026-12-12 (31)
+- Słowniczek: w kartach komórek przełącznik „Model 3D / SEM” – obraz w stylu skaningowego mikroskopu elektronowego (szarości, jaśniejsze krawędzie, ziarno), wygenerowany z modelu 3D i tak podpisany. Karta może zamiast tego pokazać zdjęcie SEM (`data-photo` w `.gsem`).
+
 ## 2026-12-12 (30)
 - Słowniczek: w kartach albuminy, globulin i fibrynogenu przełącznik „Kulki / Wstążki (PDB)” – podmienia miniaturę 3D i dopisek pod nią (z numerem struktury PDB).
 

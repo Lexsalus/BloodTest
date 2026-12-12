@@ -17,6 +17,9 @@
 .gsty button:hover{background:rgba(54,220,234,.12)}
 .gsty button:focus-visible{outline:2px solid var(--cy)}
 .gsty button[aria-pressed=true]{border-color:var(--cy);background:rgba(54,220,234,.18);color:#fff}
+.gc.sem canvas{background:radial-gradient(circle at 50% 45%,#2b2b2b,#0c0c0c 78%)}
+.gc img.semph{display:block;width:100%;aspect-ratio:1;object-fit:cover;border:1px solid rgba(54,220,234,.2);filter:grayscale(1)}
+.gc img.semph[hidden]{display:none}
 .gc ul{margin:0;padding-left:18px;font-size:14px;line-height:1.45}
 .gg{min-height:0;gap:14px}
 /* Poziomo: karty w rzędzie, przewijanie tylko w bok */

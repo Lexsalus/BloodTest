@@ -46,6 +46,11 @@
 - `ribbonGeometry(klucz, promień, merge)` – krzywa Catmull-Rom przez Cα (6 próbek na resztę), przekrój eliptyczny: helisa szeroka i płaska, kartka β płaska z grotem w ostatniej reszcie (zygzak Cα wygładzony), reszta – rurka. Orientacja wstęgi z dwusiecznej sąsiednich Cα. Wynik wyśrodkowany i przeskalowany do promienia modelu z kulek.
 - Liczone dopiero przy pierwszym wyborze „Wstążki (PDB)”, raz dla osocza i słowniczka (`createPlasmaModels().ribbon(i)`; `setStyle` dla modeli w osoczu). Przełącznik w osoczu: `STYLES` w `main.js`; w kartach słowniczka: `.gsty` w `index.html`, obsługa w `glossary-thumbs.js`.
 
+## Słowniczek: widok SEM
+
+- Karty komórek mają przełącznik `.gsem` („Model 3D / SEM”). Bez zdjęcia miniatura renderuje się materiałem `semMaterial()` z `glossary-thumbs.js` (`scene.overrideMaterial`): szarości, jaśniejsze krawędzie zależne od kąta patrzenia, światło od strony detektora, ziarno.
+- Z atrybutem `data-photo="assets/sem/…jpg"` (i `data-alt`) na `.gsem` karta pokazuje w widoku SEM zdjęcie zamiast modelu; dopisek pod miniaturą zmienia się odpowiednio.
+
 ## Wydajność
 
 - `cull.js`: po ustawieniu kamery (`culler.update()`) `flow.js` i `proteins.js` zapisują do `InstancedMesh` tylko sztuki, których kula otaczająca jest w kadrze (zbite na początek bufora, `count` = liczba widocznych; ruch liczony dla wszystkich). `frustumCulled = false` – odrzucanie robione ręcznie. Erytrocyty mają kolor w stanie (`s.col`), kopiowany razem z macierzą.

@@ -5,6 +5,22 @@ import { createPlasmaSample } from './plasma.js';
 
 const SIZE = 400;
 
+// Styl skaningowego mikroskopu elektronowego (SEM): szarości, jaśniejsze krawędzie (więcej elektronów wtórnych
+// tam, gdzie wiązka pada skośnie), światło od strony detektora i drobne ziarno – jak na zdjęciach SEM
+const semMaterial = () => new THREE.ShaderMaterial({
+  vertexShader: `varying vec3 vN; varying vec3 vV;
+    void main() { vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = -mv.xyz; gl_Position = projectionMatrix * mv; }`,
+  fragmentShader: `varying vec3 vN; varying vec3 vV;
+    float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+    void main() {
+      vec3 n = normalize(vN), v = normalize(vV);
+      float edge = pow(1.0 - abs(dot(n, v)), 2.2);
+      float diff = max(dot(n, normalize(vec3(-.5, .65, .55))), 0.0);
+      float g = .16 + .42 * diff + .8 * edge + (hash(gl_FragCoord.xy) - .5) * .09;
+      gl_FragColor = vec4(vec3(clamp(g, 0.0, 1.0)), 1.0);
+    }`,
+});
+
 export function createGlossaryThumbs(modal, cells, variants, proteins) {
   let st = null;
 
@@ -36,12 +52,12 @@ export function createGlossaryThumbs(modal, cells, variants, proteins) {
     // Rysowane są tylko miniatury widoczne w oknie (reszta karty jest przewinięta poza widok)
     const io = new IntersectionObserver((es) => es.forEach((e) => { e.target._it.on = e.isIntersecting; }), { root: modal.querySelector('.gg') });
     items.forEach((it, i) => { const c = document.getElementById('gt' + i); it.ctx = c.getContext('2d'); it.on = false; c._it = it; io.observe(c); });
-    st = { r, sc, cam, items };
+    st = { r, sc, cam, items, sem: semMaterial() };
   }
 
   // Białka: przełącznik „Kulki / Wstążki (PDB)” w karcie – podmienia model miniatury i dopisek pod nią
   modal.addEventListener('click', (e) => {
-    const b = e.target.closest('.gsty button'); if (!b) return;
+    const b = e.target.closest('.gsty:not(.gsem) button'); if (!b) return;
     const card = b.closest('.gc'), cv = card.querySelector('canvas'), i = +cv.id.slice(2), rib = b.dataset.s === 'wstazki';
     if (!st) init();
     const it = st.items[i];
@@ -52,6 +68,24 @@ export function createGlossaryThumbs(modal, cells, variants, proteins) {
     note.textContent = rib ? `Model wstążkowy z eksperymentalnej struktury RCSB PDB ${b.parentNode.dataset.pdb} (szkielet łańcuchów: helisy jako spirale, kartki β jako strzałki).` : note.dataset.balls;
   });
 
+  // Komórki: przełącznik „Model 3D / SEM” – zdjęcie SEM, gdy karta ma je przypisane (data-photo), inaczej model w stylu SEM
+  modal.addEventListener('click', (e) => {
+    const b = e.target.closest('.gsem button'); if (!b) return;
+    const card = b.closest('.gc'), cv = card.querySelector('canvas'), i = +cv.id.slice(2), sem = b.dataset.v === 'sem';
+    if (!st) init();
+    const photo = b.parentNode.dataset.photo;
+    let img = card.querySelector('img.semph');
+    if (photo && !img) { img = document.createElement('img'); img.className = 'semph'; img.alt = b.parentNode.dataset.alt || ''; img.src = photo; img.hidden = true; cv.after(img); }
+    if (img) { img.hidden = !sem; cv.hidden = sem; }
+    st.items[i].sem = sem && !photo;
+    card.classList.toggle('sem', sem);
+    b.parentNode.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b));
+    const note = card.querySelector('.note');
+    note.dataset.model ??= note.textContent;
+    note.textContent = !sem ? note.dataset.model : photo ? 'Zdjęcie ze skaningowego mikroskopu elektronowego (SEM), wycinek.'
+      : 'Obraz w stylu skaningowego mikroskopu elektronowego (SEM), wygenerowany z modelu 3D – nie zdjęcie.';
+  });
+
   return function render(T) {
     if (!modal.open) return;
     if (!st) init();
@@ -60,6 +94,7 @@ export function createGlossaryThumbs(modal, cells, variants, proteins) {
       st.items.forEach((x) => x.obj.visible = x === it);
       it.spin(it.obj, T);
       st.cam.position.set(0, 0, it.d); st.cam.lookAt(0, 0, 0);
+      st.sc.overrideMaterial = it.sem ? st.sem : null;
       st.r.render(st.sc, st.cam);
       it.ctx.clearRect(0, 0, SIZE, SIZE);
       it.ctx.drawImage(st.r.domElement, 0, 0);
