@@ -11,6 +11,7 @@ import { createFlow } from './scene/flow.js';
 import { createPlasma } from './scene/plasma.js';
 import { createProteins, createPlasmaModels } from './scene/proteins.js';
 import { createFisheyePass } from './scene/fisheye.js';
+import { createCuller } from './scene/cull.js';
 import { createCallouts } from './scene/callouts.js';
 import { createZoom, DEFAULT_FOCUS } from './scene/zoom.js';
 import { createGlossaryThumbs } from './scene/glossary-thumbs.js';
@@ -42,6 +43,7 @@ scene.fog = new THREE.FogExp2(0x3a0609, 0.0105);
 scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
 scene.environmentIntensity = 0.3;
 const camera = new THREE.PerspectiveCamera(40, 1, 0.5, 400);
+const culler = createCuller(camera); // pomijanie sztuk tła poza kadrem
 
 // Światła
 scene.add(new THREE.HemisphereLight(0xff6a5a, 0x200003, 0.45));
@@ -214,6 +216,7 @@ function frame() {
   look.set(mouse.x * 1.5, -mouse.y, -40);
   bokeh.uniforms.focus.value = zoom.apply(raw, camPos, look); // przybliżanie działa także w pauzie
   camera.position.copy(camPos); camera.lookAt(look);
+  culler.update();
   // Osocze: „rybie oko” i trzy modele białek narastają razem z przybliżeniem (płynnie także przy przejściu do innego celu)
   const zi = zoom.info();
   plasmaF += ((['c4', 'c5', 'c6', 'c7'].includes(zi.id) ? zi.e : 0) - plasmaF) * (1 - Math.exp(-raw * 4));
@@ -225,9 +228,9 @@ function frame() {
     o.pos.x += Math.sin(T * .5 + o.ph) * .45; o.pos.y += Math.sin(T * .37 + o.ph * 2) * .35; o.pos.z += Math.cos(T * .3 + o.ph) * .4;
     if (o.mesh) { o.mesh.position.copy(o.pos); o.mesh.rotation.set(o.rot[0] + Math.sin(T * .3 + o.ph) * .12, o.rot[1] + T * o.spin, o.rot[2] + Math.cos(T * .25) * .08); }
   }
-  flow.update(dt, T, featured);
+  flow.update(dt, T, featured, culler.sees);
   plasma.update(T);
-  proteins.update(dt, T, featured);
+  proteins.update(dt, T, featured, culler.sees);
   plasmaModels.update(T, featured[3].pos, plasmaF);
   // Przybliżone osocze: ramki erytrocytu, leukocytu i trombocytu zastępują ramki albuminy, globulin i fibrynogenu
   const pz = plasmaF > .5;

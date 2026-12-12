@@ -33,7 +33,9 @@ export function createGlossaryThumbs(modal, cells, variants, proteins) {
     ];
     items.forEach((it) => sc.add(it.obj));
     const cam = new THREE.PerspectiveCamera(30, 1, .5, 200);
-    items.forEach((it, i) => it.ctx = document.getElementById('gt' + i).getContext('2d'));
+    // Rysowane są tylko miniatury widoczne w oknie (reszta karty jest przewinięta poza widok)
+    const io = new IntersectionObserver((es) => es.forEach((e) => { e.target._it.on = e.isIntersecting; }), { root: modal.querySelector('.gg') });
+    items.forEach((it, i) => { const c = document.getElementById('gt' + i); it.ctx = c.getContext('2d'); it.on = false; c._it = it; io.observe(c); });
     st = { r, sc, cam, items };
   }
 
@@ -41,6 +43,7 @@ export function createGlossaryThumbs(modal, cells, variants, proteins) {
     if (!modal.open) return;
     if (!st) init();
     st.items.forEach((it) => {
+      if (!it.on) return;
       st.items.forEach((x) => x.obj.visible = x === it);
       it.spin(it.obj, T);
       st.cam.position.set(0, 0, it.d); st.cam.lookAt(0, 0, 0);

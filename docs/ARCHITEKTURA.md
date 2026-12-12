@@ -40,6 +40,13 @@
 - Tło: `InstancedMesh` z prostszymi kulkami (`BG`); modele w osoczu: gęstsze i gładsze (`HI`), ciemniejszy materiał (złote światło osocza rozjaśniało kolory).
 - `createPlasmaModels` zwraca `update(T, środek, f)` i `items` (c5–c7) – cele przybliżania (z `parent` = osocze) i odnośników.
 
+## Wydajność
+
+- `cull.js`: po ustawieniu kamery (`culler.update()`) `flow.js` i `proteins.js` zapisują do `InstancedMesh` tylko sztuki, których kula otaczająca jest w kadrze (zbite na początek bufora, `count` = liczba widocznych; ruch liczony dla wszystkich). `frustumCulled = false` – odrzucanie robione ręcznie. Erytrocyty mają kolor w stanie (`s.col`), kopiowany razem z macierzą.
+- `proteins.js` – `mergeVisible`: trójkąt kulki jest pomijany, gdy wszystkie trzy wierzchołki leżą wewnątrz jednej sąsiedniej bryły wypukłej (kulka – promień wpisany wielościanu `inr(d)`, trzon globuliny – odcinek z promieniem). Bez wpływu na obraz.
+- `cells.js` – `blobHeights`: wypustki dodawane w tej samej kolejności, ale tylko do wierzchołków z sąsiednich komórek siatki (rozmiar 0,45 ≥ cięciwa dla progu 0,9) – geometria identyczna z dawną pętlą (sprawdzone sumą kontrolną). `ico48()` – ikosfera bazowa liczona raz.
+- `glossary-thumbs.js`: `IntersectionObserver` – rysowane tylko miniatury widoczne w oknie.
+
 ## Kontrola modeli
 
 Modele komórek sprawdzono doktorem modeli z GameLaboratory (`tools/doctor/modeldoctor.js`, `examine(root, opts)`), każdy jako osobny model. Geometrie mają `userData.closed = true`, więc doktor traktuje je jako zamknięte bryły (testy `inverted` i `seethrough`). Wynik 2026-12-12: erytrocyt, oba leukocyty i trombocyt bez zgłoszeń. Wcześniejsza wersja erytrocytu (profil w odwrotnej kolejności) miała prawdziwe błędy `inverted` i `seethrough` – poprawione w `cells.js`.

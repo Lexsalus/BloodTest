@@ -30,6 +30,33 @@ function blobHeight(v, B, minDot = -1) {
   for (const [d, w, a] of B) { const dt = v.dot(d); if (dt < minDot) continue; h += a * Math.exp(-((Math.acos(Math.min(1, dt)) / w) ** 2)); }
   return h;
 }
+// Wysokości guzków dla wszystkich wierzchołków naraz (wynik ten sam co blobHeight(v, B, minDot) dla każdego wierzchołka).
+// Guzki dodawane w tej samej kolejności, ale każdy tylko do wierzchołków w swoim zasięgu – znalezionych w siatce
+// przestrzennej (komórka 0,45 ≥ odległość cięciwy dla minDot = 0,9), zamiast sprawdzania wszystkich par.
+function blobHeights(p, B, minDot) {
+  const n = p.count, N = new Float64Array(n * 3), H = new Float64Array(n), S = .45, G = 5, cells = new Map();
+  const key = (x, y, z) => (x * G + y) * G + z, cell = (c) => Math.min(G - 1, Math.floor((c + 1) / S));
+  for (let i = 0; i < n; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i), inv = 1 / (Math.sqrt(x * x + y * y + z * z) || 1);
+    const nx = x * inv, ny = y * inv, nz = z * inv; N[i * 3] = nx; N[i * 3 + 1] = ny; N[i * 3 + 2] = nz;
+    const k = key(cell(nx), cell(ny), cell(nz)); let l = cells.get(k); if (!l) cells.set(k, l = []); l.push(i);
+  }
+  for (const [d, w, a] of B) {
+    const cx = cell(d.x), cy = cell(d.y), cz = cell(d.z);
+    for (let x = cx - 1; x <= cx + 1; x++) for (let y = cy - 1; y <= cy + 1; y++) for (let z = cz - 1; z <= cz + 1; z++) {
+      const l = cells.get(key(x, y, z)); if (!l || x < 0 || y < 0 || z < 0 || x >= G || y >= G || z >= G) continue;
+      for (const i of l) {
+        const dt = N[i * 3] * d.x + N[i * 3 + 1] * d.y + N[i * 3 + 2] * d.z; if (dt < minDot) continue;
+        H[i] += a * Math.exp(-((Math.acos(Math.min(1, dt)) / w) ** 2));
+      }
+    }
+  }
+  return H;
+}
+// Ikosfera bazowa leukocytów liczona raz (kolejne bryły dostają kopię)
+let icoBase = null;
+const ico48 = () => (icoBase || (icoBase = mergeVertices(new THREE.IcosahedronGeometry(1, 48)))).clone();
+
 // Kolory wierzchołków, normalne, znacznik bryły zamkniętej (dla doktora modeli)
 function finishBlobby(g, col) {
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));
@@ -42,13 +69,13 @@ function finishBlobby(g, col) {
 // o: szerokość i wysokość wypustek, kolory, dodatkowa funkcja kształtu (extra) – używane przez warianty
 function wbcGeometry(r, nb, o = {}) {
   const { w = [.05, .1], a = [.05, .11], max = .16, lo = 0x6a5d96, hi = 0xd8d2f0, extra = null } = o;
-  const g = mergeVertices(new THREE.IcosahedronGeometry(1, 48));
+  const g = ico48();
   const p = g.attributes.position, v = new THREE.Vector3();
-  const B = randomBlobs(nb, w[0], w[1], a[0], a[1]);
+  const B = randomBlobs(nb, w[0], w[1], a[0], a[1]), HB = blobHeights(p, B, .9);
   const col = new Float32Array(p.count * 3), cLo = new THREE.Color(lo), cHi = new THREE.Color(hi), c = new THREE.Color();
   for (let i = 0; i < p.count; i++) {
     v.fromBufferAttribute(p, i).normalize();
-    let h = Math.min(blobHeight(v, B, .9), max);
+    let h = Math.min(HB[i], max);
     h += .012 * Math.sin(v.x * 41 + v.y * 13) * Math.sin(v.y * 37 - v.z * 19) * Math.sin(v.z * 29 + v.x * 7);
     const e = extra ? extra(v) : 0;
     c.copy(cLo).lerp(cHi, Math.max(0, Math.min(1, .35 + .65 * (h + e * .6) / .13))); col.set([c.r, c.g, c.b], i * 3);

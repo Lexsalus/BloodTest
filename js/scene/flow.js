@@ -1,6 +1,7 @@
 // Tło: setki płynących komórek (InstancedMesh) i ich ruch z omijaniem opisanych komórek.
 import * as THREE from 'three';
 import { R } from './random.js';
+import { geoRadius } from './cull.js';
 
 export const BOX = { x: 95, y: 48, zNear: -18, zFar: -170 };
 
@@ -14,7 +15,7 @@ const makeStates = (n) => Array.from({ length: n }, () => ({
 export function createFlow(scene, cells, counts = { rbc: 300, plt: 110, wbc: 6 }) {
   const rbcI = new THREE.InstancedMesh(cells.rbcGeo, cells.rbcMat, counts.rbc); scene.add(rbcI);
   const rbcS = makeStates(counts.rbc), c0 = new THREE.Color();
-  rbcS.forEach((s, i) => rbcI.setColorAt(i, c0.setHSL(R(.985, 1.01) % 1, R(.8, .95), R(.38, .5))));
+  rbcS.forEach((s, i) => { s.col = c0.setHSL(R(.985, 1.01) % 1, R(.8, .95), R(.38, .5)).clone(); rbcI.setColorAt(i, s.col); });
 
   const pltI = new THREE.InstancedMesh(cells.pltG, cells.pltMat, counts.plt); scene.add(pltI);
   const pltS = makeStates(counts.plt); pltS.forEach((s) => s.s = R(.45, .8));
@@ -26,6 +27,9 @@ export function createFlow(scene, cells, counts = { rbc: 300, plt: 110, wbc: 6 }
   });
 
   const dmy = new THREE.Object3D(), q = new THREE.Quaternion(), v3 = new THREE.Vector3();
+  // Rysowane są tylko sztuki w kadrze (zbite na początek bufora, count = liczba widocznych); ruch liczony dla wszystkich
+  rbcI.frustumCulled = pltI.frustumCulled = false;
+  const rbcR = geoRadius(cells.rbcGeo), pltR = geoRadius(cells.pltG);
 
   // Przesuwa komórkę z prądem, zawija na krawędzi pudła, odpycha od opisanych komórek.
   function step(s, dt, T, featured) {
@@ -44,11 +48,16 @@ export function createFlow(scene, cells, counts = { rbc: 300, plt: 110, wbc: 6 }
     dmy.position.copy(s.p); dmy.scale.setScalar(s.s); dmy.updateMatrix();
   }
 
-  function update(dt, T, featured) {
-    rbcS.forEach((s, i) => { step(s, dt, T, featured); rbcI.setMatrixAt(i, dmy.matrix); });
-    rbcI.instanceMatrix.needsUpdate = true;
-    pltS.forEach((s, i) => { step(s, dt * 1.2, T, featured); pltI.setMatrixAt(i, dmy.matrix); });
-    pltI.instanceMatrix.needsUpdate = true;
+  function update(dt, T, featured, sees = () => true) {
+    let j = 0;
+    rbcS.forEach((s) => {
+      step(s, dt, T, featured);
+      if (sees(s.p, rbcR * s.s)) { rbcI.setMatrixAt(j, dmy.matrix); rbcI.setColorAt(j, s.col); j++; }
+    });
+    rbcI.count = j; rbcI.instanceMatrix.needsUpdate = true; rbcI.instanceColor.needsUpdate = true;
+    j = 0;
+    pltS.forEach((s) => { step(s, dt * 1.2, T, featured); if (sees(s.p, pltR * s.s)) pltI.setMatrixAt(j++, dmy.matrix); });
+    pltI.count = j; pltI.instanceMatrix.needsUpdate = true;
     wbcS.forEach((s) => { step(s, dt * .6, T, featured); s.m.position.copy(s.p); s.m.quaternion.copy(dmy.quaternion); });
   }
 

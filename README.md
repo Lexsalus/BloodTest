@@ -69,6 +69,7 @@ js/
     plasma.js           osocze: wstęgi i drobinki (shadery)
     proteins.js         białka osocza z kulek (tło i trzy modele w przybliżonym osoczu)
     fisheye.js          efekt „rybie oko” przy przybliżonym osoczu
+    cull.js             pomijanie komórek i białek tła poza kadrem
     callouts.js         linie odnośników
     zoom.js             przybliżanie kamery po kliknięciu
     glossary-thumbs.js  miniatury 3D w słowniczku

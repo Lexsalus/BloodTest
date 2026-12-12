@@ -1,5 +1,11 @@
 # Historia zmian
 
+## 2026-12-12 (28) – wydajność (wygląd i działanie bez zmian)
+- Białka: przy scalaniu kulek usuwane są trójkąty schowane w całości w sąsiedniej kulce lub trzonie – w tle ok. 25% mniej trójkątów (2,2 → 1,66 mln), modele w osoczu 30–40% mniej.
+- Komórki i białka tła poza kadrem nie są wysyłane do karty graficznej (zwykle rysowane ok. 40% sztuk).
+- Słowniczek rysuje tylko widoczne miniatury.
+- Szybszy start: wypustki leukocytów liczone przez siatkę przestrzenną (wynik identyczny co do bitu), wspólna ikosfera bazowa – budowa krwinek ok. 2× szybciej, wariantów ok. 3–4× szybciej.
+
 ## 2026-12-12 (27)
 - Słowniczek: albumina, globuliny i fibrynogen (miniatury 3D i opisy).
 - Fonty Rajdhani i Exo 2 w repozytorium (`assets/fonts`, `css/fonts.css`) zamiast Google Fonts – strona nie pobiera niczego z zewnętrznych serwerów.
