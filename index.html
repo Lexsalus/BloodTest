@@ -34,13 +34,31 @@
 <link rel="stylesheet" href="css/view.css">
 <link rel="stylesheet" href="css/panels.css">
 <link rel="stylesheet" href="css/glossary.css">
+<link rel="stylesheet" href="css/splash.css">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
 <body>
+<div class="splash" id="splash" role="status" aria-live="polite">
+ <div class="sp-f"></div>
+ <div class="sp-t">
+  <div class="sp-dr"><svg width="38" height="38" viewBox="0 0 40 40"><path d="M20 3C14 12 8 19 8 26a12 12 0 0 0 24 0c0-7-6-14-12-23z" fill="#d0101e" stroke="#ff4050" stroke-width="1.5"/></svg></div>
+  <h2>ANALIZA <span>KRWI</span> 3D</h2>
+  <p>Badanie krwi i morfologia w animacji 3D</p>
+  <ul><li>Erytrocyty</li><li>Leukocyty</li><li>Trombocyty</li><li>Osocze</li><li>Grupa krwi</li><li>HGB · HCT · MCV</li></ul>
+  <div class="sp-pr">
+   <div class="sp-bar"><i id="spb"></i></div>
+   <div class="sp-st"><span id="spl">Wczytywanie strony…</span><b id="spp">5%</b></div>
+   <noscript><div class="sp-st"><span>Animacja 3D wymaga włączonej obsługi JavaScript.</span></div></noscript>
+  </div>
+ </div>
+</div>
+<script>
+// Pasek postępu ekranu startowego; main.js zgłasza kolejne etapy przez window.splashProgress
+window.splashProgress=function(p,label,err){var b=document.getElementById('spb');if(!b)return;b.style.width=p+'%';document.getElementById('spp').textContent=Math.round(p)+'%';if(label)document.getElementById('spl').textContent=label;if(err)document.getElementById('splash').classList.add('err')};
+splashProgress(8,'Wczytywanie biblioteki 3D…');
+</script>
 <div class="app">
 <section class="view" id="view" aria-label="Widok mikroskopowy krwi">
- <div class="load" id="load">Ładowanie sceny 3D…</div>
- <noscript><div class="load">Animacja 3D wymaga włączonej obsługi JavaScript.</div></noscript>
  <svg id="lines"></svg>
  <header class="head">
   <div class="ic"><svg width="40" height="40" viewBox="0 0 40 40"><defs><radialGradient id="dg" cx=".4" cy=".6"><stop offset="0" stop-color="#ff5a5f"/><stop offset="1" stop-color="#b00012"/></radialGradient></defs><path d="M20 3C14 12 8 19 8 26a12 12 0 0 0 24 0c0-7-6-14-12-23z" fill="url(#dg)" stroke="#ff4050" stroke-width="1.5" style="filter:drop-shadow(0 0 6px #ff2b3b)"/></svg></div>
@@ -62,7 +80,6 @@
  <div class="co" id="c4"><div class="th"><svg width="40" height="44" viewBox="0 0 40 44"><defs><radialGradient id="og" cx=".4" cy=".6"><stop offset="0" stop-color="#fff2a8"/><stop offset="1" stop-color="#d79a12"/></radialGradient></defs><path d="M20 4C15 13 9 20 9 28a11 11 0 0 0 22 0c0-8-6-15-11-24z" fill="url(#og)" style="filter:drop-shadow(0 0 5px #e2b640)"/></svg></div><div><b class="r">OSOCZE</b><i>(plazma)</i><span>Płynna część krwi<br>(≈ 55% objętości)<br>Transport składników<br>odżywczych, hormonów,<br>białek i elektrolitów</span></div></div>
 
  <div class="scale">
-  <button class="fsb" id="fs2" aria-label="Pełny ekran"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e8f4f8" stroke-width="2"><path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5"/></svg></button>
   <div class="zoom">Zbliżenie: 5 000×</div>
   <div id="bar"></div>
  </div>
@@ -108,6 +125,6 @@
 </div>
 
 <script type="module" src="js/ui/panels.js"></script>
-<script type="module" src="js/main.js"></script>
+<script type="module" src="js/main.js" onerror="splashProgress(100,'Nie udało się wczytać animacji 3D. Odśwież stronę.',true)"></script>
 </body>
 </html>

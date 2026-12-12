@@ -50,4 +50,3 @@ const fullscreen = () => {
   } catch (e) { /* przeglądarka nie pozwala */ }
 };
 $('fs1').onclick = fullscreen;
-$('fs2').onclick = fullscreen;

@@ -14,6 +14,7 @@ Animowany panel analizy krwi w stylu futurystycznego HUD. Działa w przeglądarc
 - **Słowniczek.** Okno z obracającymi się modelami trzech rodzajów komórek i ich opisami. Modele to wizualizacja poglądowa, nie zdjęcia mikroskopowe.
 - **Panele wyników.** Grupa krwi (A Rh+), skład krwi (objętościowo), liczebność krwinek i parametry kluczowe (HGB, HCT, MCV, MCH, MCHC).
 - **Podziałka µm.** Jest liczona z kamery: 1 jednostka sceny = 1 µm.
+- **Ekran startowy.** Pełnoekranowy, z paskiem postępu pokazującym kolejne etapy ładowania. Znika płynnie po pierwszej klatce animacji.
 - **Wersja na telefony.** Menu jest u dołu widoku, scena ma mniej komórek i niższą rozdzielczość renderu.
 
 > Wartości w panelach to przykładowy wynik / typowe zakresy referencyjne do celów poglądowych. Strona nie jest narzędziem diagnostycznym.
@@ -42,6 +43,7 @@ css/
   view.css              widok mikroskopowy, menu, odnośniki, wersja na telefon
   panels.css            prawa kolumna z wynikami
   glossary.css          okno słowniczka
+  splash.css            ekran startowy z paskiem postępu
 js/
   main.js               punkt wejścia sceny 3D i pętla animacji
   data/wyniki.js        dane paneli (skład krwi, parametry)
@@ -57,6 +59,7 @@ js/
     glossary-thumbs.js  miniatury 3D w słowniczku
 assets/
   og-image.jpg          miniatura do udostępniania (1200×630)
+  splash-scene.jpg      kadr sceny na ekranie startowym
   icons/                favicon i ikony aplikacji
 docs/ARCHITEKTURA.md    opis działania i miejsca do strojenia
 manifest.webmanifest, robots.txt, sitemap.xml

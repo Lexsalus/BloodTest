@@ -13,6 +13,12 @@ import { createCallouts } from './scene/callouts.js';
 import { createZoom } from './scene/zoom.js';
 import { createGlossaryThumbs } from './scene/glossary-thumbs.js';
 
+// Postęp na ekranie startowym; tick() oddaje klatkę, żeby pasek zdążył się odświeżyć
+const progress = (p, label, err) => window.splashProgress && window.splashProgress(p, label, err);
+const tick = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
+progress(20, 'Uruchamianie sceny…');
+await tick();
+
 const view = document.getElementById('view');
 
 // Telefony i tablety: mniej komórek i drobinek, niższa rozdzielczość renderu
@@ -21,7 +27,7 @@ const LOW = matchMedia('(max-width:700px), (pointer:coarse)').matches;
 // Renderer
 let renderer;
 try { renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); }
-catch (e) { document.getElementById('load').textContent = 'Brak obsługi WebGL w tej przeglądarce.'; throw e; }
+catch (e) { progress(100, 'Ta przeglądarka nie obsługuje WebGL – animacja 3D jest niedostępna.', true); throw e; }
 renderer.setPixelRatio(Math.min(devicePixelRatio, LOW ? 1.25 : 1.5));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.0;
@@ -43,7 +49,11 @@ const gold = new THREE.PointLight(0xffb030, 900, 90, 1.6); gold.position.set(-6,
 const cool = new THREE.PointLight(0xb7a0ff, 90, 60, 1.8); cool.position.set(35, 25, -20); scene.add(cool);
 
 // Komórki (kolejność tworzenia ma znaczenie – ustala sekwencję liczb losowych)
+progress(30, 'Budowanie krwinek…');
+await tick();
 const cells = createCells();
+progress(60, 'Rozmieszczanie komórek i osocza…');
+await tick();
 
 // Opisane komórki. ndc = docelowe miejsce na ekranie (-1..1), dist = odległość od kamery.
 const featured = [
@@ -60,6 +70,8 @@ featured.forEach((o, i) => {
 const flow = createFlow(scene, cells, LOW ? { rbc: 170, plt: 70, wbc: 4 } : undefined);
 const plasma = createPlasma(scene, LOW ? 1300 : 2200);
 featured[3].mesh = plasma.glow;
+progress(75, 'Przygotowywanie oświetlenia i efektów…');
+await tick();
 
 // Post-processing: głębia ostrości + bloom
 const composer = new EffectComposer(renderer);
@@ -129,5 +141,16 @@ function frame() {
   renderThumbs(T);
   requestAnimationFrame(frame);
 }
-document.getElementById('load').remove();
-requestAnimationFrame(frame);
+// Kompilacja shaderów przed startem, żeby pierwsza klatka nie zacinała
+progress(88, 'Kompilowanie shaderów…');
+await tick();
+renderer.compile(scene, camera);
+progress(97, 'Pierwsza klatka…');
+await tick();
+frame();
+progress(100, 'Gotowe');
+setTimeout(() => {
+  const sp = document.getElementById('splash');
+  sp.classList.add('done');
+  sp.addEventListener('transitionend', () => sp.remove(), { once: true });
+}, 350);

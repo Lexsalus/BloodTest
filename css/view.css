@@ -3,7 +3,6 @@
 .view{position:relative;overflow:hidden;border:1px solid var(--cy2);box-shadow:0 0 22px rgba(54,220,234,.18);background:#1c0306}
 .view>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
-.load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);font-family:Rajdhani;font-size:20px;z-index:1}
 .head{position:absolute;left:0;top:0;z-index:4;display:flex;align-items:center;gap:16px;padding:12px 30px 12px 12px;background:var(--pan);border:1px solid var(--cy2);border-width:0 1px 1px 0;clip-path:polygon(0 0,100% 0,100% 70%,calc(100% - 22px) 100%,0 100%)}
 .head .ic{width:62px;height:62px;display:grid;place-items:center;border:1px solid var(--cy2);background:rgba(255,40,60,.06)}
 .head h1{margin:0;font-size:clamp(24px,2.6vw,36px);line-height:1}
@@ -44,7 +43,6 @@
 .co{padding:6px 10px 6px 6px;gap:8px}
 #c1{left:3%;top:17%}#c2{right:3%;top:24%}#c3{right:3%;top:54%}#c4{left:3%;top:63%}
 .scale{bottom:64px;left:12px}
-#fs2{display:none}
 .lic{bottom:66px}
 }
 .app{padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}

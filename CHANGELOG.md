@@ -1,5 +1,9 @@
 # Historia zmian
 
+## 2026-12-12 (2)
+- Ekran startowy na cały ekran (kadr sceny, napis, frazy) z paskiem postępu etapów ładowania; zastępuje napis „Ładowanie sceny 3D…”.
+- Usunięty drugi przycisk pełnego ekranu (dolny lewy); został przycisk w prawym górnym rogu.
+
 ## 2026-12-12
 - Podział na pliki i foldery: `css/`, `js/` (moduły ES), `assets/`, `docs/`.
 - Słowniczek: okno z obracającymi się modelami 3D erytrocytu, leukocytu i trombocytu, z opisami i dopiskiem, że to wizualizacja poglądowa.
