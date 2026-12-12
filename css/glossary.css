@@ -1,12 +1,13 @@
 /* Okno słowniczka */
 .gl{position:fixed;inset:0;z-index:20;display:none;place-items:center;padding:20px;background:rgba(2,6,9,.45)}
 .gl.open{display:grid}
-.gw{width:min(1040px,100%);max-height:calc(100vh - 40px);overflow:auto;padding:20px 22px 22px;background:rgba(5,15,21,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.gw{width:min(1240px,100%);max-height:calc(100vh - 40px);overflow:auto;padding:20px 22px 22px;background:rgba(5,15,21,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .gw header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
 .gw h2{margin:0;font:700 26px/1 Rajdhani,sans-serif;letter-spacing:.03em}
 .gx{all:unset;cursor:pointer;width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--cy2);font-size:22px}
 .gx:focus-visible{outline:2px solid var(--cy)}
-.gg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.gg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media(max-width:1100px){.gg{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .gc{border:1px solid var(--cy2);background:rgba(0,0,0,.28);padding:12px}
 .gc canvas{display:block;width:100%;aspect-ratio:1;background:radial-gradient(circle at 50% 45%,#3a070c,#0b0204 75%);border:1px solid rgba(54,220,234,.2)}
 .gc .note{margin:6px 0 10px;font-size:13px;color:var(--mut);font-style:italic}

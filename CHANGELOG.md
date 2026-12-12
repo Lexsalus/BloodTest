@@ -1,5 +1,9 @@
 # Historia zmian
 
+## 2026-12-12 (5)
+- Poprawka: erytrocyt był zbudowany na lewą stronę (profil obrotu w złej kolejności, normalne do środka) – z boku było widać wnętrze krwinki. Wykryte przez doktora modeli z GameLaboratory (`inverted`, `seethrough`) i potwierdzone pomiarem objętości.
+- Słowniczek: dodane osocze (miniatura z próbką osocza i opis); układ 4 kolumny, 2 na średnich ekranach, 1 na telefonie.
+
 ## 2026-12-12 (4)
 - Po przybliżeniu komórki kliknięcia w inne komórki (i w tło) są zablokowane do czasu powrotu przyciskiem „Wróć” lub Esc.
 

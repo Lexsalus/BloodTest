@@ -11,7 +11,11 @@ function rbcGeometry() {
   const pts = [];
   for (let i = 0; i <= 40; i++) { const p = Math.sin(i / 40 * Math.PI / 2); pts.push(new THREE.Vector2(Math.max(p * Rr, 0.0001), f(p))); }
   for (let i = 39; i >= 0; i--) { const p = Math.sin(i / 40 * Math.PI / 2); pts.push(new THREE.Vector2(Math.max(p * Rr, 0.0001), -f(p))); }
-  return new THREE.LatheGeometry(pts, 72);
+  // Profil idzie od dołu do góry, żeby ściany były zwrócone na zewnątrz (odwrotna kolejność budowała krwinkę na lewą stronę)
+  pts.reverse();
+  const g = new THREE.LatheGeometry(pts, 72);
+  g.userData.closed = true; // bryła zamknięta (dla doktora modeli)
+  return g;
 }
 
 // LEUKOCYT – kula z setkami drobnych wypustek; kolor wierzchołków przyciemnia zagłębienia
@@ -33,6 +37,7 @@ function wbcGeometry(r, nb) {
   }
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));
   g.computeVertexNormals();
+  g.userData.closed = true; // bryła zamknięta (dla doktora modeli)
   return g;
 }
 
@@ -52,6 +57,7 @@ function pltGeometry() {
   }
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));
   g.computeVertexNormals();
+  g.userData.closed = true; // bryła zamknięta (dla doktora modeli)
   return g;
 }
 

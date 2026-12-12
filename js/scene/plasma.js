@@ -65,3 +65,22 @@ export function createPlasma(scene, NS = 2200) {
     resize(pixelRatio, height) { sparkMats.forEach((m) => { m.uniforms.pr.value = pixelRatio; m.uniforms.hp.value = height * .9; }); },
   };
 }
+
+// Mała próbka osocza (jedna wstęga + drobinki) – do miniatury w słowniczku
+export function createPlasmaSample() {
+  const group = new THREE.Group();
+  const ribMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { t: { value: 0 } }, vertexShader: RIBBON_VS, fragmentShader: RIBBON_FS });
+  for (const [y, z, r] of [[-1.5, 0, -.5], [2.5, -4, -.75]]) {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(40, 13, 100, 12), ribMat);
+    m.position.set(0, y, z); m.rotation.set(r, 0, .12); group.add(m);
+  }
+  const N = 260, pos = [], sz = [], ph = [];
+  for (let i = 0; i < N; i++) { pos.push(R(-14, 14), R(-8, 8), R(-6, 6)); sz.push(R(.12, .5) * (rnd() < .08 ? 2.5 : 1)); ph.push(R(0, 6.3)); }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('sz', new THREE.Float32BufferAttribute(sz, 1));
+  g.setAttribute('ph', new THREE.Float32BufferAttribute(ph, 1));
+  const spMat = sparkMaterial(SPARK_VS.replace('p.x=mod(p.x+t*(1.5+sz)+110.,220.)-110.;', 'p.x=mod(p.x+t*(1.+sz)+14.,28.)-14.;'));
+  group.add(new THREE.Points(g, spMat));
+  return { group, update(T, pixelRatio, height) { ribMat.uniforms.t.value = T; spMat.uniforms.t.value = T; spMat.uniforms.pr.value = pixelRatio; spMat.uniforms.hp.value = height * .9; } };
+}

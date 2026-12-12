@@ -31,6 +31,12 @@
 - **Leukocyt** – ikosfera (szczegółowość 48) z kilkuset gaussowskimi wypustkami; kolor wierzchołków przyciemnia zagłębienia.
 - **Trombocyt** – spłaszczona ikosfera z kilkunastoma długimi wypustkami.
 
+## Kontrola modeli
+
+Modele komórek sprawdzono doktorem modeli z GameLaboratory (`tools/doctor/modeldoctor.js`, `examine(root, opts)`), każdy jako osobny model. Geometrie mają `userData.closed = true`, więc doktor traktuje je jako zamknięte bryły (testy `inverted` i `seethrough`). Wynik 2026-12-12: erytrocyt, oba leukocyty i trombocyt bez zgłoszeń. Wcześniejsza wersja erytrocytu (profil w odwrotnej kolejności) miała prawdziwe błędy `inverted` i `seethrough` – poprawione w `cells.js`.
+
+Uwaga przy ponownym sprawdzaniu: katalog `vendor/three/addons` w GameLaboratory nie ma `utils/BufferGeometryUtils.js`, którego używa `cells.js` – trzeba go podpiąć z pakietu `three`.
+
 ## Telefony
 
 `main.js` wykrywa `(max-width:700px), (pointer:coarse)` i wtedy zmniejsza: pixel ratio (1.25), liczbę komórek (170/70/4 zamiast 300/110/6) i drobinek osocza (1300 zamiast 2200). Układ na telefon jest w `css/view.css` (sekcja „Telefon”).
