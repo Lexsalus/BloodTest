@@ -1,5 +1,5 @@
 // Kliknięcie komórki: kamera płynnie podjeżdża do niej, ostrość (DOF) przechodzi na nią.
-// Powrót: przycisk „Wróć”, Esc lub kliknięcie w puste miejsce.
+// Powrót: przycisk „Wróć” lub Esc. Po przybliżeniu inne komórki nie reagują na kliknięcia.
 import * as THREE from 'three';
 
 const DEFAULT_FOCUS = 31;
@@ -31,11 +31,12 @@ export function createZoom({ canvas, camera, featured, flow, onChange = () => {}
   canvas.addEventListener('pointerup', (e) => {
     if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return; // to było przeciągnięcie
     down = null;
+    if (zoom || t > 0) return; // w trakcie przybliżenia (i powrotu) kliknięcia w scenę są zablokowane
     const r = canvas.getBoundingClientRect();
     pn.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
     ray.setFromCamera(pn, camera);
     const h = ray.intersectObjects(pick, false)[0];
-    set(h ? targetFromHit(h) : null);
+    if (h) set(targetFromHit(h));
   });
   addEventListener('keydown', (e) => { if (e.key === 'Escape') set(null); });
 

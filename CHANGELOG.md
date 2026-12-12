@@ -1,5 +1,8 @@
 # Historia zmian
 
+## 2026-12-12 (4)
+- Po przybliżeniu komórki kliknięcia w inne komórki (i w tło) są zablokowane do czasu powrotu przyciskiem „Wróć” lub Esc.
+
 ## 2026-12-12 (3)
 - Wskazówka na ekranie startowym: kliknij (na telefonie: dotknij) komórkę, by ją przybliżyć; ekran widoczny min. ok. 2,5 s.
 - Przycisk „Wróć” widoczny po przybliżeniu komórki (obok pełnego ekranu; na telefonie nad menu).
