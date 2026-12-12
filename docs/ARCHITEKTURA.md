@@ -46,10 +46,9 @@
 - `ribbonGeometry(klucz, promień, merge)` – krzywa Catmull-Rom przez Cα (6 próbek na resztę), przekrój eliptyczny: helisa szeroka i płaska, kartka β płaska z grotem w ostatniej reszcie (zygzak Cα wygładzony), reszta – rurka. Orientacja wstęgi z dwusiecznej sąsiednich Cα. Wynik wyśrodkowany i przeskalowany do promienia modelu z kulek.
 - Liczone dopiero przy pierwszym wyborze „Wstążki (PDB)”, raz dla osocza i słowniczka (`createPlasmaModels().ribbon(i)`; `setStyle` dla modeli w osoczu). Przełącznik w osoczu: `STYLES` w `main.js`; w kartach słowniczka: `.gsty` w `index.html`, obsługa w `glossary-thumbs.js`.
 
-## Scena według wyników, krzepnięcie, tryb offline
+## Scena według wyników, tryb offline
 
 - Scena wg wyników: `results.js` po ocenie wysyła zdarzenie `wyniki` (`{rbc, wbc, plt, sex}` w jednostkach oceny, `null` po wyczyszczeniu). `main.js` liczy krotność względem środka normy (`MID`, ograniczone do 0,15–3) i woła `flow.setDensity`. `flow.js` ma pojemność `CAP` = 3× (InstancedMesh), a dodatkowe stany komórek tworzy dopiero przy potrzebie – układ sceny w normie bez zmian. Przycisk `#resScene` przywraca normę.
-- Krzepnięcie (`clot.js`): na czas animacji płytka dostaje geometrię z celem morfingu (kształt spoczynkowy), nici fibryny to `TubeGeometry` rosnące przez `drawRange`, erytrocyty dopływają do sieci. Czas sceny – zatrzymuje się w pauzie. `zr`/`rad` trombocytu powiększone na czas animacji. Start z przełącznika pod ramką (`main.js` – `showVariants`), zatrzymanie przy wyjściu z przybliżenia trombocytu.
 - Korytarz kamery: przy przybliżeniu `flow` i `proteins` omijają też kulę na środku odcinka kamera → cel (`corridor` w `main.js`).
 - Offline (`sw.js`): przy instalacji zapisuje pliki z `FILES`; zapytania z tej samej domeny – najpierw sieć (i odświeżenie kopii), przy braku sieci kopia. Nowy plik strony trzeba dopisać do `FILES`. Rejestracja na końcu `index.html` (tylko http/https).
 - Interpretacja wyników: `PATTERNS` w `normy.js` (`when(stan)`, `group` – z grupy tylko pierwszy pasujący; pancytopenia wyklucza osobne opisy leukocytów i płytek). Wydruk: przed drukiem treść oceny kopiowana do `#printArea` (okno modalne nie dzieli się na strony), styl `@media print` w `results.css`.

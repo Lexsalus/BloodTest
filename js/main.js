@@ -12,7 +12,6 @@ import { createPlasma } from './scene/plasma.js';
 import { createProteins, createPlasmaModels } from './scene/proteins.js';
 import { createFisheyePass } from './scene/fisheye.js';
 import { createCuller } from './scene/cull.js';
-import { createClot } from './scene/clot.js';
 import { createCallouts } from './scene/callouts.js';
 import { createZoom, DEFAULT_FOCUS } from './scene/zoom.js';
 import { createGlossaryThumbs } from './scene/glossary-thumbs.js';
@@ -84,7 +83,6 @@ const variants = createVariants(cells);
 const plasmaModels = createPlasmaModels(scene, proteins.kinds);
 plasmaModels.items.forEach((o) => { o.hide = true; o.parent = featured[3]; });
 variants.c2.push(...createGranulocytes(cells)); // po modelach białek – ich kształt bez zmian
-const clot = createClot(scene, cells, featured[2]); // krzepnięcie przy przybliżonym trombocycie
 progress(75, 'Przygotowywanie oświetlenia i efektów…');
 await tick();
 
@@ -160,12 +158,6 @@ const STYLES = [{ k: 'kulki', name: 'Kulki', tip: 'Model poglądowy z kulek' },
 let style = 0;
 // Leukocyt: bez przycisku „ogólny” – ponowne kliknięcie wybranego wariantu wraca do modelu ogólnego.
 function showVariants(z) {
-  if (!z || z.id !== 'c3') clot.stop();
-  if (z && z.id === 'c3') { // trombocyt: przycisk animacji krzepnięcia
-    vsw.hidden = false; vsw.dataset.id = 'c3';
-    vsw.innerHTML = `<button type="button" data-i="clot" data-tip="Animacja krzepnięcia: aktywacja płytki, nici fibryny i erytrocyty wyłapane w skrzep">${clot.active() ? 'Powtórz krzepnięcie' : 'Pokaż krzepnięcie'}</button>`;
-    placeVariants(); return;
-  }
   const plasma = z && PLASMA.includes(z.id), list = plasma ? STYLES : z && variants[z.id], cur = plasma ? style : z && chosen[z.id];
   vsw.hidden = !list;
   if (!list) return;
@@ -185,7 +177,6 @@ function placeVariants() {
 new ResizeObserver(placeVariants).observe(view);
 vsw.addEventListener('click', (e) => {
   const b = e.target.closest('button[data-i]'); if (!b) return;
-  if (b.dataset.i === 'clot') { clot.stop(); clot.start(); b.textContent = 'Powtórz krzepnięcie'; dirty = true; placeVariants(); return; }
   if (vsw.dataset.id === 'c4') { // styl modeli białek
     style = +b.dataset.i; plasmaModels.setStyle(STYLES[style].k); dirty = true;
     vsw.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b));
@@ -274,7 +265,6 @@ function frame() {
   flow.update(dt, T, avoid, culler.sees);
   plasma.update(T);
   proteins.update(dt, T, avoid, culler.sees);
-  clot.update(dt);
   plasmaModels.update(T, featured[3].pos, plasmaF);
   // Przybliżone osocze: ramki erytrocytu, leukocytu i trombocytu zastępują ramki albuminy, globulin i fibrynogenu
   const pz = plasmaF > .5;

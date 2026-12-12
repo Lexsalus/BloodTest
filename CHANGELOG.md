@@ -1,5 +1,8 @@
 # Historia zmian
 
+## 2026-12-12 (34)
+- Usunięta animacja krzepnięcia przy trombocycie.
+
 ## 2026-12-12 (33)
 - Wyniki: „Co może oznaczać taki układ wyników” – połączenia parametrów (niedokrwistość mikro-, makro- i normocytowa, małe/duże krwinki bez niedokrwistości, nadkrwistość, leukocytoza, leukopenia, mało- i nadpłytkowość, pancytopenia) z najczęstszymi przyczynami i dalszymi badaniami, bez procentów; źródła mp.pl i zalecenia dot. małopłytkowości rzekomej.
 - Wyniki: wydruk / zapis jako PDF (nagłówek z datą, ocena, interpretacja, źródła).
