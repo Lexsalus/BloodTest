@@ -1,13 +1,9 @@
-/* Przycisk pod widokiem i okno „Wyniki badań” */
-.main{display:flex;flex-direction:column;gap:12px;min-height:0}
-.main .view{flex:1 1 auto;min-height:0}
-.actions{display:flex;justify-content:center}
+/* Okno „Wyniki badań” (przyciski .act – w formularzu) */
 .act{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:0 22px;background:linear-gradient(180deg,rgba(54,220,234,.2),rgba(54,220,234,.06));border:1px solid var(--cy);box-shadow:0 0 14px rgba(54,220,234,.3);font:700 17px Rajdhani,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--ink)}
 .act svg{color:var(--cy)}
 .act:hover{background:rgba(54,220,234,.25)}
 .act:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .act.ghost{background:transparent;border-color:var(--cy2);box-shadow:none}
-
 .res{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:20px;background:rgba(2,6,9,.55)}
 .res[hidden]{display:none}
 .rw{width:min(880px,100%);max-height:calc(100dvh - 40px);display:flex;flex-direction:column;background:rgba(5,15,21,.94);padding:18px 22px 20px}
@@ -36,7 +32,6 @@
 .rfl input:focus{outline:2px solid var(--cy)}
 .rbtn{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 4px}
 .rerr{margin:14px 0 0;padding:10px 14px;border-left:3px solid #ffc531;background:rgba(255,197,49,.08)}
-
 /* Wyniki */
 .rsum{display:flex;gap:12px;align-items:flex-start;margin:18px 0 12px;padding:12px 14px;border:1px solid;background:rgba(0,0,0,.3)}
 .rsum b{display:block;font-size:16px}.rsum p{margin:4px 0 0;font-size:14px;color:#d5e3e8}

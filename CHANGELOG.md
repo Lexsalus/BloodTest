@@ -1,5 +1,8 @@
 # Historia zmian
 
+## 2026-12-12 (17)
+- Przycisk „Wprowadź wyniki badań” przeniesiony do lewego menu, pod „Widok mikroskopowy”; zaznacza się, gdy okno wyników jest otwarte. Usunięty pasek pod widokiem.
+
 ## 2026-12-12 (16)
 - Prawy panel („Liczebność”, „Parametry kluczowe”) bierze zakresy z `js/data/normy.js` – tych samych co ocena wyników; zakresy zależne od płci pokazane osobno (K / M).
 - Formularz wyników: przełącznik „Mam zakresy z wydruku laboratorium” – przy każdym parametrze pola od–do; ocena według zakresu z wydruku (oznaczona „z wydruku”), progi znacznego odchylenia stałe. Niepełny zakres – komunikat. Hemoglobina wpisana w mmol/l pokazywana w mmol/l.

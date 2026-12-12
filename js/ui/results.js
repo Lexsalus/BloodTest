@@ -114,7 +114,7 @@ form.addEventListener('reset', () => { out.innerHTML = ''; setTimeout(showRanges
 
 // Otwieranie i zamykanie okna
 const open = () => { dlg.hidden = false; form.elements[PARAMS[0].id].focus(); };
-const close = () => { dlg.hidden = true; $('resOpen').focus(); };
+const close = () => { dlg.hidden = true; document.dispatchEvent(new Event('res-close')); $('resOpen').blur(); };
 $('resOpen').addEventListener('click', open);
 $('resClose').addEventListener('click', close);
 dlg.addEventListener('click', (e) => { if (e.target === dlg) close(); });

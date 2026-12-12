@@ -54,8 +54,13 @@ glRow.addEventListener('wheel', (e) => {
 gl.addEventListener('click', (e) => { if (e.target === gl) glClose(); });
 addEventListener('keydown', (e) => { if (e.key === 'Escape') glClose(); });
 
+// Okno wyników (js/ui/results.js) otwiera się tym samym przyciskiem; po zamknięciu zaznaczenie wraca
+const resBtn = buttons.find((b) => b.dataset.t === 'res');
+document.addEventListener('res-close', () => setActive(active));
+
 buttons.forEach((b) => b.addEventListener('click', () => {
   if (b === glBtn) { glOpen(); return; }
+  if (b === resBtn) { setActive(b); return; }
   active = b; setActive(b);
   b.scrollIntoView({ block: 'nearest' });
   const el = $(b.dataset.t);
