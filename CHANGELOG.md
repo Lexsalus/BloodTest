@@ -1,5 +1,8 @@
 # Historia zmian
 
+## 2026-12-12 (10)
+- Paralaksa: kamera śledzi mysz w całym oknie (nie tylko nad sceną) i zawsze dochodzi do celu płynnie; po wyjściu kursora z okna (lub zdjęciu palca) wraca powoli na środek zamiast skakać.
+
 ## 2026-12-12 (9)
 - Menu: przycisk „Słowniczek” zaznacza się (powiększa) po otwarciu okna, a po zamknięciu zaznaczenie wraca do poprzedniego przycisku.
 - Ramka „Osocze” odsunięta od menu (nie nachodzi na nie na niższych ekranach).

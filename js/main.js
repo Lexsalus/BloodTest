@@ -109,10 +109,17 @@ function layout() {
 new ResizeObserver(layout).observe(view);
 layout();
 
-// Paralaksa myszy
-const mouse = new THREE.Vector2();
-view.addEventListener('pointermove', (e) => { const r = view.getBoundingClientRect(); mouse.set((e.clientX - r.left) / r.width * 2 - 1, (e.clientY - r.top) / r.height * 2 - 1); });
-view.addEventListener('pointerleave', () => mouse.set(0, 0));
+// Paralaksa myszy w całym oknie (położenie względem środka widoku, ograniczone do -1..1).
+// Kamera dąży do celu płynnie; po wyjściu kursora z okna cel wraca na środek.
+const mouse = new THREE.Vector2(), mouseTarget = new THREE.Vector2();
+const clamp1 = (x) => Math.max(-1, Math.min(1, x));
+addEventListener('pointermove', (e) => {
+  const r = view.getBoundingClientRect();
+  mouseTarget.set(clamp1((e.clientX - r.left) / r.width * 2 - 1), clamp1((e.clientY - r.top) / r.height * 2 - 1));
+});
+document.documentElement.addEventListener('mouseleave', () => mouseTarget.set(0, 0));
+addEventListener('pointerup', (e) => { if (e.pointerType === 'touch') mouseTarget.set(0, 0); }); // po zdjęciu palca
+addEventListener('blur', () => mouseTarget.set(0, 0));
 
 const drawCallouts = createCallouts(view, linesEl, featured);
 const backBtn = document.getElementById('back');
@@ -126,6 +133,7 @@ let T = 0;
 function frame() {
   const dt = Math.min(clock.getDelta(), .05); T += dt;
 
+  mouse.lerp(mouseTarget, 1 - Math.exp(-dt * 2.5)); // płynne dochodzenie (≈ 0,4 s), niezależne od liczby klatek
   camPos.set(camBase.x + Math.sin(T * .13) * .8 + mouse.x * 1.2, camBase.y + Math.sin(T * .17) * .5 - mouse.y * .8, camBase.z);
   look.set(mouse.x * 1.5, -mouse.y, -40);
   bokeh.uniforms.focus.value = zoom.apply(dt, camPos, look);
