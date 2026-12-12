@@ -1,31 +1,39 @@
-/* Ekran startowy z paskiem postępu (styl jak miniatura og-image) */
-.splash{position:fixed;inset:0;z-index:50;background:#03080c;color:var(--ink);overflow:hidden;transition:opacity .8s ease,visibility .8s}
+/* Ekran startowy z paskiem postępu (styl jak miniatura og-image).
+   Rozmiary zależą też od wysokości okna (vh), więc przy powiększeniu strony treść się zmniejsza zamiast wystawać;
+   gdyby i tak się nie mieściła, ekran przewija się w pionie (treść zaczyna się wtedy od góry, nic nie jest ucięte). */
+.splash{position:fixed;inset:0;z-index:50;display:flex;overflow-x:hidden;overflow-y:auto;background:#03080c;color:var(--ink);transition:opacity .8s ease,visibility .8s}
 .splash.done{opacity:0;visibility:hidden}
-.splash::before{content:"";position:absolute;right:0;top:0;bottom:0;width:68%;background:url(../assets/splash-scene.jpg) 45% 35%/cover no-repeat;animation:spz 14s ease-out forwards}
-.splash::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#03080c 32%,rgba(3,8,12,.85) 44%,rgba(3,8,12,0) 72%)}
+.splash::before{content:"";position:fixed;right:0;top:0;bottom:0;width:68%;background:url(../assets/splash-scene.jpg) 45% 35%/cover no-repeat;animation:spz 14s ease-out forwards}
+.splash::after{content:"";position:fixed;inset:0;background:linear-gradient(90deg,#03080c 32%,rgba(3,8,12,.85) 44%,rgba(3,8,12,0) 72%)}
 @keyframes spz{from{transform:scale(1.08)}to{transform:scale(1)}}
-.sp-f{position:absolute;inset:14px;border:1px solid rgba(54,220,234,.35);z-index:2;pointer-events:none}
-.sp-t{position:absolute;z-index:3;left:clamp(24px,5.5vw,80px);top:50%;transform:translateY(-50%);width:min(560px,calc(100% - 48px))}
-.sp-dr{width:64px;height:64px;display:grid;place-items:center;border:1px solid rgba(54,220,234,.5);margin-bottom:26px}
-.sp-t h2{margin:0;font:700 clamp(48px,7vw,88px)/.95 Rajdhani,sans-serif;letter-spacing:.01em}
+.sp-f{position:fixed;inset:14px;border:1px solid rgba(54,220,234,.35);z-index:2;pointer-events:none}
+.sp-t{position:relative;z-index:3;margin:auto 0;margin-left:clamp(24px,5.5vw,80px);padding:clamp(24px,4vh,40px) 0;width:min(560px,calc(100% - 48px))}
+.sp-dr{width:clamp(44px,7vh,64px);height:clamp(44px,7vh,64px);display:grid;place-items:center;border:1px solid rgba(54,220,234,.5);margin-bottom:clamp(12px,3vh,26px)}
+.sp-dr svg{width:60%;height:60%}
+.sp-t h2{margin:0;font:700 clamp(36px,min(7vw,10vh),88px)/.95 Rajdhani,sans-serif;letter-spacing:.01em}
 .sp-t h2 span{color:var(--red);text-shadow:0 0 22px rgba(255,43,59,.6)}
-.sp-t p{margin:18px 0 0;font:500 clamp(18px,2vw,26px)/1.35 "Exo 2",sans-serif;color:var(--cy)}
-.sp-t ul{list-style:none;margin:30px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
-.sp-t li{font:500 17px "Exo 2",sans-serif;padding:7px 14px;border:1px solid rgba(54,220,234,.45);background:rgba(5,15,21,.8);color:#d5e3e8}
-.sp-pr{margin-top:38px}
+.sp-t p{margin:clamp(8px,2vh,18px) 0 0;font:500 clamp(16px,min(2vw,3vh),26px)/1.35 "Exo 2",sans-serif;color:var(--cy)}
+.sp-t ul{list-style:none;margin:clamp(12px,3.2vh,30px) 0 0;padding:0;display:flex;flex-wrap:wrap;gap:clamp(6px,1.2vh,10px)}
+.sp-t li{font:500 clamp(13px,1.9vh,17px) "Exo 2",sans-serif;padding:clamp(4px,.8vh,7px) clamp(10px,1.5vh,14px);border:1px solid rgba(54,220,234,.45);background:rgba(5,15,21,.8);color:#d5e3e8}
+.sp-pr{margin-top:clamp(16px,4vh,38px)}
 .sp-bar{height:10px;border:1px solid rgba(54,220,234,.55);background:rgba(5,15,21,.85);padding:2px;box-shadow:0 0 12px rgba(54,220,234,.2)}
-.sp-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#1aa7b8,var(--cy));box-shadow:0 0 10px var(--cy);transition:width .35s ease}
+/* pasek skalowany (transform) – animacja działa też wtedy, gdy przeglądarka jest zajęta kompilacją shaderów */
+.sp-bar i{display:block;height:100%;transform:scaleX(0);transform-origin:left;background:linear-gradient(90deg,#1aa7b8,var(--cy));box-shadow:0 0 10px var(--cy);transition:transform .3s ease}
 .sp-st{display:flex;justify-content:space-between;gap:12px;margin-top:10px;font:500 15px "Exo 2",sans-serif;color:var(--mut)}
 .sp-st b{font:700 18px Rajdhani,sans-serif;color:var(--ink)}
 .splash.err .sp-bar i{background:var(--red);box-shadow:0 0 10px var(--red)}
-@media(max-width:700px){
+.sp-hint{display:flex;align-items:center;gap:10px;margin:clamp(12px,2.5vh,22px) 0 0;padding:clamp(6px,1.2vh,10px) 14px;border-left:2px solid var(--cy);background:rgba(54,220,234,.08);font:500 clamp(14px,1.9vh,16px)/1.35 "Exo 2",sans-serif;color:#d5e3e8}
+.sp-hint svg{flex:none;color:var(--cy)}
+/* Wąskie okno poziomo (np. duże powiększenie): tekst sięga na kadr – mocniejsze przyciemnienie pod nim */
+@media(max-width:1000px) and (orientation:landscape){.splash::after{background:linear-gradient(90deg,#03080c 45%,rgba(3,8,12,.88) 70%,rgba(3,8,12,.35) 100%)}.sp-hint{background:rgba(5,15,21,.85)}}
+/* Bardzo niskie okno (duże powiększenie): bez ikonki kropli */
+@media(max-height:520px){.sp-dr{display:none}}
+/* Telefon pionowo: kadr u góry, treść u dołu */
+@media(max-width:700px) and (orientation:portrait){
 .splash::before{width:100%;bottom:auto;height:58%;background-position:50% 30%}
 .splash::after{background:linear-gradient(180deg,rgba(3,8,12,0) 25%,rgba(3,8,12,.9) 50%,#03080c 60%)}
-.sp-t{top:auto;bottom:max(36px,env(safe-area-inset-bottom));transform:none}
+.sp-t{margin:auto 24px 0;padding-bottom:max(36px,env(safe-area-inset-bottom))}
 .sp-dr{display:none}
-.sp-t ul{margin-top:20px;gap:8px}.sp-t li{font-size:14px;padding:5px 10px}
-.sp-pr{margin-top:26px}
-.sp-hint{font-size:14px;margin-top:16px}
+.sp-t li{font-size:14px;padding:5px 10px}
+.sp-hint{font-size:14px}
 }
-.sp-hint{display:flex;align-items:center;gap:10px;margin:22px 0 0;padding:10px 14px;border-left:2px solid var(--cy);background:rgba(54,220,234,.08);font:500 16px/1.35 "Exo 2",sans-serif;color:#d5e3e8}
-.sp-hint svg{flex:none;color:var(--cy)}

@@ -68,7 +68,7 @@
 </div>
 <script>
 // Pasek postępu ekranu startowego; main.js zgłasza kolejne etapy przez window.splashProgress
-window.splashProgress=function(p,label,err){var b=document.getElementById('spb');if(!b)return;b.style.width=p+'%';document.getElementById('spp').textContent=Math.round(p)+'%';if(label)document.getElementById('spl').textContent=label;if(err)document.getElementById('splash').classList.add('err')};
+window.splashProgress=function(p,label,err){var b=document.getElementById('spb');if(!b)return;b.style.transform='scaleX('+p/100+')';document.getElementById('spp').textContent=Math.round(p)+'%';if(label)document.getElementById('spl').textContent=label;if(err)document.getElementById('splash').classList.add('err')};
 splashProgress(8,'Wczytywanie biblioteki 3D…');
 if(matchMedia('(pointer:coarse)').matches)document.getElementById('sph').textContent='Dotknij dowolnej komórki, by ją przybliżyć. Przycisk „Wróć” przywraca widok.';
 </script>

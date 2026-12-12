@@ -1,5 +1,9 @@
 # Historia zmian
 
+## 2026-12-12 (13)
+- Ekran startowy przy powiększeniu strony (np. 150–200%): rozmiary zależne też od wysokości okna, kropla chowa się w bardzo niskim oknie, w ostateczności ekran przewija się w pionie – nic nie wychodzi poza ekran górą ani dołem. Układ telefoniczny tylko w pionie; na wąskich ekranach poziomych mocniejsze przyciemnienie kadru pod tekstem.
+- Pasek postępu skalowany przez `transform` – nadąża za procentami także podczas kompilacji shaderów (wcześniej przy 97% bywał wypełniony w jednej trzeciej).
+
 ## 2026-12-12 (12)
 - Prawa kolumna z wynikami przewija się tylko w pionie: zbędny poziomy pasek (pojawiał się przy klasycznych paskach przewijania, bo narożniki ramek kart wychodzą 1 px poza kartę) usunięty.
 
