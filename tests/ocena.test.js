@@ -140,3 +140,18 @@ test('scena według wyników: krotność względem środka normy', () => {
   assert.equal(sceneDensity({ wbc: 100, sex: 'k' }).wbc, 3); // ograniczenie od góry
   assert.ok(!('plt' in sceneDensity({ rbc: 4, wbc: null, plt: null, sex: 'k' })));
 });
+
+test('zakres z wydruku oceniany z dokładnością, z jaką go wpisano', () => {
+  const p = PARAM.hgb, v = parseValue(p, '13,998', G), lab = [parseValue(p, '13,997', G), parseValue(p, '15,2', G)];
+  assert.equal(assess(p, v, lab, G, true).side, 'ok');                         // 13,997 ≤ 13,998 – w zakresie z wydruku
+  assert.equal(assess(p, parseValue(p, '13,996', G), lab, G, true).side, 'low');
+  const mm = [parseValue(p, '8,6875', MM), parseValue(p, '9,9', MM)];         // to samo w mmol/l
+  assert.equal(assess(p, parseValue(p, '8,688', MM), mm, MM, true).side, 'ok');
+  assert.equal(assess(p, parseValue(p, '8,687', MM), mm, MM, true).side, 'low');
+  assert.equal(rate('hgb', '8,69', 'k', MM).side, 'ok');                       // typowy zakres – granica jak w podpowiedzi
+});
+
+test('wartość nieskończona po przeliczeniu jednostki jest odrzucana', () => {
+  assert.ok(Number.isNaN(parseValue(PARAM.hgb, '1.2e308', MM)));
+  assert.ok(Number.isNaN(parseValue(PARAM.hgb, '1e400', G)));
+});

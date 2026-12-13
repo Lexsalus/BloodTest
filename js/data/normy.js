@@ -163,7 +163,7 @@ export const SOURCES = [
 // Liczba po polsku (przecinek dziesiętny, maks. 2 miejsca)
 export const fmtNum = (v, digits = 2) => { const k = 10 ** digits; return (Math.round(v * k) / k).toString().replace('.', ','); };
 // Zakres jako tekst: „a–b”
-export const fmtRange = ([a, b]) => `${fmtNum(a)}–${fmtNum(b)}`;
+export const fmtRange = ([a, b], digits = 2) => `${fmtNum(a, digits)}–${fmtNum(b, digits)}`;
 // Czy zakres zależy od płci
 export const bySex = (p) => p.range.k[0] !== p.range.m[0] || p.range.k[1] !== p.range.m[1];
 export const PARAM = Object.fromEntries(PARAMS.map((p) => [p.id, p]));

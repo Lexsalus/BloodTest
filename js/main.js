@@ -109,7 +109,7 @@ const linesEl = document.getElementById('lines');
 const pxAt = (d) => view.clientHeight / (2 * d * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
 const UNITS = [10, 5, 2, 1, .5, .2, .1, .05];
 const umText = (u) => (u >= 1 ? String(u).replace('.', ',') + ' µm' : Math.round(u * 1000) + ' nm');
-const bar = document.getElementById('bar'), zoomLbl = view.querySelector('.scale .zoom');
+const bar = document.getElementById('bar'), zoomLbl = view.querySelector('.scale .zoom'), nis = view.querySelector('.scale .nis');
 let scaleBase = 1, scaleKey = '';
 function drawScale(k, proteins) {
   const len = UNITS.find((u) => u * k <= view.clientWidth * .35) || UNITS[UNITS.length - 1];
@@ -122,6 +122,7 @@ function drawScale(k, proteins) {
     ? `Podziałka ${umText(len)} dla skupiska osocza (środek kadru). Białka są w scenie mocno powiększone – w rzeczywistości mają kilka–kilkadziesiąt nm`
     : `Podziałka ${umText(len)} – liczona dla odległości opisanego erytrocytu`;
   bar.innerHTML = `<s></s>${[0, len / 2, len].map((u) => `<i style="left:${u * k - 1}px"></i><em style="left:${u * k}px">${u === 0 ? '0' : umText(u)}</em>`).join('')}`;
+  nis.hidden = !proteins; // na telefonie „Zbliżenie” jest ukryte – dopisek osobno
   zoomLbl.textContent = `Zbliżenie: ${String(mag).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0')}×${proteins ? ' · białka nie w skali' : ''}`;
 }
 function layout() {

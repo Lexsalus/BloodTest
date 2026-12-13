@@ -7,7 +7,7 @@ export const inMmol = (p, unit) => p.id === 'hgb' && unit === 'mmol/l';
 export const shown = (p, v, unit) => (inMmol(p, unit) ? v / HGB_MMOL_TO_GDL : v);
 
 // Tekst z pola (przecinek lub kropka) → liczba w jednostce oceny: HGB w mmol/l → g/dl, HCT jako ułamek (0,42) → %.
-// null – pole puste, NaN – wartość niepoprawna (nie liczba, ≤ 0, ponad maksimum parametru)
+// null – pole puste, NaN – wartość niepoprawna (nie liczba, ≤ 0, ponad maksimum parametru, nieskończona po przeliczeniu)
 export function parseValue(p, text, unit) {
   const raw = String(text ?? '').trim().replace(',', '.');
   if (!raw) return null;
@@ -15,7 +15,7 @@ export function parseValue(p, text, unit) {
   if (!Number.isFinite(v) || v <= 0) return NaN;
   if (inMmol(p, unit)) v *= HGB_MMOL_TO_GDL;
   if (p.id === 'hct' && v < 1) v *= 100;
-  if (p.max && v > p.max) return NaN; // np. hematokryt nie może przekraczać 100 %
+  if (!Number.isFinite(v) || (p.max && v > p.max)) return NaN; // np. 1,2e308 mmol/l × 1,611; hematokryt > 100 %
   return v;
 }
 
@@ -28,15 +28,15 @@ export function severe(p, v) {
 }
 // Zakres referencyjny: wpisana wartość (w jednostce wpisu, bez zaokrąglania) porównana z granicami w postaci,
 // w jakiej są wyświetlane (0,01) – wpisanie pokazanej granicy (np. HGB 8,69 mmol/l) mieści się w zakresie,
-// a wartość tuż pod nią (13,999 przy granicy 14) już nie
+// a wartość tuż pod nią (13,999 przy granicy 14) już nie. exact – zakres z wydruku: granice dokładnie tak, jak je wpisano
 const EPS = 1e-9;
-const bound = (p, x, unit) => Math.round(shown(p, x, unit) * 100) / 100;
-export function assess(p, v, [a, b], unit) {
+export function assess(p, v, [a, b], unit, exact = false) {
+  const bound = (x) => (exact ? shown(p, x, unit) : Math.round(shown(p, x, unit) * 100) / 100);
   const sev = severe(p, v);
   if (sev) return sev;
   const u = shown(p, v, unit);
-  if (u >= bound(p, a, unit) - EPS && u <= bound(p, b, unit) + EPS) return { side: 'ok', lvl: 'ok', txt: 'W zakresie referencyjnym.' };
-  const low = u < bound(p, a, unit) - EPS;
+  if (u >= bound(a) - EPS && u <= bound(b) + EPS) return { side: 'ok', lvl: 'ok', txt: 'W zakresie referencyjnym.' };
+  const low = u < bound(a) - EPS;
   return { side: low ? 'low' : 'high', lvl: 'warn', dir: low ? 'Poniżej normy' : 'Powyżej normy', txt: low ? p.low : p.high };
 }
 

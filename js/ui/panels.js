@@ -157,10 +157,24 @@ document.getElementById('gl').addEventListener('click', (e) => {
   e.currentTarget.dispatchEvent(new CustomEvent('gl-sem', { detail: { i: +cv.id.slice(2), sem, photo: !!photo } }));
 });
 
-// Link „Licencja”: z internetem – plik w repozytorium na GitHubie, bez internetu – kopia offline; zawsze w nowej karcie
+// Link „Licencja”: z internetem – plik w repozytorium na GitHubie, bez internetu – kopia offline; zawsze w nowej karcie.
+// navigator.onLine mówi tylko o połączeniu z siecią (Wi-Fi bez internetu też daje true), więc przy kliknięciu
+// sprawdzane jest, czy GitHub odpowiada (do 2,5 s); karta otwierana od razu, żeby przeglądarka jej nie zablokowała.
 const licLink = document.getElementById('licLink');
 const LIC_ONLINE = 'https://github.com/Lexsalus/BloodTest/blob/main/LICENSE';
+const LIC_LOCAL = new URL('LICENSE', location.href).href;
 const licHref = () => { licLink.href = navigator.onLine ? LIC_ONLINE : 'LICENSE'; };
 licHref();
 addEventListener('online', licHref);
 addEventListener('offline', licHref);
+licLink.addEventListener('click', (e) => {
+  if (!navigator.onLine) return; // bez sieci link już wskazuje kopię offline
+  const w = window.open('about:blank', '_blank');
+  if (!w) return; // okno zablokowane – zwykłe działanie linku
+  e.preventDefault();
+  w.opener = null;
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 2500);
+  fetch(`https://github.com/favicon.ico?t=${Date.now()}`, { mode: 'no-cors', signal: ctl.signal }) // parametr – nie z pamięci przeglądarki
+    .then(() => LIC_ONLINE, () => LIC_LOCAL)
+    .then((u) => { clearTimeout(t); w.location.replace(u); });
+});

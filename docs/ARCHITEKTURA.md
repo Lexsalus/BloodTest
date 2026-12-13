@@ -54,19 +54,19 @@
 ## Przybliżanie i przełącznik (`zoom.js`, `switcher.js`, `fisheye.js`)
 
 - `zoom.js` – `RADIUS` (odległość kamery = 3,2 × promień, nadpisywana przez `zr` wariantu), wygładzony cel `sm`, ostrość na przedniej powierzchni (`odległość − 0,85 × promień`); cele dodatkowe `extra` (białka – powrót do rodzica); `warp` – przeliczenie punktu kliknięcia przy „rybim oku”. Zwraca `{ apply, reset, zoomTo, info }` i woła `onChange(cel)`.
-- `switcher.js` – przyciski pod ramką przybliżonego elementu: warianty komórek (`variants`) albo styl białek (`STYLES`); umieszczenie pod ramką, a gdy brak miejsca – nad nią.
+- `switcher.js` – przyciski pod ramką przybliżonego elementu: warianty komórek (`variants`) albo styl białek (`STYLES`); umieszczenie pod ramką, a gdy brak miejsca – nad nią (przy osoczu podziałka liczy się jako zajęte miejsce).
 - `fisheye.js` – shader (`s` = siła; środek powiększony 1/(1−s)), `fisheyeSourceNdc` (ekran → obraz sceny, dla kliknięć) i `fisheyeNdc` (odwrotnie, dla linii odnośników).
 - Korytarz kamery: przy przybliżeniu tło omija kulę na środku odcinka kamera → cel (`corridor` w `main.js`).
 
 ## Podziałka (`main.js` – `drawScale`)
 
 - W widoku ogólnym liczona dla odległości opisanego erytrocytu (`pxAt(dist)`); belka – największa z `UNITS` (10 µm … 50 nm), która mieści się w 35% szerokości; „Zbliżenie” proporcjonalnie do 5 000×.
-- Przy osoczu i białkach (klasa `plz` na widoku): odległość celu (płynnie od widoku ogólnego) i powiększenie środka przez „rybie oko”; dopisek „białka nie w skali”. Przy przybliżonych komórkach ukryta. DOM przebudowywany tylko przy zmianie wyniku.
+- Przy osoczu i białkach (klasa `plz` na widoku): odległość celu (płynnie od widoku ogólnego) i powiększenie środka przez „rybie oko”; dopisek „białka nie w skali” (na telefonie, gdzie „Zbliżenie” jest ukryte – osobny element `.nis`). Przy przybliżonych komórkach ukryta. DOM przebudowywany tylko przy zmianie wyniku.
 
 ## Ocena wyników (`js/data/ocena.js`, `js/data/normy.js`, `js/ui/results.js`)
 
 - `normy.js` – `PARAMS`: zakres dla kobiet i mężczyzn (`range.k`, `range.m`), opcjonalnie próg alarmowy (`severe` – HGB, HCT, WBC, PLT), opisy `low`/`high`, `severeLow`/`severeHigh`, `max` (HCT: 100); `PATTERNS` – wzorce interpretacji; `SOURCES`.
-- `ocena.js` – czysta logika: `parseValue` (przecinek, HGB mmol/l × 1,611 → g/dl, HCT < 1 jako ułamek), `severe` (próg alarmowy – porównanie dokładne), `assess` (zakres – wpisana wartość względem granic zaokrąglonych tak jak w podpowiedzi, 0,01), `patterns` (z grupy pierwszy pasujący; pancytopenia wyklucza osobne opisy leukocytów i płytek; parametr w zakresie alarmowym → pilny komunikat i `nextUrgent`), `summaryLevel` (`bad` > `urg` – pilny wzorzec > `warn` > `ok`), `sceneDensity` (scena według wyników).
+- `ocena.js` – czysta logika: `parseValue` (przecinek, HGB mmol/l × 1,611 → g/dl, HCT < 1 jako ułamek), `severe` (próg alarmowy – porównanie dokładne), `assess` (zakres typowy – wpisana wartość względem granic zaokrąglonych tak jak w podpowiedzi, 0,01; zakres z wydruku – `exact`, granice dokładnie jak wpisane), `patterns` (z grupy pierwszy pasujący; pancytopenia wyklucza osobne opisy leukocytów i płytek; parametr w zakresie alarmowym → pilny komunikat i `nextUrgent`), `summaryLevel` (`bad` > `urg` – pilny wzorzec > `warn` > `ok`), `sceneDensity` (scena według wyników).
 - `results.js` – formularz, ocena częściowa przy błędnych polach (`aria-invalid`), przeliczanie po każdej zmianie, zakresy z wydruku (zastępują typowe, progi alarmowe zostają), wydruk: przed drukiem ocena przeliczana synchronicznie i kopiowana do `#printArea` (okno modalne nie dzieli się na strony); przycisk drukuje tylko, gdy jest oceniony wynik. Po ocenie wysyła zdarzenie `wyniki` (`{rbc, wbc, plt, sex}` albo `null`).
 - `results-scene.js` – na zdarzenie `wyniki` ustawia `flow.setDensity(sceneDensity(d))`; `flow.js` ma pojemność `CAP` = 3×, dodatkowe stany tworzy dopiero przy potrzebie (układ w normie bez zmian). Przycisk `#resScene` przywraca normę.
 - Prawy panel („Liczebność”, „Parametry kluczowe”) generuje `panels.js` z `normy.js` – panel i ocena zawsze zgodne. Nic nie jest zapisywane ani wysyłane. Zmiana zakresów lub opisów: tylko `normy.js` (tam też źródła); testy pokażą, co trzeba poprawić.
@@ -81,13 +81,13 @@
 
 - `VERSION` – lokalnie `'dev'`: service worker nic nie zapisuje ani nie podmienia. Przy publikacji GitHub Actions wpisuje skrót commitu; nowa wersja `sw.js` = instalacja nowej kopii plików (`FILES`, pobierane z pominięciem pamięci HTTP), a przy aktywacji usunięcie starych kopii `analiza-krwi-*` (inne aplikacje pod tą samą domeną zostają).
 - Zapytania o pliki z `FILES` są podawane z kopii (bez ponownego pobierania przy każdej wizycie); pozostałe – zwykłe pobieranie przez przeglądarkę.
-- `LICENSE` (bez rozszerzenia – serwer może go podać do pobrania) service worker podaje jako `text/plain; charset=utf-8`, więc otwiera się w karcie. Link „Licencja” (`#licLink`, `panels.js`): `navigator.onLine` → plik na GitHubie, inaczej kopia offline; zmiana przy zdarzeniach `online`/`offline`.
+- `LICENSE` (bez rozszerzenia – serwer może go podać do pobrania) service worker podaje jako `text/plain; charset=utf-8`, więc otwiera się w karcie. Link „Licencja” (`#licLink`, `panels.js`): bez sieci (`navigator.onLine`) – kopia offline; w sieci kliknięcie otwiera kartę od razu i sprawdza (do 2,5 s, `no-cors`), czy GitHub odpowiada – tak: plik na GitHubie, nie: kopia offline.
 - Nowy plik strony trzeba dopisać do `FILES` – test `tests/offline.test.js` to sprawdza. Rejestracja na końcu `index.html` (tylko http/https).
 
 ## Testy i publikacja
 
 - `tests/` – `node:test`, bez pakietów (`npm test`): `ocena.test.js` (wartości, progi pod/na/nad, granice, wzorce, podsumowanie, scena według wyników, spójność norm), `grupy.test.js` (zgodność AB0/RhD), `offline.test.js` (lista `FILES` kontra pliki strony i odwołania w `index.html`, wersja kopii).
-- `.github/workflows/static.yml`: zadanie `test` (Node 22) → `deploy` (`needs: test`; wpisanie wersji do `sw.js`; pomijane dla pull requestów).
+- `.github/workflows/static.yml`: zadanie `test` (Node 22, Ubuntu i Windows) → `deploy` (`needs: test`; wpisanie wersji do `sw.js`; pomijane dla pull requestów).
 
 ## Wydajność
 

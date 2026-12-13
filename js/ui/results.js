@@ -30,7 +30,8 @@ const labMode = () => form.elements.lab.checked;
 const hgbUnit = () => form.elements['hgb-unit'].value;
 const shownUnit = (p) => (inMmol(p, hgbUnit()) ? 'mmol/l' : p.unit);
 const shown = (p, v) => shownOf(p, v, hgbUnit());
-const rangeText = (p, r) => `${fmtRange(r.map((x) => shown(p, x)))} ${shownUnit(p)}`;
+// lab – zakres z wydruku: granice z dokładnością, z jaką je wpisano (bez zaokrąglania do 0,01)
+const rangeText = (p, r, lab = false) => `${fmtRange(r.map((x) => shown(p, x)), lab ? 6 : 2)} ${shownUnit(p)}`;
 
 function showRanges() {
   for (const p of PARAMS) form.querySelector(`[data-r=${p.id}]`).textContent = `${labMode() ? 'typowo' : 'norma'} ${rangeText(p, p.range[sex()])}`;
@@ -60,7 +61,7 @@ function rangeFor(p) {
 
 // Ocena pojedynczego wyniku (progi alarmowe, zakres) – ocena.js; tu tylko z bieżącą jednostką HGB
 const severe = (p, v) => severeOf(p, v);
-const assess = (p, v, r) => assessOf(p, v, r, hgbUnit());
+const assess = (p, v, rg) => assessOf(p, v, rg.r, hgbUnit(), rg.lab);
 
 const patternHtml = (list) => !list.length ? '' : `
   <section class="rpat"><h3>Co może oznaczać taki układ wyników</h3>
@@ -86,7 +87,7 @@ function evaluate(scroll = true) {
       if (sev) rows.push({ p, v, rg: { r: null, lab: true }, ...sev });
       continue;
     }
-    rows.push({ p, v, rg, ...assess(p, v, rg.r) });
+    rows.push({ p, v, rg, ...assess(p, v, rg) });
   }
   const errs = (bad.length ? `<p class="rerr">Nie rozpoznano wartości: ${bad.map((p) => esc(p.name) + (p.max ? ` (dopuszczalnie do ${p.max} ${p.unit})` : '')).join(', ')}. Wpisz dodatnią liczbę (np. 13,8).</p>` : '')
     + (badRange.length ? `<p class="rerr">Niepełny lub błędny zakres z wydruku: ${badRange.map((p) => esc(p.name)).join(', ')}. Wpisz obie granice (dolna mniejsza od górnej) albo zostaw oba pola puste.</p>` : '');
@@ -118,7 +119,7 @@ function evaluate(scroll = true) {
         <span class="ri" title="${r.lvl === 'ok' ? 'W normie' : esc(r.dir)}">${ICON[r.lvl]}</span>
         <div class="rt">
           <div class="rh"><b>${esc(r.p.name)}</b><span class="rv">${fmtNum(shown(r.p, r.v), 3)} ${shownUnit(r.p)}</span></div>
-          <div class="rs">${r.lvl === 'ok' ? '' : `<em>${esc(r.dir)}</em> · `}${r.rg.r ? `norma ${rangeText(r.p, r.rg.r)}${r.rg.lab ? ' (z wydruku)' : ''}` : 'zakres z wydruku niepełny – sprawdzono tylko próg alarmowy'}</div>
+          <div class="rs">${r.lvl === 'ok' ? '' : `<em>${esc(r.dir)}</em> · `}${r.rg.r ? `norma ${rangeText(r.p, r.rg.r, r.rg.lab)}${r.rg.lab ? ' (z wydruku)' : ''}` : 'zakres z wydruku niepełny – sprawdzono tylko próg alarmowy'}</div>
           ${r.lvl === 'ok' ? '' : `<p>${esc(r.txt)}</p>`}
         </div>
       </li>`).join('')}</ul>

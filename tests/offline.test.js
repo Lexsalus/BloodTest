@@ -2,9 +2,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { join, relative, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const ROOT = new URL('..', import.meta.url).pathname;
+// fileURLToPath – poprawna ścieżka także na Windowsie (C:\…) i przy znakach kodowanych w adresie (np. spacja)
+const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const FILES = JSON.parse(readFileSync(join(ROOT, 'sw.js'), 'utf8').match(/const FILES = (\[[\s\S]*?\]);/)[1]);
 // Pliki, które nie są częścią strony (dokumentacja, testy, konfiguracja repozytorium)
 const SKIP_DIRS = new Set(['.git', '.github', 'docs', 'tests', 'node_modules']);
@@ -14,7 +16,7 @@ function walk(dir, out = []) {
   for (const name of readdirSync(dir)) {
     const full = join(dir, name);
     if (statSync(full).isDirectory()) { if (!SKIP_DIRS.has(name)) walk(full, out); }
-    else out.push(relative(ROOT, full));
+    else out.push(relative(ROOT, full).split(sep).join('/')); // separatory jak w sw.js
   }
   return out;
 }
@@ -37,6 +39,6 @@ test('pliki wczytywane przez index.html są na liście offline', () => {
 });
 
 test('wersja kopii offline: lokalnie „dev”, przy publikacji podmieniana na skrót commitu', () => {
-  assert.match(readFileSync(join(ROOT, 'sw.js'), 'utf8'), /^const VERSION = 'dev';$/m);
+  assert.match(readFileSync(join(ROOT, 'sw.js'), 'utf8'), /^const VERSION = 'dev';\r?$/m);
   assert.match(readFileSync(join(ROOT, '.github/workflows/static.yml'), 'utf8'), /s\/\^const VERSION = 'dev';\//);
 });

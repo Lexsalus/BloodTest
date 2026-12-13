@@ -126,12 +126,12 @@ Testy sprawdzają logikę, od której zależy ocena wyników i działanie bez in
 - zgodność grup krwi,
 - lista plików offline w `sw.js` (każdy plik strony musi na niej być) i wersja kopii.
 
-Uruchomienie: `npm test` (Node 20 lub nowszy, bez instalowania pakietów).
+Uruchomienie: `npm test` (Node 20 lub nowszy, Linux, macOS i Windows, bez instalowania pakietów).
 
 ## Publikacja
 
-Każdy push na `main` uruchamia workflow `.github/workflows/static.yml`: najpierw testy, potem – tylko jeśli przejdą – publikacja na GitHub Pages. Przy publikacji do `sw.js` wpisywana jest wersja (skrót commitu), dzięki czemu przeglądarki odnawiają kopię offline. Dla propozycji zmian (pull request) uruchamiają się same testy.
+Każdy push na `main` uruchamia workflow `.github/workflows/static.yml`: najpierw testy (Ubuntu i Windows), potem – tylko jeśli przejdą – publikacja na GitHub Pages. Przy publikacji do `sw.js` wpisywana jest wersja (skrót commitu), dzięki czemu przeglądarki odnawiają kopię offline. Dla propozycji zmian (pull request) uruchamiają się same testy.
 
 ## Licencja
 
-© 2026 Lexsalus. Wszelkie prawa zastrzeżone. Zobacz [LICENSE](LICENSE) (tekst angielski z tłumaczeniem na język polski). Link „Licencja” w rogu sceny otwiera ją w nowej karcie: z internetem na GitHubie, bez internetu – z kopii offline.
+© 2026 Lexsalus. Wszelkie prawa zastrzeżone. Zobacz [LICENSE](LICENSE) (tekst angielski z tłumaczeniem na język polski). Link „Licencja” w rogu sceny otwiera ją w nowej karcie: gdy GitHub odpowiada – tam, inaczej z kopii offline.

@@ -21,13 +21,19 @@ export function createSwitcher({ view, featured, variants, plasmaModels, markDir
     vsw.dataset.id = plasma ? 'c4' : z.id; // przy osoczu i białkach – pod ramką osocza
     place();
   }
-  // Pod ramką opisu, wyśrodkowany (w granicach widoku); gdy brak miejsca pod ramką – nad nią
+  // Pod ramką opisu, wyśrodkowany (w granicach widoku); gdy brak miejsca pod ramką – nad nią.
+  // Przy osoczu podziałka zostaje widoczna, więc przyciski nie mogą jej zasłaniać (np. na telefonie)
+  const scale = view.querySelector('.scale');
   function place() {
     if (vsw.hidden) return;
     const vr = view.getBoundingClientRect(), b = document.getElementById(vsw.dataset.id).getBoundingClientRect(), w = vsw.offsetWidth;
     const x = Math.max(8, Math.min(b.left - vr.left + b.width / 2 - w / 2, vr.width - w - 8));
-    let y = b.bottom - vr.top + 8;
-    if (y + vsw.offsetHeight > vr.height - 8) y = b.top - vr.top - vsw.offsetHeight - 8;
+    let y = b.bottom - vr.top + 8, lim = vr.height - 8;
+    if (vsw.dataset.id === 'c4') {
+      const s = scale.getBoundingClientRect();
+      if (s.left - vr.left < x + w && s.right - vr.left > x) lim = Math.min(lim, s.top - vr.top - 8);
+    }
+    if (y + vsw.offsetHeight > lim) y = b.top - vr.top - vsw.offsetHeight - 8;
     vsw.style.left = x + 'px'; vsw.style.top = y + 'px';
   }
   new ResizeObserver(place).observe(view);
