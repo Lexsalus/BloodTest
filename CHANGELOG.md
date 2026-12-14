@@ -1,5 +1,8 @@
 # Historia zmian
 
+## 2026-12-14 (41) – podpis globulin
+- Styl opisu ramki (`.co>div>span`) dotyczy tylko jej własnego opisu. Wcześniej `.co span` łapał też elementy, które w tekst wstawia tłumacz lub rozszerzenie przeglądarki – podpis „(m.in. przeciwciała, ok. 36%)” rozpadał się wtedy na wiersze z kreskami.
+
 ## 2026-12-14 (40) – zaznaczanie tekstu
 - Przeciągnięcie myszą nie zaznacza tekstu (np. po nietrafionym kliknięciu); dwuklik (słowo) i trzyklik (akapit) zaznaczają jak dotąd. Pola formularza, klawiatura i dotyk – bez zmian. Nowy plik `js/ui/selection.js`.
 

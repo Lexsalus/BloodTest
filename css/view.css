@@ -21,7 +21,8 @@
 .co .th{width:56px;height:56px;flex:none;display:grid;place-items:center;border:1px solid var(--cy2);background:rgba(0,0,0,.35)}
 .co b{display:block;font:700 22px/1 Rajdhani,sans-serif;letter-spacing:.02em}
 .co i{display:block;font-style:normal;color:var(--ink);font-size:15px;margin-top:2px;white-space:nowrap} /* podtytuł ramki w jednym wierszu – bez łamania np. po nawiasie */
-.co span{display:block;margin-top:8px;padding-top:6px;border-top:1px solid rgba(54,220,234,.2);color:#d5e3e8;font-size:14px;line-height:1.3}
+/* > – tylko własny opis ramki; elementy wstawiane w tekst przez tłumacza lub rozszerzenie przeglądarki nie dostają ramki ani nowego wiersza */
+.co>div>span{display:block;margin-top:8px;padding-top:6px;border-top:1px solid rgba(54,220,234,.2);color:#d5e3e8;font-size:14px;line-height:1.3}
 #c1,#c5{left:18%;top:max(12%,100px)}#c2,#c6{right:2.5%;top:max(15%,72px)}#c3,#c7{right:2.5%;top:53%}#c4{left:max(10%,172px);bottom:76px}
 .scale{position:absolute;left:22px;bottom:18px;z-index:3;display:flex;align-items:flex-end;gap:22px}
 .fsb{all:unset;cursor:pointer;width:44px;height:44px;display:grid;place-items:center;background:var(--pan);border:1px solid var(--cy2)}
@@ -72,7 +73,7 @@
 .nav button span{display:none}
 .nav button.on svg{width:26px;height:26px}
 .co{padding:6px 10px 6px 6px;gap:8px}
-.co span,.co i{display:none}.co b{font-size:16px}
+.co>div>span,.co i{display:none}.co b{font-size:16px}
 .co .th{width:38px;height:38px}.co .th svg{width:28px;height:28px}
 #c1,#c5{left:3%;top:max(17%,74px)}#c2,#c6{right:3%;top:max(24%,74px)}#c3,#c7{right:3%;top:59%}#c4{left:3%;bottom:108px}
 .scale{bottom:64px;left:12px}.zoom{display:none}
