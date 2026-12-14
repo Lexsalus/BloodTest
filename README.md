@@ -35,6 +35,7 @@ Okno z obracającymi się modelami i opisami: erytrocyt, retikulocyt, leukocyt, 
 - **Grupa krwi.** Strzałki ‹ › przełączają 8 grup (AB0 × RhD); kliknięcie grupy w wierszach zgodności też przełącza kartę. Antygeny, przeciwciała (z anty-D) i zgodność krwinek – od kogo przyjąć, komu oddać – wyliczają się z reguł (uproszczenie AB0/RhD, z wyjaśnieniem przy anty-D).
 - **Panele wyników.** Skład krwi (objętościowo), liczebność krwinek i parametry kluczowe (HGB, HCT, MCV, MCH, MCHC) – zakresy z tych samych norm co formularz.
 - **Podpowiedzi** po najechaniu myszą lub fokusie z klawiatury.
+- **Zaznaczanie tekstu.** Przeciągnięcie myszą (np. po nietrafionym kliknięciu) nie zaznacza tekstu; dwuklik zaznacza słowo, trzyklik akapit. W polach formularza, z klawiatury i dotykiem – jak zwykle.
 - **Ekran startowy** z paskiem postępu i wskazówką, jak przybliżać komórki. Jeśli scena 3D się nie uruchomi (brak WebGL), w widoku pojawia się komunikat, a reszta strony – formularz, panele, słowniczek ze zdjęciami SEM – działa.
 - **Bez internetu.** Po pierwszej wizycie strona działa także offline (service worker `sw.js`), a pliki podaje z zapisanej kopii. Kopia odnawia się przy każdej publikacji – nowa wersja jest widoczna po ponownym wczytaniu strony.
 - **Wersja na telefony.** Menu jest rzędem ikon u dołu widoku (od 320 px szerokości), scena ma mniej komórek i niższą rozdzielczość renderu.
@@ -82,6 +83,7 @@ js/
     panels.js             panele, grupa krwi, menu, słowniczek (z widokiem SEM), pełny ekran
     results.js            okno „Wprowadź wyniki badań”, ocena na ekranie, wydruk
     tooltips.js           podpowiedzi (atrybut data-tip)
+    selection.js          zaznaczanie tekstu: bez przeciągania myszą, dwuklik i trzyklik zostają
   scene/                  scena 3D
     random.js             generator liczb losowych z ziarnem
     textures.js           proceduralna tekstura reliefu

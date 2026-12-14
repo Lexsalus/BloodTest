@@ -64,6 +64,7 @@ const FILES = [
 "js/scene/zoom.js",
 "js/ui/panels.js",
 "js/ui/results.js",
+"js/ui/selection.js",
 "js/ui/tooltips.js",
 "manifest.webmanifest",
 "vendor/three/LICENSE",

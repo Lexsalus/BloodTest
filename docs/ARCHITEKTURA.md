@@ -3,7 +3,7 @@
 ## Podział na pliki
 
 - `js/data/` – dane i reguły bez strony (testowane w `tests/`): normy, ocena wyników, grupy krwi, dane paneli, szkielety białek z PDB.
-- `js/ui/` – interfejs (DOM) działający także bez WebGL: panele, menu, słowniczek ze zdjęciami SEM, formularz wyników z wydrukiem, podpowiedzi.
+- `js/ui/` – interfejs (DOM) działający także bez WebGL: panele, menu, słowniczek ze zdjęciami SEM, formularz wyników z wydrukiem, podpowiedzi, zaznaczanie tekstu (`selection.js`: `selectstart` blokowane, gdy lewy przycisk wciśnięto pojedynczym kliknięciem – `detail === 1`; dwuklik i trzyklik, pola formularza, klawiatura i dotyk bez zmian).
 - `js/scene/` – scena 3D; `js/main.js` składa ją w całość (renderer, światła, opisane komórki, post-processing, podziałka, pętla).
 - Połączenia między częściami: zdarzenie `wyniki` (formularz → scena), zdarzenie `gl-sem` (słowniczek → render miniatur), atrybut `<html data-scene="ok">` (scena działa → interfejs pokazuje przełączniki wymagające 3D).
 

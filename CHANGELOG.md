@@ -1,5 +1,8 @@
 # Historia zmian
 
+## 2026-12-14 (40) – zaznaczanie tekstu
+- Przeciągnięcie myszą nie zaznacza tekstu (np. po nietrafionym kliknięciu); dwuklik (słowo) i trzyklik (akapit) zaznaczają jak dotąd. Pola formularza, klawiatura i dotyk – bez zmian. Nowy plik `js/ui/selection.js`.
+
 ## 2026-12-13 (39) – poprawki po przeglądzie
 - Zakres z wydruku oceniany i pokazywany z dokładnością, z jaką go wpisano (HGB 13,998 przy zakresie 13,997–15,2 – w zakresie); zaokrąglenie granic do 0,01 zostaje tylko dla zakresów typowych.
 - Wartość, która po przeliczeniu jednostki wychodzi nieskończona (np. 1,2e308 mmol/l), jest odrzucana jako błędna zamiast pokazywać „Infinity”.
